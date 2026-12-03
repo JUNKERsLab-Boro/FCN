@@ -1,0 +1,156 @@
+package fcn
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"time"
+
+	"fcn/internal/cache"
+)
+
+const (
+	defaultWindow     = 1024
+	defaultFlushDelay = 2 * time.Millisecond
+	outboxDepth       = 256
+	peerCloseGrace    = 5 * time.Second
+)
+
+// Config controls one FCN endpoint. Both endpoints must use the same ChunkSize
+// for cache hits to line up; the gateway chooses it and the origin follows
+// the handshake.
+type Config struct {
+	ChunkSize  int           // bytes per chunk
+	CacheBytes int64         // capacity of each direction's cache
+	Window     int           // max unacknowledged references (default 1024)
+	FlushDelay time.Duration // idle time before a partial chunk is flushed
+}
+
+// Report summarizes one session on one endpoint.
+type Report struct {
+	Chunks      uint64 // chunks sent
+	CacheHits   uint64 // chunks sent as references
+	CacheMisses uint64 // chunks sent as literal data
+	Retransmits uint64 // literal resends answering a NACK
+	NacksSent   uint64 // NACKs this endpoint issued for missing references
+	PayloadSent uint64 // bytes read from the local app and sent to the peer
+	PayloadRecv uint64 // bytes received from the peer and written to the local app
+}
+
+// RunSession relays bytes between app (a local connection) and tun (the
+// tunnel connection to the peer endpoint) until both directions finish.
+func RunSession(app, tun net.Conn, cfg Config) (Report, error) {
+	if cfg.ChunkSize <= 0 || cfg.ChunkSize > MaxPayload {
+		return Report{}, fmt.Errorf("fcn: chunk size %d out of range", cfg.ChunkSize)
+	}
+	if cfg.Window <= 0 {
+		cfg.Window = defaultWindow
+	}
+	if cfg.FlushDelay <= 0 {
+		cfg.FlushDelay = defaultFlushDelay
+	}
+
+	ob := newOutbox(outboxDepth)
+	snd := newSender(cache.New(cfg.CacheBytes), ob, cfg)
+	rcv := newReceiver(cache.New(cfg.CacheBytes), ob, app)
+
+	errs := make(chan error, 4)
+	writerDone := make(chan struct{})
+	go func() {
+		defer close(writerDone)
+		if err := ob.run(bufio.NewWriterSize(tun, 64<<10)); err != nil {
+			errs <- err
+		}
+	}()
+	go func() {
+		br := bufio.NewReaderSize(tun, 64<<10)
+		for {
+			f, err := readFrame(br)
+			if err != nil {
+				errs <- err
+				return
+			}
+			var herr error
+			switch f.typ {
+			case typeAck:
+				snd.onAck(f.seq)
+			case typeNack:
+				herr = snd.onNack(f.seq)
+			default:
+				herr = rcv.handle(f)
+			}
+			if herr != nil {
+				errs <- herr
+				return
+			}
+		}
+	}()
+	outDone := make(chan error, 1)
+	go func() { outDone <- snd.pump(app) }()
+
+	var (
+		failure  error
+		outOK    bool
+		inOK     bool
+		rcvDone  = rcv.done
+		eofTimer <-chan time.Time
+	)
+loop:
+	for !(outOK && inOK) {
+		select {
+		case err := <-outDone:
+			if err != nil {
+				failure = err
+				break loop
+			}
+			outOK = true
+		case <-rcvDone:
+			inOK = true
+			rcvDone = nil
+		case err := <-errs:
+			if errors.Is(err, io.EOF) && rcv.isFinished() {
+				// The peer closed after finishing its side. Its last ACKs may
+				// still be in flight, so give our sender a short grace period.
+				inOK = true
+				rcvDone = nil
+				if !outOK {
+					eofTimer = time.After(peerCloseGrace)
+				}
+				continue
+			}
+			failure = fmt.Errorf("fcn: tunnel failed: %w", err)
+			break loop
+		case <-eofTimer:
+			failure = errors.New("fcn: peer closed before acknowledging all data")
+			break loop
+		}
+	}
+
+	if failure != nil {
+		snd.abort(failure)
+		ob.fail(failure)
+		tun.Close()
+		app.Close()
+		return report(snd, rcv), failure
+	}
+	ob.close()
+	<-writerDone
+	tun.Close()
+	app.Close()
+	return report(snd, rcv), nil
+}
+
+func report(snd *sender, rcv *receiver) Report {
+	st := snd.snapshot()
+	return Report{
+		Chunks:      st.chunks,
+		CacheHits:   st.hits,
+		CacheMisses: st.misses,
+		Retransmits: st.retransmits,
+		NacksSent:   rcv.nacks.Load(),
+		PayloadSent: st.payloadBytes,
+		PayloadRecv: rcv.delivered.Load(),
+	}
+}

@@ -1,0 +1,8 @@
+payload: 20971520 bytes (block 20971520 bytes x 1), chunk 16384 bytes, cache 64 MiB/direction
+
+  mode  tunnel bytes  reduction  chunks  hits  hit rate  nacks  elapsed  integrity
+   raw      20971561       0.0%       0     0         -      0     13ms         OK
+   fcn      21031186      -0.3%    1280     0      0.0%      0     32ms         OK
+
+note: tunnel bytes count both directions over the tunnel connections (framing and control included).
+note: reduction is relative to raw mode on the same data; the loopback tunnel stands in for the WireGuard link.

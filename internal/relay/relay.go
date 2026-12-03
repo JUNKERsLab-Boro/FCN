@@ -1,0 +1,255 @@
+// Package relay runs the gateway (VPS side) and origin (home side) of a
+// tunnel. Each accepted client connection gets its own tunnel connection, and
+// the tunnel carries either raw bytes or FCN frames.
+package relay
+
+import (
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"fcn/internal/fcn"
+)
+
+const (
+	handshakeMagic = "FCN1"
+	handshakeLen   = len(handshakeMagic) + 1 + 4
+
+	ModeRaw byte = 0
+	ModeFCN byte = 1
+)
+
+// ParseMode converts "raw" or "fcn" to its handshake value.
+func ParseMode(s string) (byte, error) {
+	switch s {
+	case "raw":
+		return ModeRaw, nil
+	case "fcn":
+		return ModeFCN, nil
+	}
+	return 0, fmt.Errorf("unknown mode %q (want raw or fcn)", s)
+}
+
+// ModeName returns the config name of a handshake mode value.
+func ModeName(m byte) string {
+	if m == ModeFCN {
+		return "fcn"
+	}
+	return "raw"
+}
+
+// countConn counts the bytes written to the tunnel, which is the traffic that
+// crosses the VPN link.
+type countConn struct {
+	net.Conn
+	written atomic.Uint64
+}
+
+func (c *countConn) Write(p []byte) (int, error) {
+	n, err := c.Conn.Write(p)
+	c.written.Add(uint64(n))
+	return n, err
+}
+
+func (c *countConn) CloseWrite() error {
+	if cw, ok := c.Conn.(interface{ CloseWrite() error }); ok {
+		return cw.CloseWrite()
+	}
+	return nil
+}
+
+// Report is emitted once per finished session on each side.
+type Report struct {
+	Side          string        // "gateway" or "origin"
+	Mode          string        // "raw" or "fcn"
+	Session       fcn.Report    // FCN counters (zero in raw mode, except PayloadSent)
+	TunnelWritten uint64        // bytes this side wrote to the tunnel, including framing
+	Duration      time.Duration // session lifetime
+	Err           error
+}
+
+func writeHandshake(w io.Writer, mode byte, chunkSize int) error {
+	var b [handshakeLen]byte
+	copy(b[:], handshakeMagic)
+	b[4] = mode
+	binary.BigEndian.PutUint32(b[5:], uint32(chunkSize))
+	_, err := w.Write(b[:])
+	return err
+}
+
+func readHandshake(r io.Reader) (mode byte, chunkSize int, err error) {
+	var b [handshakeLen]byte
+	if _, err := io.ReadFull(r, b[:]); err != nil {
+		return 0, 0, err
+	}
+	if string(b[:4]) != handshakeMagic {
+		return 0, 0, errors.New("relay: bad handshake magic")
+	}
+	mode = b[4]
+	if mode != ModeRaw && mode != ModeFCN {
+		return 0, 0, fmt.Errorf("relay: unknown mode %d", mode)
+	}
+	chunkSize = int(binary.BigEndian.Uint32(b[5:]))
+	if mode == ModeFCN && (chunkSize <= 0 || chunkSize > fcn.MaxPayload) {
+		return 0, 0, fmt.Errorf("relay: chunk size %d out of range", chunkSize)
+	}
+	return mode, chunkSize, nil
+}
+
+// runRaw copies bytes in both directions without any framing.
+func runRaw(app net.Conn, tun net.Conn) (fcn.Report, error) {
+	var (
+		wg     sync.WaitGroup
+		sent   int64
+		recv   int64
+		e1, e2 error
+	)
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		sent, e1 = io.Copy(tun, app)
+		closeWrite(tun)
+	}()
+	go func() {
+		defer wg.Done()
+		recv, e2 = io.Copy(app, tun)
+		closeWrite(app)
+	}()
+	wg.Wait()
+	return fcn.Report{PayloadSent: uint64(sent), PayloadRecv: uint64(recv)}, errors.Join(e1, e2)
+}
+
+func closeWrite(c net.Conn) {
+	if cw, ok := c.(interface{ CloseWrite() error }); ok {
+		cw.CloseWrite()
+	}
+}
+
+func runSession(app net.Conn, tun *countConn, mode byte, cfg fcn.Config) (fcn.Report, error) {
+	if mode == ModeFCN {
+		return fcn.RunSession(app, tun, cfg)
+	}
+	return runRaw(app, tun)
+}
+
+// Gateway accepts client connections and forwards each one to the origin.
+type Gateway struct {
+	OriginAddr string
+	Mode       byte
+	FCN        fcn.Config
+	Logger     *slog.Logger
+	OnReport   func(Report)
+}
+
+// Serve accepts connections on ln until it is closed.
+func (g *Gateway) Serve(ln net.Listener) error {
+	for {
+		c, err := ln.Accept()
+		if err != nil {
+			return err
+		}
+		go g.handle(c)
+	}
+}
+
+func (g *Gateway) handle(app net.Conn) {
+	defer app.Close()
+	raw, err := net.DialTimeout("tcp", g.OriginAddr, 10*time.Second)
+	if err != nil {
+		g.log("dial origin failed", "err", err)
+		return
+	}
+	tun := &countConn{Conn: raw}
+	defer tun.Close()
+	if err := writeHandshake(tun, g.Mode, g.FCN.ChunkSize); err != nil {
+		g.log("handshake failed", "err", err)
+		return
+	}
+	start := time.Now()
+	rep, err := runSession(app, tun, g.Mode, g.FCN)
+	g.emit(Report{
+		Side: "gateway", Mode: ModeName(g.Mode), Session: rep,
+		TunnelWritten: tun.written.Load(), Duration: time.Since(start), Err: err,
+	})
+}
+
+func (g *Gateway) emit(r Report) {
+	if g.Logger != nil {
+		g.Logger.Info("session", "side", r.Side, "mode", r.Mode, "payload_sent", r.Session.PayloadSent,
+			"tunnel_written", r.TunnelWritten, "chunks", r.Session.Chunks, "hits", r.Session.CacheHits,
+			"misses", r.Session.CacheMisses, "nacks", r.Session.NacksSent, "duration", r.Duration, "err", r.Err)
+	}
+	if g.OnReport != nil {
+		g.OnReport(r)
+	}
+}
+
+func (g *Gateway) log(msg string, args ...any) {
+	if g.Logger != nil {
+		g.Logger.Warn(msg, args...)
+	}
+}
+
+// Origin accepts tunnel connections from the gateway and dials the target.
+type Origin struct {
+	TargetAddr string
+	CacheBytes int64
+	Logger     *slog.Logger
+	OnReport   func(Report)
+}
+
+// Serve accepts tunnel connections on ln until it is closed.
+func (o *Origin) Serve(ln net.Listener) error {
+	for {
+		c, err := ln.Accept()
+		if err != nil {
+			return err
+		}
+		go o.handle(c)
+	}
+}
+
+func (o *Origin) handle(raw net.Conn) {
+	tun := &countConn{Conn: raw}
+	defer tun.Close()
+	mode, chunk, err := readHandshake(tun)
+	if err != nil {
+		o.log("handshake failed", "err", err)
+		return
+	}
+	target, err := net.DialTimeout("tcp", o.TargetAddr, 10*time.Second)
+	if err != nil {
+		o.log("dial target failed", "err", err)
+		return
+	}
+	defer target.Close()
+	start := time.Now()
+	rep, err := runSession(target, tun, mode, fcn.Config{ChunkSize: chunk, CacheBytes: o.CacheBytes})
+	o.emit(Report{
+		Side: "origin", Mode: ModeName(mode), Session: rep,
+		TunnelWritten: tun.written.Load(), Duration: time.Since(start), Err: err,
+	})
+}
+
+func (o *Origin) emit(r Report) {
+	if o.Logger != nil {
+		o.Logger.Info("session", "side", r.Side, "mode", r.Mode, "payload_recv", r.Session.PayloadRecv,
+			"tunnel_written", r.TunnelWritten, "chunks", r.Session.Chunks, "hits", r.Session.CacheHits,
+			"misses", r.Session.CacheMisses, "nacks", r.Session.NacksSent, "duration", r.Duration, "err", r.Err)
+	}
+	if o.OnReport != nil {
+		o.OnReport(r)
+	}
+}
+
+func (o *Origin) log(msg string, args ...any) {
+	if o.Logger != nil {
+		o.Logger.Warn(msg, args...)
+	}
+}
