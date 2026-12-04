@@ -117,8 +117,13 @@ func TestMixedRawAndChunkOrderPreserved(t *testing.T) {
 	if !bytes.Equal(got, data) {
 		t.Fatalf("mixed stream corrupted: got %d want %d bytes", len(got), len(data))
 	}
-	if repA.RawFrames == 0 || repA.Chunks == 0 {
-		t.Fatalf("expected both RAW (%d) and chunk (%d) frames", repA.RawFrames, repA.Chunks)
+	// Whether any RAW frame appears depends on timing: RAW frames come from
+	// the idle/max-wait flush, which a fast loopback writer may never trigger.
+	// Requiring one made this test flaky (about 1 run in 7 under parallel
+	// packages). TestSmallPiecesUseRawFrames covers the RAW path with pauses;
+	// here only order and content matter.
+	if repA.Chunks == 0 {
+		t.Fatalf("expected chunk frames, got none (raw=%d)", repA.RawFrames)
 	}
 }
 
