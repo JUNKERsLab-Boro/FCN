@@ -17,7 +17,7 @@ type inflightEntry struct {
 }
 
 type senderStats struct {
-	chunks, hits, misses, retransmits, payloadBytes uint64
+	chunks, hits, misses, raw, retransmits, payloadBytes uint64
 }
 
 // sender turns an outgoing byte stream into chunk frames.
@@ -32,6 +32,9 @@ type sender struct {
 	chunking   Chunking
 	window     int
 	flushDelay time.Duration
+	maxWait    time.Duration
+	minCache   int // pieces at least this long are cached as chunks; shorter ones go RAW
+	cacheWait  time.Duration
 
 	mu       sync.Mutex
 	cond     *sync.Cond
@@ -49,6 +52,9 @@ func newSender(c *cache.Cache, ob *outbox, cfg Config) *sender {
 		chunking:   cfg.Chunking,
 		window:     cfg.Window,
 		flushDelay: cfg.FlushDelay,
+		maxWait:    cfg.MaxWait,
+		cacheWait:  max(cfg.MaxWait, 50*time.Millisecond),
+		minCache:   max(cfg.ChunkSize/4, 1),
 		inflight:   make(map[uint64]inflightEntry),
 	}
 	s.cond = sync.NewCond(&s.mu)
@@ -58,9 +64,12 @@ func newSender(c *cache.Cache, ob *outbox, cfg Config) *sender {
 // pump reads src, cuts it into chunks, and sends them followed by FIN. It
 // returns once the receiver has acknowledged every reference.
 //
-// Chunks are full-size where possible. A partial chunk is flushed after
-// flushDelay of input idleness so interactive traffic is not held back. A
-// flush shifts the chunk grid, which reduces matches for later repeats.
+// Full-size chunks are cut by content (or by size for fixed chunking). Input
+// that is not yet a full chunk is held for at most flushDelay of idleness and
+// at most maxWait from its first byte. Such a piece is sent as a RAW frame if
+// it is shorter than minCache, so interactive traffic is not delayed by
+// caching and small fragments do not pollute the cache. Longer pieces are
+// sent as ordinary chunks.
 func (s *sender) pump(src io.Reader) error {
 	type piece struct {
 		b   []byte
@@ -92,16 +101,28 @@ func (s *sender) pump(src io.Reader) error {
 
 	ck := newChunker(s.chunking, s.chunkSize)
 	var pend []byte
+	var firstAt, lastAt time.Time
 	for {
 		var flush <-chan time.Time
 		if len(pend) > 0 {
-			flush = time.After(s.flushDelay)
+			// Short pieces (interactive) get the short cap so they go out as RAW
+			// quickly. Pieces that would be cached get a longer cap: a flush
+			// there cuts the chunk grid, so it should happen rarely.
+			capWait := s.maxWait
+			if len(pend) >= s.minCache {
+				capWait = s.cacheWait
+			}
+			deadline := lastAt.Add(s.flushDelay)
+			if capAt := firstAt.Add(capWait); capAt.Before(deadline) {
+				deadline = capAt
+			}
+			flush = time.After(max(time.Until(deadline), 0))
 		}
 		select {
 		case p := <-ch:
 			if p.err != nil {
 				if len(pend) > 0 {
-					if err := s.sendChunk(pend); err != nil {
+					if err := s.sendTail(pend); err != nil {
 						return err
 					}
 				}
@@ -110,6 +131,11 @@ func (s *sender) pump(src io.Reader) error {
 				}
 				return p.err
 			}
+			now := time.Now()
+			if len(pend) == 0 {
+				firstAt = now
+			}
+			lastAt = now
 			pend = append(pend, p.b...)
 			for {
 				n := ck.cut(pend)
@@ -122,15 +148,44 @@ func (s *sender) pump(src io.Reader) error {
 				pend = pend[n:]
 				ck.reset()
 			}
+			if len(pend) == 0 {
+				ck.reset()
+			}
 		case <-flush:
-			// Idle: send what is buffered so interactive traffic is not held back.
-			if err := s.sendChunk(pend); err != nil {
+			if err := s.sendTail(pend); err != nil {
 				return err
 			}
 			pend = nil
 			ck.reset()
 		}
 	}
+}
+
+// sendTail sends a partial piece that was flushed before a full chunk formed.
+func (s *sender) sendTail(data []byte) error {
+	if len(data) >= s.minCache {
+		return s.sendChunk(data)
+	}
+	return s.sendRaw(data)
+}
+
+// sendRaw sends a literal piece that is neither cached nor hashed. It carries
+// a sequence number, so it stays in order with chunk frames.
+func (s *sender) sendRaw(data []byte) error {
+	cp := append([]byte(nil), data...)
+
+	s.mu.Lock()
+	if s.err != nil {
+		err := s.err
+		s.mu.Unlock()
+		return err
+	}
+	seq := s.nextSeq
+	s.nextSeq++
+	s.stats.raw++
+	s.stats.payloadBytes += uint64(len(data))
+	s.mu.Unlock()
+	return s.ob.pushData(frame{typ: typeRaw, seq: seq, payload: cp})
 }
 
 func (s *sender) sendChunk(data []byte) error {

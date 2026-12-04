@@ -68,7 +68,9 @@ func newChunker(kind Chunking, size int) *chunker {
 	c := &chunker{kind: kind, size: size}
 	if kind == ChunkingCDC {
 		c.min = max(size/4, 1)
-		c.max = size * 4
+		// The hard maximum must never exceed a frame's payload limit, or the
+		// receiver rejects the frame and the session fails (review R-01).
+		c.max = min(size*4, MaxPayload)
 		c.mask = uint64(size - 1)
 	}
 	return c

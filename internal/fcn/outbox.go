@@ -19,12 +19,16 @@ type outbox struct {
 	ctrl    []frame
 	data    []frame
 	maxData int
-	closed  bool
-	err     error
+	// maxDataBytes bounds the payload bytes queued in data. A single frame
+	// larger than the bound is still admitted when the queue is empty.
+	maxDataBytes int
+	dataBytes    int
+	closed       bool
+	err          error
 }
 
-func newOutbox(maxData int) *outbox {
-	o := &outbox{maxData: maxData}
+func newOutbox(maxData, maxDataBytes int) *outbox {
+	o := &outbox{maxData: maxData, maxDataBytes: maxDataBytes}
 	o.cond = sync.NewCond(&o.mu)
 	return o
 }
@@ -32,7 +36,7 @@ func newOutbox(maxData int) *outbox {
 func (o *outbox) pushData(f frame) error {
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	for len(o.data) >= o.maxData && o.err == nil && !o.closed {
+	for o.full(len(f.payload)) && o.err == nil && !o.closed {
 		o.cond.Wait()
 	}
 	if o.err != nil {
@@ -42,8 +46,17 @@ func (o *outbox) pushData(f frame) error {
 		return errClosed
 	}
 	o.data = append(o.data, f)
+	o.dataBytes += len(f.payload)
 	o.cond.Broadcast()
 	return nil
+}
+
+// full reports whether a data frame of n payload bytes must wait. Callers hold o.mu.
+func (o *outbox) full(n int) bool {
+	if len(o.data) >= o.maxData {
+		return true
+	}
+	return len(o.data) > 0 && o.dataBytes+n > o.maxDataBytes
 }
 
 func (o *outbox) pushCtrl(f frame) {
@@ -97,6 +110,7 @@ func (o *outbox) run(w *bufio.Writer) error {
 		} else {
 			f = o.data[0]
 			o.data = o.data[1:]
+			o.dataBytes -= len(f.payload)
 		}
 		o.cond.Broadcast()
 		o.mu.Unlock()

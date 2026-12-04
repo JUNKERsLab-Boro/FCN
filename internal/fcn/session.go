@@ -14,8 +14,13 @@ import (
 const (
 	defaultWindow     = 1024
 	defaultFlushDelay = 2 * time.Millisecond
+	defaultMaxWait    = 5 * time.Millisecond
 	outboxDepth       = 256
-	peerCloseGrace    = 5 * time.Second
+	// outboxBytes bounds the payload queued per direction. Together with the
+	// two caches (CacheBytes each) and the window, it sets the per-session
+	// memory ceiling.
+	outboxBytes    = 8 << 20
+	peerCloseGrace = 5 * time.Second
 )
 
 // Config controls one FCN endpoint. Both endpoints must use the same ChunkSize
@@ -26,7 +31,8 @@ type Config struct {
 	Chunking   Chunking      // fixed (default) or cdc
 	CacheBytes int64         // capacity of each direction's cache
 	Window     int           // max unacknowledged references (default 1024)
-	FlushDelay time.Duration // idle time before a partial chunk is flushed
+	FlushDelay time.Duration // idle time before buffered input is flushed (default 2ms)
+	MaxWait    time.Duration // longest a buffered byte may wait before flush (default 5ms)
 }
 
 // Report summarizes one session on one endpoint.
@@ -34,6 +40,7 @@ type Report struct {
 	Chunks      uint64 // chunks sent
 	CacheHits   uint64 // chunks sent as references
 	CacheMisses uint64 // chunks sent as literal data
+	RawFrames   uint64 // small pieces sent uncached as RAW frames (low-latency path)
 	Retransmits uint64 // literal resends answering a NACK
 	NacksSent   uint64 // NACKs this endpoint issued for missing references
 	PayloadSent uint64 // bytes read from the local app and sent to the peer
@@ -55,8 +62,11 @@ func RunSession(app, tun net.Conn, cfg Config) (Report, error) {
 	if cfg.FlushDelay <= 0 {
 		cfg.FlushDelay = defaultFlushDelay
 	}
+	if cfg.MaxWait <= 0 {
+		cfg.MaxWait = defaultMaxWait
+	}
 
-	ob := newOutbox(outboxDepth)
+	ob := newOutbox(outboxDepth, outboxBytes)
 	snd := newSender(cache.New(cfg.CacheBytes), ob, cfg)
 	rcv := newReceiver(cache.New(cfg.CacheBytes), ob, app)
 
@@ -152,6 +162,7 @@ func report(snd *sender, rcv *receiver) Report {
 		Chunks:      st.chunks,
 		CacheHits:   st.hits,
 		CacheMisses: st.misses,
+		RawFrames:   st.raw,
 		Retransmits: st.retransmits,
 		NacksSent:   rcv.nacks.Load(),
 		PayloadSent: st.payloadBytes,

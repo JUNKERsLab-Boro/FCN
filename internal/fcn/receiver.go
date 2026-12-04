@@ -70,6 +70,16 @@ func (r *receiver) handle(f frame) error {
 		s.data = f.payload
 		s.ready = true
 
+	case typeRaw:
+		// Literal bytes that the sender did not cache: no hash to check and
+		// nothing to store. They join the ordered stream like any chunk.
+		if f.seq < r.next {
+			return nil
+		}
+		s := r.slot(f.seq)
+		s.data = f.payload
+		s.ready = true
+
 	case typeRef:
 		if f.seq < r.next {
 			return nil

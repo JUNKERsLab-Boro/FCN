@@ -25,6 +25,7 @@ const (
 	typeFin  byte = 3 // end of stream; seq is the total number of chunks
 	typeNack byte = 4 // receiver asks for seq again as literal data (control)
 	typeAck  byte = 5 // receiver has delivered all seq < Seq (control)
+	typeRaw  byte = 6 // literal bytes that are not cached and not hashed (small/interactive)
 
 	headerLen = 1 + 8 + chunk.Len + 4
 )
@@ -66,11 +67,11 @@ func readFrame(r *bufio.Reader) (frame, error) {
 	copy(f.hash[:], hdr[9:9+chunk.Len])
 	n := binary.BigEndian.Uint32(hdr[9+chunk.Len:])
 	switch f.typ {
-	case typeData, typeRef, typeFin, typeNack, typeAck:
+	case typeData, typeRef, typeFin, typeNack, typeAck, typeRaw:
 	default:
 		return frame{}, fmt.Errorf("%w: unknown type %d", errBadFrame, f.typ)
 	}
-	if n > MaxPayload || (f.typ != typeData && n != 0) {
+	if n > MaxPayload || (f.typ != typeData && f.typ != typeRaw && n != 0) {
 		return frame{}, fmt.Errorf("%w: bad length %d for type %d", errBadFrame, n, f.typ)
 	}
 	if n > 0 {
