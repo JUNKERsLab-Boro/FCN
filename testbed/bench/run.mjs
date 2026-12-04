@@ -38,7 +38,7 @@ const CHUNK = Number(args.chunk ?? 16384);
 const DUMP = args.dump ?? null; // optional: record server->origin bytes for analysis
 const TARGET_PORT = DUMP ? 25601 : MC_PORT;
 const OUT = args.out ?? path.join(TESTBED, 'results', `${MODE}-${CHUNKING}-c${CHUNK}-t${THRESHOLD}.json`);
-if (!['raw', 'fcn'].includes(MODE)) throw new Error('--mode must be raw or fcn');
+if (!['raw', 'fcn', 'v3'].includes(MODE)) throw new Error('--mode must be raw, fcn or v3');
 if (!['fixed', 'cdc'].includes(CHUNKING)) throw new Error('--chunking must be fixed or cdc');
 
 const tag = `${MODE}-${CHUNKING}-c${CHUNK}-t${THRESHOLD}-${Date.now()}`;
@@ -85,6 +85,27 @@ function writeConfigs() {
   const dir = path.join(RUN_DIR, tag);
   fs.mkdirSync(dir, { recursive: true });
   const gwChunking = MODE === 'fcn' ? `chunking: "${CHUNKING}"` : '';
+  if (MODE === 'v3') {
+    // v3: one multiplexed tunnel; chunk_size is each sender's CDC average.
+    const gw3 = `gateway:
+  listen: "127.0.0.1:${GW_PORT}"
+  origin_addr: "127.0.0.1:${ORIGIN_PORT}"
+  mode: "v3"
+  chunk_size: ${CHUNK}
+  cache_bytes: 67108864
+`;
+    const or3 = `origin:
+  listen: "127.0.0.1:${ORIGIN_PORT}"
+  target_addr: "127.0.0.1:${TARGET_PORT}"
+  chunk_size: ${CHUNK}
+  cache_bytes: 67108864
+`;
+    const gw = path.join(dir, 'gateway.yaml');
+    const or = path.join(dir, 'origin.yaml');
+    fs.writeFileSync(gw, gw3);
+    fs.writeFileSync(or, or3);
+    return { dir, gw, or };
+  }
   const gwCfg = `gateway:
   listen: "127.0.0.1:${GW_PORT}"
   origin_addr: "127.0.0.1:${ORIGIN_PORT}"
@@ -385,6 +406,20 @@ scenario('chat_inventory', 1, async () => {
   return { chatRttMs: rtts.filter((x) => x !== null) };
 });
 
+// ---------- v3 attribution ----------
+// v3 multiplexes all connections over one tunnel, so its session lines carry
+// the tunnel's cumulative wire bytes (wire_total). A scenario's traffic is the
+// growth of wire_total over its window; it is booked on the window's first
+// session so the per-session sums used by the summaries stay correct.
+const v3Prev = { gateway: 0, origin: 0 };
+function v3Attribute(role, sessions, upTo) {
+  const all = parseSessions(logs[role], 0, upTo).map((x) => Number(x.wire_total ?? 0));
+  const cum = all.length ? Math.max(...all) : v3Prev[role];
+  const diff = cum - v3Prev[role];
+  v3Prev[role] = cum;
+  return sessions.map((x, i) => ({ ...x, tunnel_written: String(i === 0 ? diff : 0) }));
+}
+
 // ---------- run ----------
 async function waitForSessions(role, target, timeoutMs = 30000) {
   const end = Date.now() + timeoutMs;
@@ -452,13 +487,19 @@ async function main() {
     };
     await waitForSessions('gateway', expected.gateway);
     await waitForSessions('origin', expected.origin);
-    if (s.name === 'warmup_chunks') { console.error(`[${tag}] warmup done`); continue; }
     const winEnd = Date.now();
+    let gatewaySessions = parseSessions(logs.gateway, winStart, winEnd);
+    let originSessions = parseSessions(logs.origin, winStart, winEnd);
+    if (MODE === 'v3') {
+      gatewaySessions = v3Attribute('gateway', gatewaySessions, winEnd);
+      originSessions = v3Attribute('origin', originSessions, winEnd);
+    }
+    if (s.name === 'warmup_chunks') { console.error(`[${tag}] warmup done`); continue; }
     results[s.name] = {
       info,
       window: { start: winStart, end: winEnd },
-      gatewaySessions: parseSessions(logs.gateway, winStart, winEnd),
-      originSessions: parseSessions(logs.origin, winStart, winEnd),
+      gatewaySessions,
+      originSessions,
     };
     console.error(`[${tag}] ${s.name} done`);
   }
