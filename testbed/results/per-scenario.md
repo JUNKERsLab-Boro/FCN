@@ -1,0 +1,30 @@
+| シナリオ | 条件 | 自宅→VPS 中央値 (B) | VPS→自宅 中央値 (B) |
+|---|---|---|---|
+| login_logout | raw|comp | 214285 | 214 |
+| login_logout | fixed-16K|comp | 219802 | 709 |
+| login_logout | cdc-16K|comp | 218313 | 754 |
+| login_logout | cdc-2K|comp | 222426 | 844 |
+| reconnect_same_place | raw|comp | 2130760 | 2023 |
+| reconnect_same_place | fixed-16K|comp | 2194617 | 5850 |
+| reconnect_same_place | cdc-16K|comp | 2194786 | 5884 |
+| reconnect_same_place | cdc-2K|comp | 2243387 | 6593 |
+| chunk_load_reload | raw|comp | 1726994 | 4705 |
+| chunk_load_reload | fixed-16K|comp | 1738451 | 12614 |
+| chunk_load_reload | cdc-16K|comp | 1739639 | 12700 |
+| chunk_load_reload | cdc-2K|comp | 1772087 | 13604 |
+| movement | raw|comp | 1148528 | 5598 |
+| movement | fixed-16K|comp | 1332037 | 14447 |
+| movement | cdc-16K|comp | 1351939 | 14142 |
+| movement | cdc-2K|comp | 1249472 | 15361 |
+| multi_client | raw|comp | 4550383 | 18768 |
+| multi_client | fixed-16K|comp | 4636986 | 48465 |
+| multi_client | cdc-16K|comp | 4681061 | 48937 |
+| multi_client | cdc-2K|comp | 4623371 | 52303 |
+| block_place_break | raw|comp | 1093788 | 3183 |
+| block_place_break | fixed-16K|comp | 1112999 | 9775 |
+| block_place_break | cdc-16K|comp | 1111652 | 7641 |
+| block_place_break | cdc-2K|comp | 1152849 | 11229 |
+| chat_inventory | raw|comp | 1107541 | 1013 |
+| chat_inventory | fixed-16K|comp | 1120703 | 2870 |
+| chat_inventory | cdc-16K|comp | 1139504 | 2814 |
+| chat_inventory | cdc-2K|comp | 1130393 | 3264 |

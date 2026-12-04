@@ -1,2 +1,6 @@
 bin/
-testbed/
+testbed/node_modules/
+testbed/server/
+testbed/runs/
+testbed/results/*.bin
+testbed/results/run-stderr.log

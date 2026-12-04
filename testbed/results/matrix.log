@@ -1,0 +1,49 @@
+17:55:53 start results/raw-fixed-c16384-t256-r1.json
+17:57:17 exit 0 results/raw-fixed-c16384-t256-r1.json
+17:57:17 start results/fcn-fixed-c16384-t256-r1.json
+17:58:38 exit 0 results/fcn-fixed-c16384-t256-r1.json
+17:58:38 start results/fcn-cdc-c16384-t256-r1.json
+17:59:59 exit 0 results/fcn-cdc-c16384-t256-r1.json
+17:59:59 start results/fcn-cdc-c2048-t256-r1.json
+18:01:19 exit 0 results/fcn-cdc-c2048-t256-r1.json
+18:01:19 start results/fcn-cdc-c2048-t256-r2.json
+18:02:42 exit 0 results/fcn-cdc-c2048-t256-r2.json
+18:02:42 start results/raw-fixed-c16384-t256-r2.json
+18:04:02 exit 0 results/raw-fixed-c16384-t256-r2.json
+18:04:02 start results/fcn-fixed-c16384-t256-r2.json
+18:05:22 exit 0 results/fcn-fixed-c16384-t256-r2.json
+18:05:22 start results/fcn-cdc-c16384-t256-r2.json
+18:06:42 exit 0 results/fcn-cdc-c16384-t256-r2.json
+18:06:42 start results/fcn-cdc-c16384-t256-r3.json
+18:08:02 exit 0 results/fcn-cdc-c16384-t256-r3.json
+18:08:02 start results/fcn-cdc-c2048-t256-r3.json
+18:09:24 exit 0 results/fcn-cdc-c2048-t256-r3.json
+18:09:24 start results/raw-fixed-c16384-t256-r3.json
+18:10:45 exit 0 results/raw-fixed-c16384-t256-r3.json
+18:10:45 start results/fcn-fixed-c16384-t256-r3.json
+18:12:06 exit 0 results/fcn-fixed-c16384-t256-r3.json
+18:12:06 start results/raw-fixed-c16384-t-1-r1.json
+18:13:27 exit 0 results/raw-fixed-c16384-t-1-r1.json
+18:13:27 start results/fcn-fixed-c16384-t-1-r1.json
+18:14:49 exit 0 results/fcn-fixed-c16384-t-1-r1.json
+18:14:49 start results/fcn-cdc-c16384-t-1-r1.json
+18:16:11 exit 0 results/fcn-cdc-c16384-t-1-r1.json
+18:16:11 start results/fcn-cdc-c2048-t-1-r1.json
+18:17:34 exit 0 results/fcn-cdc-c2048-t-1-r1.json
+18:17:34 start results/fcn-cdc-c2048-t-1-r2.json
+18:18:54 exit 0 results/fcn-cdc-c2048-t-1-r2.json
+18:18:54 start results/raw-fixed-c16384-t-1-r2.json
+18:20:16 exit 0 results/raw-fixed-c16384-t-1-r2.json
+18:20:16 start results/fcn-fixed-c16384-t-1-r2.json
+18:21:35 exit 0 results/fcn-fixed-c16384-t-1-r2.json
+18:21:35 start results/fcn-cdc-c16384-t-1-r2.json
+18:22:54 exit 0 results/fcn-cdc-c16384-t-1-r2.json
+18:22:54 start results/fcn-cdc-c16384-t-1-r3.json
+18:24:15 exit 0 results/fcn-cdc-c16384-t-1-r3.json
+18:24:15 start results/fcn-cdc-c2048-t-1-r3.json
+18:25:34 exit 0 results/fcn-cdc-c2048-t-1-r3.json
+18:25:34 start results/raw-fixed-c16384-t-1-r3.json
+18:26:55 exit 0 results/raw-fixed-c16384-t-1-r3.json
+18:26:55 start results/fcn-fixed-c16384-t-1-r3.json
+18:28:16 exit 0 results/fcn-fixed-c16384-t-1-r3.json
+18:28:16 MATRIX DONE
