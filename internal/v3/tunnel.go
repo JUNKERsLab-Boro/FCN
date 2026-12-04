@@ -1,0 +1,912 @@
+package v3
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"os"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+// Config holds local settings of one tunnel end. They affect only what this
+// end sends, so the two ends may differ.
+type Config struct {
+	ChunkAvg      int           // average chunk size of this end's sender (power of two)
+	CompressLevel int           // deflate level for literals, 0 = off (default 9)
+	ReadGrace     time.Duration // after a full read, how long a partial chunk may wait for more input
+	BatchBytes    int           // payload bytes the writer takes per scheduling round
+	WriteTimeout  time.Duration // one write to the tunnel or an application connection
+	IdleTimeout   time.Duration // peer silence before the tunnel is declared dead
+	PingInterval  time.Duration
+	DialTimeout   time.Duration // origin: connecting to the target
+	Logger        *slog.Logger
+}
+
+// Defaults.
+const (
+	DefaultChunkAvg   = 4096
+	DefaultCompress   = 9
+	DefaultWindow     = 256 << 10
+	DefaultMaxStreams = 256
+	readSize          = 16 << 10
+	sendLimit         = 2*MaxChunk + readSize // per-stream send buffer bound
+	maxCtrlQueue      = 1 << 14
+	interactiveBytes  = 1024 // streams with at most this much pending are served first
+)
+
+func (c *Config) setDefaults() {
+	if c.ChunkAvg == 0 {
+		c.ChunkAvg = DefaultChunkAvg
+	}
+	if c.CompressLevel < 0 {
+		c.CompressLevel = 0
+	}
+	if c.ReadGrace <= 0 {
+		c.ReadGrace = time.Millisecond
+	}
+	if c.BatchBytes <= 0 {
+		c.BatchBytes = 32 << 10
+	}
+	if c.WriteTimeout <= 0 {
+		c.WriteTimeout = 2 * time.Minute
+	}
+	if c.IdleTimeout <= 0 {
+		c.IdleTimeout = 60 * time.Second
+	}
+	if c.PingInterval <= 0 {
+		c.PingInterval = 15 * time.Second
+	}
+	if c.DialTimeout <= 0 {
+		c.DialTimeout = 10 * time.Second
+	}
+}
+
+// Validate checks c after defaults are applied.
+func (c Config) Validate() error {
+	c.setDefaults()
+	if err := validAvg(c.ChunkAvg); err != nil {
+		return err
+	}
+	if c.CompressLevel > 9 {
+		return fmt.Errorf("compress level %d must be 0..9", c.CompressLevel)
+	}
+	return nil
+}
+
+// Stats are cumulative tunnel counters.
+type Stats struct {
+	Streams      uint64 // streams opened
+	AppIn        uint64 // bytes read from local applications (sent through the tunnel)
+	AppOut       uint64 // bytes written to local applications
+	WireOut      uint64 // bytes this end wrote to the tunnel connection
+	WireIn       uint64 // bytes this end read from the tunnel connection
+	LitRaw       uint64 // literal bytes sent uncompressed
+	LitZRaw      uint64 // literal bytes sent compressed (before compression)
+	LitZWire     uint64 // compressed literal payload bytes
+	RefChunks    uint64 // chunks sent as references
+	RefBytes     uint64 // bytes those references stood for
+	RefFrames    uint64
+	Frames       uint64 // frames written
+	CacheInserts uint64 // send-side mirror inserts
+	CacheEvicts  uint64
+}
+
+type role int
+
+const (
+	roleGateway role = iota
+	roleOrigin
+)
+
+type ctrlFrame struct {
+	kind byte
+	sid  uint64
+	a    uint64
+	ping [pingLen]byte
+}
+
+type unitKind int
+
+const (
+	uData unitKind = iota
+	uFin
+	uRst
+)
+
+type unit struct {
+	kind       unitKind
+	s          *stream
+	data       []byte // in the writer's arena
+	chunkStart bool   // data begins a chunk and nothing of that chunk was sent
+	chunkEnd   bool   // data completes a chunk
+	code       uint64
+}
+
+type refRun struct {
+	s      *stream
+	first  uint64
+	count  uint64
+	sums   []uint32
+	active bool
+}
+
+// Tunnel is one end of a v3 tunnel.
+type Tunnel struct {
+	role   role
+	conn   net.Conn
+	cfg    Config
+	params Params
+	log    *slog.Logger
+
+	recvWindow int // credit we grant per stream
+	peerWindow int // initial credit we get per stream
+
+	br *bufio.Reader
+	bw *bufio.Writer
+	fw frameWriter
+
+	// Writer goroutine only.
+	sendMirror *mirror
+	defl       *deflater
+	arena      []byte
+	run        refRun
+
+	// Reader goroutine only.
+	recvMirror *mirror
+	infl       *inflater
+
+	mu         sync.Mutex
+	wcond      *sync.Cond
+	ctrl       []ctrlFrame
+	streams    map[uint64]*stream
+	order      []*stream
+	rr         int
+	orderDirty bool
+	nextID     uint64 // gateway: next stream id; origin: highest id seen + 1
+	closed     bool
+	err        error
+
+	done     chan struct{}
+	lastRecv atomic.Int64
+	dial     func() (net.Conn, error) // origin only
+
+	appIn, appOut, wireOut, wireIn                atomic.Uint64
+	litRaw, litZRaw, litZWire                     atomic.Uint64
+	refChunks, refBytes, refFrames, frames, opens atomic.Uint64
+}
+
+type countWriter struct {
+	w io.Writer
+	n *atomic.Uint64
+}
+
+func (c countWriter) Write(p []byte) (int, error) {
+	n, err := c.w.Write(p)
+	c.n.Add(uint64(n))
+	return n, err
+}
+
+type countReader struct {
+	r io.Reader
+	n *atomic.Uint64
+}
+
+func (c countReader) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	c.n.Add(uint64(n))
+	return n, err
+}
+
+// deadlineWriter bounds every write to the tunnel connection.
+type deadlineWriter struct {
+	c       net.Conn
+	timeout time.Duration
+}
+
+func (d deadlineWriter) Write(p []byte) (int, error) {
+	d.c.SetWriteDeadline(time.Now().Add(d.timeout))
+	return d.c.Write(p)
+}
+
+func newTunnel(r role, conn net.Conn, br *bufio.Reader, bw *bufio.Writer, cfg Config, p Params) (*Tunnel, error) {
+	cfg.setDefaults()
+	if err := cfg.Validate(); err != nil {
+		return nil, err
+	}
+	t := &Tunnel{
+		role:    r,
+		conn:    conn,
+		cfg:     cfg,
+		params:  p,
+		log:     cfg.Logger,
+		streams: make(map[uint64]*stream),
+		done:    make(chan struct{}),
+		nextID:  1,
+		infl:    newInflater(),
+	}
+	if t.log == nil {
+		t.log = slog.New(slog.NewTextHandler(io.Discard, nil))
+	}
+	sendCache, recvCache := p.CacheUp, p.CacheDown
+	t.recvWindow, t.peerWindow = p.GatewayWindow, p.OriginWindow
+	if r == roleOrigin {
+		sendCache, recvCache = p.CacheDown, p.CacheUp
+		t.recvWindow, t.peerWindow = p.OriginWindow, p.GatewayWindow
+	}
+	t.sendMirror = newMirror(sendCache)
+	t.recvMirror = newMirror(recvCache)
+	var err error
+	if t.defl, err = newDeflater(cfg.CompressLevel); err != nil {
+		return nil, err
+	}
+	// The handshake already buffered conn; keep counting from here on.
+	t.br = bufio.NewReaderSize(countReader{br, &t.wireIn}, 64<<10)
+	t.bw = bufio.NewWriterSize(countWriter{deadlineWriter{conn, cfg.WriteTimeout}, &t.wireOut}, 64<<10)
+	_ = bw // handshake writer is fully flushed; the tunnel writes through t.bw
+	t.fw = frameWriter{w: t.bw}
+	t.wcond = sync.NewCond(&t.mu)
+	t.lastRecv.Store(time.Now().UnixNano())
+	return t, nil
+}
+
+func (t *Tunnel) start() {
+	go t.writeLoop()
+	go t.readLoop()
+	go t.keepalive()
+}
+
+// Done is closed when the tunnel has stopped.
+func (t *Tunnel) Done() <-chan struct{} { return t.done }
+
+// Err returns why the tunnel stopped.
+func (t *Tunnel) Err() error {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.err
+}
+
+// Close stops the tunnel and every stream on it.
+func (t *Tunnel) Close() error {
+	t.fail(errClosed)
+	return nil
+}
+
+var errClosed = errors.New("fcn3: tunnel closed")
+
+func (t *Tunnel) isClosed() bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.closed
+}
+
+// Params returns the negotiated parameters.
+func (t *Tunnel) Params() Params { return t.params }
+
+// Stats returns a snapshot of the counters.
+func (t *Tunnel) Stats() Stats {
+	return Stats{
+		Streams:   t.opens.Load(),
+		AppIn:     t.appIn.Load(),
+		AppOut:    t.appOut.Load(),
+		WireOut:   t.wireOut.Load(),
+		WireIn:    t.wireIn.Load(),
+		LitRaw:    t.litRaw.Load(),
+		LitZRaw:   t.litZRaw.Load(),
+		LitZWire:  t.litZWire.Load(),
+		RefChunks: t.refChunks.Load(),
+		RefBytes:  t.refBytes.Load(),
+		RefFrames: t.refFrames.Load(),
+		Frames:    t.frames.Load(),
+	}
+}
+
+// NumStreams returns the number of live streams.
+func (t *Tunnel) NumStreams() int {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return len(t.streams)
+}
+
+func (t *Tunnel) fail(err error) {
+	t.mu.Lock()
+	if t.closed {
+		t.mu.Unlock()
+		return
+	}
+	t.closed = true
+	t.err = err
+	streams := make([]*stream, 0, len(t.streams))
+	for _, s := range t.streams {
+		streams = append(streams, s)
+		s.space.Broadcast()
+		s.data.Broadcast()
+	}
+	t.wcond.Broadcast()
+	t.mu.Unlock()
+
+	t.conn.Close()
+	for _, s := range streams {
+		if s.app != nil {
+			s.app.Close()
+		}
+	}
+	if !errors.Is(err, errClosed) {
+		t.log.Warn("fcn3 tunnel stopped", "err", err)
+	}
+	close(t.done)
+}
+
+func (t *Tunnel) queueCtrlLocked(c ctrlFrame) {
+	if len(t.ctrl) >= maxCtrlQueue {
+		go t.fail(protoErr("control frame flood"))
+		return
+	}
+	t.ctrl = append(t.ctrl, c)
+	t.wcond.Signal()
+}
+
+// OpenStream (gateway) carries app over a new stream. The tunnel owns app
+// from now on and closes it when the stream ends.
+func (t *Tunnel) OpenStream(app net.Conn) error {
+	if t.role != roleGateway {
+		return errors.New("fcn3: only the gateway opens streams")
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.closed {
+		return errClosed
+	}
+	if len(t.streams) >= t.params.MaxStreams {
+		return fmt.Errorf("fcn3: stream limit %d reached", t.params.MaxStreams)
+	}
+	s := t.newStreamLocked(t.nextID)
+	t.nextID++
+	s.app = app
+	t.queueCtrlLocked(ctrlFrame{kind: kOpen, sid: s.id})
+	s.startLocked()
+	return nil
+}
+
+func (t *Tunnel) newStreamLocked(id uint64) *stream {
+	s := &stream{id: id, t: t, credit: int64(t.peerWindow), opened: time.Now()}
+	s.space = sync.NewCond(&t.mu)
+	s.data = sync.NewCond(&t.mu)
+	t.streams[id] = s
+	t.order = append(t.order, s)
+	t.opens.Add(1)
+	return s
+}
+
+func (t *Tunnel) freeLocked(s *stream) {
+	if s.freed || !s.sendDone || !s.recvDone {
+		return
+	}
+	s.freed = true
+	delete(t.streams, s.id)
+	t.orderDirty = true // removed from t.order outside any iteration
+	s.space.Broadcast()
+	s.data.Broadcast()
+	if s.app != nil {
+		go s.app.Close()
+	}
+	t.log.Debug("fcn3 stream closed", "stream", s.id, "sent", s.sent, "recv", s.recv, "age", time.Since(s.opened))
+}
+
+// ---- writer ----
+
+func (t *Tunnel) workLocked() bool {
+	if len(t.ctrl) > 0 {
+		return true
+	}
+	for _, s := range t.order {
+		if s.unitReadyLocked() {
+			return true
+		}
+	}
+	return false
+}
+
+func (t *Tunnel) writeLoop() {
+	var ctrl []ctrlFrame
+	var units []unit
+	for {
+		t.mu.Lock()
+		for !t.closed && !t.workLocked() {
+			t.wcond.Wait()
+		}
+		if t.closed {
+			t.mu.Unlock()
+			return
+		}
+		ctrl, t.ctrl = t.ctrl, ctrl[:0]
+		t.arena = t.arena[:0]
+		units = t.collectLocked(units[:0])
+		t.mu.Unlock()
+
+		err := t.writeCtrl(ctrl)
+		for i := 0; err == nil && i < len(units); i++ {
+			err = t.emit(&units[i])
+		}
+		if err == nil {
+			err = t.flushRun()
+		}
+		if err == nil {
+			t.mu.Lock()
+			more := t.workLocked()
+			t.mu.Unlock()
+			if !more {
+				err = t.bw.Flush()
+			}
+		}
+		if err != nil {
+			t.fail(fmt.Errorf("fcn3: tunnel write: %w", err))
+			return
+		}
+	}
+}
+
+func (t *Tunnel) writeCtrl(ctrl []ctrlFrame) error {
+	for _, c := range ctrl {
+		var err error
+		switch c.kind {
+		case kOpen, kFin:
+			err = t.fw.head(c.kind, 0, c.sid)
+		case kRst, kStop, kWindow:
+			err = t.fw.head(c.kind, 0, c.sid, c.a)
+		case kPing, kPong:
+			err = t.fw.ping(c.kind, c.ping)
+		case kGoAway:
+			err = t.fw.head(c.kind, 0, c.a)
+		}
+		if err != nil {
+			return err
+		}
+		t.frames.Add(1)
+	}
+	return nil
+}
+
+// collectLocked takes the next units to send. Streams with little pending
+// data (interactive traffic) go first; the rest share the batch round-robin,
+// one unit per stream per turn.
+func (t *Tunnel) collectLocked(units []unit) []unit {
+	t.compactOrderLocked()
+	defer t.compactOrderLocked()
+	budget := t.cfg.BatchBytes
+	for _, s := range t.order {
+		if s.pendingLocked() <= interactiveBytes {
+			for budget > 0 {
+				u, ok := t.takeLocked(s)
+				if !ok {
+					break
+				}
+				units = append(units, u)
+				budget -= len(u.data)
+			}
+		}
+	}
+	for budget > 0 && len(t.order) > 0 {
+		progress := false
+		n := len(t.order)
+		for i := 0; i < n && budget > 0; i++ {
+			s := t.order[(t.rr+i)%n]
+			if u, ok := t.takeLocked(s); ok {
+				units = append(units, u)
+				budget -= len(u.data)
+				progress = true
+			}
+		}
+		if len(t.order) > 0 {
+			t.rr = (t.rr + 1) % len(t.order)
+		}
+		if !progress {
+			break
+		}
+	}
+	return units
+}
+
+// compactOrderLocked drops freed streams from the scheduling order.
+func (t *Tunnel) compactOrderLocked() {
+	if !t.orderDirty {
+		return
+	}
+	live := t.order[:0]
+	for _, s := range t.order {
+		if !s.freed {
+			live = append(live, s)
+		}
+	}
+	for i := len(live); i < len(t.order); i++ {
+		t.order[i] = nil
+	}
+	t.order = live
+	t.orderDirty = false
+	if t.rr >= len(t.order) {
+		t.rr = 0
+	}
+}
+
+// takeLocked removes the next sendable unit from s.
+func (t *Tunnel) takeLocked(s *stream) (unit, bool) {
+	if !s.unitReadyLocked() {
+		return unit{}, false
+	}
+	if s.abort {
+		s.sendDone = true
+		s.dropSendLocked()
+		t.freeLocked(s)
+		return unit{kind: uRst, s: s, code: s.abortCode}, true
+	}
+	pending := s.sEnd - s.sStart
+	if pending == 0 { // eof and everything sent
+		s.sendDone = true
+		t.freeLocked(s)
+		return unit{kind: uFin, s: s}, true
+	}
+	n, end := pending, false
+	if len(s.cuts) > 0 {
+		n, end = int(s.cuts[0]-s.base), true
+		s.cuts = s.cuts[1:]
+	}
+	u := unit{kind: uData, s: s, chunkStart: s.openSent == 0, chunkEnd: end}
+	start := len(t.arena)
+	t.arena = append(t.arena, s.sbuf[s.sStart:s.sStart+n]...)
+	u.data = t.arena[start : start+n : start+n]
+	s.sStart += n
+	s.base += int64(n)
+	s.credit -= int64(n)
+	if end {
+		s.openSent = 0
+	} else {
+		s.openSent += n
+	}
+	s.space.Signal()
+	return u, true
+}
+
+// emit writes one unit. Cache operations happen here, in frame order, which
+// is the order the receiver will replay them.
+func (t *Tunnel) emit(u *unit) error {
+	s := u.s
+	switch u.kind {
+	case uFin, uRst:
+		if err := t.flushRun(); err != nil {
+			return err
+		}
+		s.openAcc = nil
+		t.frames.Add(1)
+		if u.kind == uFin {
+			return t.fw.head(kFin, 0, s.id)
+		}
+		return t.fw.head(kRst, 0, s.id, u.code)
+	}
+	if u.chunkStart && u.chunkEnd {
+		key := t.sendMirror.hash(u.data)
+		if e := t.sendMirror.lookup(u.data, key); e != nil {
+			return t.addRef(s, e)
+		}
+		if err := t.writeLiteral(s, true, u.data); err != nil {
+			return err
+		}
+		t.sendMirror.insert(append([]byte(nil), u.data...), key)
+		return nil
+	}
+	if err := t.writeLiteral(s, u.chunkEnd, u.data); err != nil {
+		return err
+	}
+	if u.chunkEnd {
+		chunk := make([]byte, 0, len(s.openAcc)+len(u.data))
+		chunk = append(append(chunk, s.openAcc...), u.data...)
+		s.openAcc = s.openAcc[:0]
+		t.sendMirror.register(chunk)
+	} else {
+		s.openAcc = append(s.openAcc, u.data...)
+	}
+	return nil
+}
+
+func (t *Tunnel) writeLiteral(s *stream, end bool, p []byte) error {
+	if err := t.flushRun(); err != nil {
+		return err
+	}
+	t.frames.Add(1)
+	if t.defl.use(len(p)) {
+		comp, err := t.defl.compress(p)
+		if err != nil {
+			return err
+		}
+		t.litZRaw.Add(uint64(len(p)))
+		t.litZWire.Add(uint64(len(comp)))
+		return t.fw.litz(s.id, end, len(p), comp)
+	}
+	t.litRaw.Add(uint64(len(p)))
+	return t.fw.lit(s.id, end, p)
+}
+
+func (t *Tunnel) addRef(s *stream, e *entry) error {
+	t.sendMirror.touch(e)
+	t.refChunks.Add(1)
+	t.refBytes.Add(uint64(len(e.data)))
+	r := &t.run
+	if r.active && r.s == s && r.first+r.count == e.id && r.count < maxRefCount {
+		r.count++
+		r.sums = append(r.sums, e.sum)
+		return nil
+	}
+	if err := t.flushRun(); err != nil {
+		return err
+	}
+	*r = refRun{s: s, first: e.id, count: 1, sums: append(r.sums[:0], e.sum), active: true}
+	return nil
+}
+
+func (t *Tunnel) flushRun() error {
+	r := &t.run
+	if !r.active {
+		return nil
+	}
+	r.active = false
+	t.frames.Add(1)
+	t.refFrames.Add(1)
+	return t.fw.ref(r.s.id, t.sendMirror.nextID-r.first, r.count, runCheck(r.sums))
+}
+
+// ---- reader ----
+
+func (t *Tunnel) readLoop() {
+	for {
+		f, err := readFrame(t.br)
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				err = errors.New("fcn3: peer closed the tunnel")
+			}
+			t.fail(err)
+			return
+		}
+		t.lastRecv.Store(time.Now().UnixNano())
+		if err := t.handle(&f); err != nil {
+			t.mu.Lock()
+			if !t.closed {
+				t.queueCtrlLocked(ctrlFrame{kind: kGoAway, a: CodeProtocol})
+			}
+			t.mu.Unlock()
+			t.fail(err)
+			return
+		}
+	}
+}
+
+func (t *Tunnel) handle(f *frame) error {
+	switch f.kind {
+	case kLit:
+		return t.deliver(f.sid, f.payload, f.flags&flagChunkEnd != 0)
+	case kLitZ:
+		data, err := t.infl.decompress(f.payload, int(f.a))
+		if err != nil {
+			return err
+		}
+		return t.deliver(f.sid, data, f.flags&flagChunkEnd != 0)
+	case kRef:
+		return t.deliverRef(f)
+	case kOpen:
+		return t.remoteOpen(f.sid)
+	case kFin, kRst:
+		return t.remoteEnd(f.sid, f.kind == kRst)
+	case kStop:
+		t.mu.Lock()
+		if s := t.streams[f.sid]; s != nil {
+			s.abortSendLocked(CodeAppClosed)
+		}
+		t.mu.Unlock()
+	case kWindow:
+		t.mu.Lock()
+		if s := t.streams[f.sid]; s != nil && !s.sendDone {
+			s.credit += int64(f.a)
+			if s.credit > int64(t.peerWindow) {
+				t.mu.Unlock()
+				return protoErr("stream %d credit above window", f.sid)
+			}
+			t.wcond.Signal()
+		}
+		t.mu.Unlock()
+	case kPing:
+		t.mu.Lock()
+		t.queueCtrlLocked(ctrlFrame{kind: kPong, ping: f.ping})
+		t.mu.Unlock()
+	case kPong:
+	case kGoAway:
+		return fmt.Errorf("fcn3: peer closed the tunnel (code %d)", f.a)
+	}
+	return nil
+}
+
+func (t *Tunnel) recvStream(sid uint64) (*stream, error) {
+	t.mu.Lock()
+	s := t.streams[sid]
+	t.mu.Unlock()
+	if s == nil {
+		return nil, protoErr("data for unknown stream %d", sid)
+	}
+	if s.recvTerm {
+		return nil, protoErr("data after end of stream %d", sid)
+	}
+	return s, nil
+}
+
+// deliver replays the sender's cache operation for a literal and queues the
+// bytes for the application.
+func (t *Tunnel) deliver(sid uint64, data []byte, chunkEnd bool) error {
+	s, err := t.recvStream(sid)
+	if err != nil {
+		return err
+	}
+	if len(s.ropen)+len(data) > MaxChunk {
+		return protoErr("stream %d chunk longer than %d", sid, MaxChunk)
+	}
+	if chunkEnd {
+		chunk := data
+		if len(s.ropen) > 0 {
+			chunk = append(s.ropen, data...)
+			s.ropen = nil
+		}
+		t.recvMirror.register(chunk)
+	} else {
+		s.ropen = append(s.ropen, data...)
+	}
+	return t.queue(s, data)
+}
+
+func (t *Tunnel) deliverRef(f *frame) error {
+	s, err := t.recvStream(f.sid)
+	if err != nil {
+		return err
+	}
+	if len(s.ropen) > 0 {
+		return protoErr("stream %d: reference inside an open chunk", f.sid)
+	}
+	m := t.recvMirror
+	if f.a >= m.nextID {
+		return protoErr("reference distance %d beyond cache", f.a)
+	}
+	first := m.nextID - f.a
+	entries := make([]*entry, f.b)
+	sums := make([]uint32, f.b)
+	for i := range entries {
+		e := m.get(first + uint64(i))
+		if e == nil {
+			return protoErr("cache desync: chunk %d not in mirror", first+uint64(i))
+		}
+		entries[i], sums[i] = e, e.sum
+	}
+	if runCheck(sums) != f.check {
+		return protoErr("cache desync: reference check mismatch")
+	}
+	for _, e := range entries {
+		m.touch(e)
+		if err := t.queue(s, e.data); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (t *Tunnel) queue(s *stream, data []byte) error {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	s.recv += uint64(len(data))
+	if s.discard {
+		return nil
+	}
+	s.unacked += len(data)
+	if s.unacked > t.recvWindow {
+		return protoErr("stream %d exceeded flow-control window", s.id)
+	}
+	s.rq = append(s.rq, data)
+	s.data.Signal()
+	return nil
+}
+
+func (t *Tunnel) remoteOpen(sid uint64) error {
+	if t.role != roleOrigin {
+		return protoErr("OPEN sent to gateway")
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if sid < t.nextID {
+		return protoErr("stream id %d reused", sid)
+	}
+	t.nextID = sid + 1
+	s := t.newStreamLocked(sid)
+	if len(t.streams) > t.params.MaxStreams {
+		s.refuseLocked(CodeRefused)
+		return nil
+	}
+	go t.dialTarget(s)
+	return nil
+}
+
+func (t *Tunnel) dialTarget(s *stream) {
+	app, err := t.dial()
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if err != nil {
+		t.log.Warn("fcn3 dial target failed", "stream", s.id, "err", err)
+		s.refuseLocked(CodeDialFailed)
+		return
+	}
+	if t.closed || s.freed || s.abort || s.discard {
+		app.Close()
+		return
+	}
+	s.app = app
+	s.startLocked()
+}
+
+func (t *Tunnel) remoteEnd(sid uint64, rst bool) error {
+	s, err := t.recvStream(sid)
+	if err != nil {
+		return err
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	s.recvTerm = true
+	s.ropen = nil
+	if rst {
+		// The peer's side failed: the connection as a whole is broken.
+		s.discard = true
+		s.rq = nil
+		s.recvDone = true
+		s.abortSendLocked(CodeAppClosed)
+		if s.app != nil {
+			go s.app.Close()
+		}
+		t.freeLocked(s)
+		return nil
+	}
+	s.recvFin = true
+	if s.discard {
+		s.recvDone = true
+		t.freeLocked(s)
+	}
+	s.data.Signal()
+	return nil
+}
+
+func (t *Tunnel) keepalive() {
+	tick := time.NewTicker(t.cfg.PingInterval / 3)
+	defer tick.Stop()
+	last := time.Now()
+	for {
+		select {
+		case <-t.done:
+			return
+		case now := <-tick.C:
+			if now.Sub(time.Unix(0, t.lastRecv.Load())) > t.cfg.IdleTimeout {
+				t.fail(errors.New("fcn3: peer silent, tunnel declared dead"))
+				return
+			}
+			if now.Sub(last) >= t.cfg.PingInterval {
+				last = now
+				t.mu.Lock()
+				if !t.closed {
+					var p [pingLen]byte
+					b := now.UnixNano()
+					for i := range p {
+						p[i] = byte(b >> (8 * i))
+					}
+					t.queueCtrlLocked(ctrlFrame{kind: kPing, ping: p})
+				}
+				t.mu.Unlock()
+			}
+		}
+	}
+}
+
+// isTimeout reports a read deadline expiry.
+func isTimeout(err error) bool { return errors.Is(err, os.ErrDeadlineExceeded) }
