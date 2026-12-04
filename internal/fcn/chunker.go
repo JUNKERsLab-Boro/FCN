@@ -85,16 +85,22 @@ func (c *chunker) cut(buf []byte) int {
 		}
 		return -1
 	}
-	for ; c.pos < len(buf); c.pos++ {
-		c.h = c.h<<1 + gear[buf[c.pos]]
-		n := c.pos + 1
-		if n < c.min {
+	// Hot loop: keep the rolling state in locals so the compiler can keep it
+	// in registers. The state is written back only when the scan stops.
+	h, pos := c.h, c.pos
+	lo, hi, mask := c.min, c.max, c.mask
+	for ; pos < len(buf); pos++ {
+		h = h<<1 + gear[buf[pos]]
+		n := pos + 1
+		if n < lo {
 			continue
 		}
-		if n >= c.max || c.h&c.mask == 0 {
+		if n >= hi || h&mask == 0 {
+			c.h, c.pos = h, pos
 			return n
 		}
 	}
+	c.h, c.pos = h, pos
 	return -1
 }
 
