@@ -100,14 +100,19 @@ type mcSplitter struct {
 	giveUp  bool // switch to fallback CDC at the next scan
 
 	// Short reads (the peer's write ended) that ended on a packet boundary
-	// and inside a packet. A framed sender writes whole packets, so nearly
-	// all of its short reads are aligned; for other data they rarely are.
+	// and inside a packet, counted over the first alignProbe short reads
+	// only. A framed sender writes whole packets, so at the start of a
+	// connection (login, idle link) its short reads end on packet
+	// boundaries; for other data they rarely do. Later, when the tunnel is
+	// slower than the application, reads end anywhere, so they are not
+	// evidence any more.
 	aligned, misaligned int
 }
 
 const (
 	maxMCPacket  = 1<<21 - 1 // Minecraft's own limit (3-byte VarInt)
 	maxHoldMiss  = 3         // hold expiries before giving up on framing
+	alignProbe   = 16        // short reads judged for alignment
 	mcChunkLimit = MaxChunk - 8
 )
 
@@ -148,12 +153,12 @@ func (m *mcSplitter) tail(full bool) (bool, segKind) {
 		return false, segCache
 	}
 	atBoundary := m.remain == 0 && m.hdrLen == 0
-	if !full {
+	if !full && m.aligned+m.misaligned < alignProbe {
 		if atBoundary {
 			m.aligned++
 		} else {
 			m.misaligned++
-			if m.misaligned >= 16 && 2*m.misaligned > m.aligned {
+			if m.misaligned >= alignProbe/2 {
 				m.giveUp = true // not framed this way
 			}
 		}

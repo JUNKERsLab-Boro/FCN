@@ -156,6 +156,7 @@ func (s *stream) pump(app net.Conn) {
 	var cuts []cut
 	var off int64
 	armed, holding := false, false
+	var wait time.Duration // how long the next read may wait (0 = no limit)
 	for {
 		t.mu.Lock()
 		for !t.closed && !s.abort && !s.freed && s.pendingLocked()+readSize > sendLimit {
@@ -167,6 +168,16 @@ func (s *stream) pump(app net.Conn) {
 			return
 		}
 
+		// The deadline is set just before the read, so time spent waiting
+		// for buffer space (a slow tunnel) does not count as waiting for
+		// the application.
+		if wait > 0 {
+			app.SetReadDeadline(time.Now().Add(wait))
+			armed = true
+		} else if armed {
+			app.SetReadDeadline(time.Time{})
+			armed = false
+		}
 		n, err := app.Read(buf)
 		if n > 0 {
 			p := buf[:n]
@@ -186,26 +197,22 @@ func (s *stream) pump(app net.Conn) {
 			t.mu.Unlock()
 			t.appIn.Add(uint64(n))
 			// Wait a little for the rest of an incomplete packet (hold) or
-			// for more of a burst (full read), measured from the last read.
+			// for more of a burst (full read).
 			holding = hold
-			if hold || full {
-				d := t.cfg.ReadGrace
-				if hold {
-					d = t.cfg.HoldMax
-				}
-				app.SetReadDeadline(time.Now().Add(d))
-				armed = true
-			} else if armed {
-				app.SetReadDeadline(time.Time{})
-				armed = false
+			switch {
+			case hold:
+				wait = t.cfg.HoldMax
+			case full:
+				wait = t.cfg.ReadGrace
+			default:
+				wait = 0
 			}
 		}
 		if err == nil {
 			continue
 		}
 		if isTimeout(err) && armed {
-			app.SetReadDeadline(time.Time{})
-			armed = false
+			wait = 0
 			if holding {
 				sp.holdExpired()
 				holding = false

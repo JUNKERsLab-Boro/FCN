@@ -616,8 +616,18 @@ const (
 // and sets the next batch budget to about queueDelay worth of bytes.
 func (t *Tunnel) pace(n int, d time.Duration) {
 	if d < blockedTime {
-		// Not blocked: grow toward the configured maximum.
-		t.budget = min(t.cfg.BatchBytes, t.budget*2)
+		// Not blocked: grow toward the configured maximum. Once the link
+		// rate is known, stay within a few queueDelays of it: a quick flush
+		// of a batch of references (a few bytes on the wire for many
+		// payload bytes) says nothing about how long the next batch of
+		// literals will hold the link. The estimate creeps up meanwhile so
+		// a link that got faster is not held back for long.
+		b := min(t.cfg.BatchBytes, t.budget*2)
+		if t.rate > 0 {
+			t.rate *= 1.05
+			b = min(b, max(minBatch, int(t.rate*4*queueDelay.Seconds())))
+		}
+		t.budget = b
 		return
 	}
 	r := float64(n) / d.Seconds()
