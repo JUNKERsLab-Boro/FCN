@@ -518,7 +518,7 @@ func (t *Tunnel) collectLocked(units []unit) []unit {
 	for _, s := range t.order {
 		if s.pendingLocked() <= interactiveBytes {
 			for budget > 0 {
-				u, ok := t.takeLocked(s)
+				u, ok := t.takeLocked(s, budget)
 				if !ok {
 					break
 				}
@@ -532,7 +532,7 @@ func (t *Tunnel) collectLocked(units []unit) []unit {
 		n := len(t.order)
 		for i := 0; i < n && budget > 0; i++ {
 			s := t.order[(t.rr+i)%n]
-			if u, ok := t.takeLocked(s); ok {
+			if u, ok := t.takeLocked(s, budget); ok {
 				units = append(units, u)
 				budget -= len(u.data)
 				progress = true
@@ -570,7 +570,14 @@ func (t *Tunnel) compactOrderLocked() {
 }
 
 // takeLocked removes the next sendable unit from s.
-func (t *Tunnel) takeLocked(s *stream) (unit, bool) {
+//
+// A literal longer than budget is split (only the last piece carries
+// chunk_end), so on a slow link one large chunk does not hold the wire for
+// long. A chunk that the mirror already holds is never split: it goes out as
+// a reference. takeLocked runs on the writer goroutine, which owns the
+// sender's mirror; emit repeats the lookup, so an eviction by an earlier unit
+// of the same batch only turns a reference back into a literal.
+func (t *Tunnel) takeLocked(s *stream, budget int) (unit, bool) {
 	if !s.unitReadyLocked() {
 		return unit{}, false
 	}
@@ -589,6 +596,15 @@ func (t *Tunnel) takeLocked(s *stream) (unit, bool) {
 	n, end := pending, false
 	if len(s.cuts) > 0 {
 		n, end = int(s.cuts[0]-s.base), true
+	}
+	limit := max(budget, minBatch)
+	if n > limit {
+		whole := s.sbuf[s.sStart : s.sStart+n]
+		if !(end && s.openSent == 0 && t.sendMirror.lookup(whole, t.sendMirror.hash(whole)) != nil) {
+			n, end = limit, false
+		}
+	}
+	if end {
 		s.cuts = s.cuts[1:]
 	}
 	u := unit{kind: uData, s: s, chunkStart: s.openSent == 0, chunkEnd: end}
