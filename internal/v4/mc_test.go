@@ -192,6 +192,34 @@ func TestMCRepeatedPacketsAsReferences(t *testing.T) {
 	}
 }
 
+// NoCache (benchmarks) sends the same bytes without any cache insert or
+// reference, still framed and compressed.
+func TestNoCacheSendsNoReferences(t *testing.T) {
+	dial, _ := echoServer(t)
+	o := defaultOpts(dial)
+	o.gwCfg = Config{CompressLevel: DefaultCompress, NoCache: true}
+	o.orCfg = Config{CompressLevel: DefaultCompress, NoCache: true}
+	h := newHarness(t, o)
+	bigs := [][]byte{mcPacket(randData(41, 5000)), mcZlibPacket(bytes.Repeat([]byte("section"), 3000))}
+	data := mcStream(42, 200, bigs)
+	for i := 0; i < 2; i++ {
+		c := h.dial()
+		got := roundTrip(t, c, data, rand.New(rand.NewSource(int64(43+i))), true)
+		c.Close()
+		if !bytes.Equal(got, data) {
+			t.Fatalf("connection %d: stream changed in transit", i)
+		}
+	}
+	gw, _ := h.gateway.Tunnel()
+	st := gw.Stats()
+	if st.RefBytes != 0 || st.CacheInserts != 0 {
+		t.Fatalf("no-cache tunnel used the cache: %s", st.Describe())
+	}
+	if st.ZWire == 0 || st.ZWire >= st.ZRaw {
+		t.Fatalf("no-cache tunnel did not compress: %s", st.Describe())
+	}
+}
+
 // Every frame inside a group is checked like a frame on the wire, and a
 // group may not contain another group.
 func TestBadGroupFailsTunnel(t *testing.T) {

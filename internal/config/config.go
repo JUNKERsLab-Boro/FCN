@@ -40,6 +40,7 @@ type V3 struct {
 	// v4 only.
 	Framing     string `yaml:"framing"`      // auto (Minecraft packets, CDC fallback; default) | cdc
 	MinChunk    int    `yaml:"min_chunk"`    // auto framing: packets at least this long are cached (default 128)
+	NoCache     bool   `yaml:"no_cache"`     // v4, benchmarks only: never cache or send references
 	CacheResume *bool  `yaml:"cache_resume"` // keep caches for the next tunnel (default true)
 }
 

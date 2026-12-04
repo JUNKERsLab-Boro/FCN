@@ -17,6 +17,7 @@ import (
 	"fcn/internal/config"
 	"fcn/internal/fcn"
 	"fcn/internal/relay"
+	"fcn/internal/statsdump"
 	"fcn/internal/v3"
 	"fcn/internal/v4"
 )
@@ -87,6 +88,12 @@ func runV3(g config.Gateway, ln net.Listener, logger *slog.Logger) error {
 	if err := gw.Config.Validate(); err != nil {
 		return err
 	}
+	statsdump.Install(logger, func() any {
+		if t, err := gw.Tunnel(); err == nil {
+			return t.Stats()
+		}
+		return nil
+	})
 	go func() {
 		for range time.Tick(time.Minute) {
 			if t, err := gw.Tunnel(); err == nil {
@@ -98,7 +105,7 @@ func runV3(g config.Gateway, ln net.Listener, logger *slog.Logger) error {
 }
 
 func v4Config(v config.V3, chunk int) v4.Config {
-	c := v4.Config{ChunkAvg: chunk, CompressLevel: v.CompressV4(), MinChunk: v.MinChunk}
+	c := v4.Config{ChunkAvg: chunk, CompressLevel: v.CompressV4(), MinChunk: v.MinChunk, NoCache: v.NoCache}
 	if v.Framing == "cdc" {
 		c.Framing = v4.FramingCDC
 	}
@@ -125,6 +132,12 @@ func runV4(g config.Gateway, ln net.Listener, logger *slog.Logger) error {
 	if err := gw.Config.Validate(); err != nil {
 		return err
 	}
+	statsdump.Install(logger, func() any {
+		if t := gw.Current(); t != nil {
+			return t.Stats()
+		}
+		return nil
+	})
 	go func() {
 		for range time.Tick(time.Minute) {
 			if t := gw.Current(); t != nil {

@@ -185,6 +185,12 @@ func (s *stream) pump(app net.Conn) {
 			off += int64(n)
 			full := n == len(buf)
 			hold, kind := sp.tail(full)
+			if t.cfg.NoCache {
+				for i := range cuts {
+					cuts[i].kind &^= segCache
+				}
+				kind &^= segCache
+			}
 			t.mu.Lock()
 			if s.abort || s.freed || t.closed {
 				t.mu.Unlock()

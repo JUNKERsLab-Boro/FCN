@@ -21,6 +21,7 @@ type Config struct {
 	ReadGrace     time.Duration // after a full read, how long a partial chunk may wait for more input
 	Framing       Framing       // how the sender finds segment boundaries (default FramingAuto)
 	MinChunk      int           // auto framing: packets at least this long are cached (default 128)
+	NoCache       bool          // benchmark only: send everything as uncached literals (no references)
 	HoldMax       time.Duration // auto framing: how long an incomplete packet may wait for its rest
 	Cache         *CacheStore   // keeps mirrors across tunnels for resume (nil = no resume)
 	BatchBytes    int           // payload bytes the writer takes per scheduling round

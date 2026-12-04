@@ -9,9 +9,11 @@ import (
 	"log/slog"
 	"net"
 	"os"
+	"sync/atomic"
 
 	"fcn/internal/config"
 	"fcn/internal/relay"
+	"fcn/internal/statsdump"
 	"fcn/internal/v3"
 	"fcn/internal/v4"
 )
@@ -46,7 +48,7 @@ func run(path string) error {
 	if err := cfg.Validate(); err != nil {
 		return err
 	}
-	cfg4 := v4.Config{ChunkAvg: o.ChunkSize, CompressLevel: o.CompressV4(), MinChunk: o.MinChunk}
+	cfg4 := v4.Config{ChunkAvg: o.ChunkSize, CompressLevel: o.CompressV4(), MinChunk: o.MinChunk, NoCache: o.NoCache}
 	if o.Framing == "cdc" {
 		cfg4.Framing = v4.FramingCDC
 	}
@@ -73,5 +75,15 @@ func run(path string) error {
 		V4Limits:   v4.LimitsFromConfig(cache, o.StreamWindow, o.MaxStreams),
 		V4NoResume: !o.Resume(),
 	}
+	// Benchmarks read the counters of the latest tunnel on SIGUSR1.
+	var last atomic.Value // func() any
+	org.OnV3Tunnel = func(t *v3.Tunnel) { last.Store(func() any { return t.Stats() }) }
+	org.OnV4Tunnel = func(t *v4.Tunnel) { last.Store(func() any { return t.Stats() }) }
+	statsdump.Install(logger, func() any {
+		if f, ok := last.Load().(func() any); ok {
+			return f()
+		}
+		return nil
+	})
 	return org.Serve(ln)
 }
