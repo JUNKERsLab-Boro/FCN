@@ -37,7 +37,7 @@ func run(path string) error {
 	if err != nil {
 		return err
 	}
-	cache := o.CacheBytes
+	cache := o.CacheBytes // v3 limit; 0 means the v3 default
 	if cache == 0 {
 		cache = 64 << 20
 	}
@@ -54,7 +54,7 @@ func run(path string) error {
 		"v2", !o.DisableV2, "auth", key != nil)
 	org := &relay.Origin{
 		TargetAddr: o.TargetAddr,
-		CacheBytes: cache,
+		CacheBytes: o.CacheBytes, // v2 sessions keep their meaning (0 stays 0)
 		Logger:     logger,
 		V3:         cfg,
 		V3Limits:   v3.LimitsFromConfig(cache, o.StreamWindow, o.MaxStreams),

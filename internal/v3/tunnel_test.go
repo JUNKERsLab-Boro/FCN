@@ -641,3 +641,30 @@ func TestNoGoroutineLeak(t *testing.T) {
 	}()
 	waitFor(t, "goroutines to exit", func() bool { return runtime.NumGoroutine() <= before+2 })
 }
+
+// A gateway announcing another protocol version gets an explicit refusal
+// (status 1) instead of a tunnel.
+func TestUnknownVersionRefused(t *testing.T) {
+	dial, _ := echoServer(t)
+	h := newHarness(t, defaultOpts(dial))
+	c, err := net.Dial("tcp", h.originLn.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	hello := append([]byte(Magic), 4)                // version 4
+	hello = append(hello, make([]byte, nonceLen)...) // nonce
+	hello = append(hello, 0)                         // no parameters
+	c.Write(hello)
+	c.SetReadDeadline(time.Now().Add(5 * time.Second))
+	reply := make([]byte, 5)
+	if _, err := io.ReadFull(c, reply); err != nil {
+		t.Fatal(err)
+	}
+	if string(reply[:4]) != Magic || reply[4] != statusVersion {
+		t.Fatalf("reply %q, want version refusal", reply)
+	}
+	if h.origin() != nil {
+		t.Fatal("a tunnel was created for an unknown version")
+	}
+}

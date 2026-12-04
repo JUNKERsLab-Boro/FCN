@@ -64,3 +64,21 @@ func TestAuthKeyFile(t *testing.T) {
 }
 
 func intp(v int) *int { return &v }
+
+// A config written for v2 (main before v3) must still load and validate,
+// and keep selecting the v2 relay.
+func TestV2ConfigStillValid(t *testing.T) {
+	f, err := Load("testdata/v2_config.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Gateway.Validate(); err != nil {
+		t.Fatalf("gateway: %v", err)
+	}
+	if err := f.Origin.Validate(); err != nil {
+		t.Fatalf("origin: %v", err)
+	}
+	if f.Gateway.Mode != "fcn" || f.Origin.DisableV2 {
+		t.Fatalf("v2 config changed meaning: %+v", f)
+	}
+}

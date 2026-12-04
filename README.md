@@ -56,7 +56,7 @@ Main settings (see the comments in [config.yaml](config.yaml)):
 
 | key | where | meaning |
 |---|---|---|
-| `mode` | gateway | `v3` (default), `fcn` (legacy v2), `raw` (legacy v2 without cache) |
+| `mode` | gateway | required: `v3` (recommended), `fcn` (legacy v2), `raw` (legacy v2 without cache) |
 | `chunk_size` | both | v3: average chunk size of this end's sending direction (power of two, 256..16384, default 4096) |
 | `cache_bytes` | both | v3: mirror size per direction; the origin's value is the maximum the gateway may use |
 | `compress_level` | both | deflate level for literals sent by this end (0 = off, default 9) |
