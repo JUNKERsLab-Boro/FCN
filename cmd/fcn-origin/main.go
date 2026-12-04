@@ -1,5 +1,6 @@
 // Command fcn-origin runs at home. It accepts tunnel connections from
-// fcn-gateway and relays them to the local Minecraft server.
+// fcn-gateway and relays them to the local Minecraft server. It serves FCN v3
+// tunnels and legacy v2 tunnels on the same port.
 package main
 
 import (
@@ -11,6 +12,7 @@ import (
 
 	"fcn/internal/config"
 	"fcn/internal/relay"
+	"fcn/internal/v3"
 )
 
 func main() {
@@ -31,16 +33,33 @@ func run(path string) error {
 	if err := o.Validate(); err != nil {
 		return err
 	}
+	key, err := o.AuthKey()
+	if err != nil {
+		return err
+	}
+	cache := o.CacheBytes
+	if cache == 0 {
+		cache = 64 << 20
+	}
+	cfg := v3.Config{ChunkAvg: o.ChunkSize, CompressLevel: o.Compress()}
+	if err := cfg.Validate(); err != nil {
+		return err
+	}
 	ln, err := net.Listen("tcp", o.Listen)
 	if err != nil {
 		return err
 	}
 	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
-	logger.Info("fcn-origin listening", "listen", ln.Addr().String(), "target", o.TargetAddr)
+	logger.Info("fcn-origin listening", "listen", ln.Addr().String(), "target", o.TargetAddr,
+		"v2", !o.DisableV2, "auth", key != nil)
 	org := &relay.Origin{
 		TargetAddr: o.TargetAddr,
-		CacheBytes: o.CacheBytes,
+		CacheBytes: cache,
 		Logger:     logger,
+		V3:         cfg,
+		V3Limits:   v3.LimitsFromConfig(cache, o.StreamWindow, o.MaxStreams),
+		AuthKey:    key,
+		DisableV2:  o.DisableV2,
 	}
 	return org.Serve(ln)
 }
