@@ -79,9 +79,15 @@ gateways on the same port, and `gateway.mode` selects the protocol.
 ## Build and test
 
 ```sh
-go build -o bin/ ./...
-go test -race ./...
+scripts/check-disk.sh                                  # free space and what it allows
+scripts/safe-test.sh -- go build -o bin/ ./...
+scripts/safe-test.sh -- go test -race ./...
 ```
+
+On this development Mac, builds, tests and benchmarks run through
+`scripts/safe-test.sh`, which refuses to start and stops a running command
+when free disk space gets low (10 GiB for full tests, see
+[DEV_SAFETY.md](DEV_SAFETY.md)).
 
 ## Run
 

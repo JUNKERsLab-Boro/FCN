@@ -4,3 +4,5 @@ testbed/server/
 testbed/runs/
 testbed/results/*.bin
 testbed/results/run-stderr.log
+.tmp/
+.DS_Store

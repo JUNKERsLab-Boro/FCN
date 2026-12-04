@@ -15,6 +15,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mineflayer from 'mineflayer';
+import * as disk from './diskguard.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TESTBED = path.join(ROOT, 'testbed');
@@ -42,6 +43,8 @@ if (!['raw', 'fcn', 'v3', 'v4'].includes(MODE)) throw new Error('--mode must be 
 if (!['fixed', 'cdc'].includes(CHUNKING)) throw new Error('--chunking must be fixed or cdc');
 
 const tag = `${MODE}-${CHUNKING}-c${CHUNK}-t${THRESHOLD}-${Date.now()}`;
+// Refuse to start without 10 GiB free (the Mac also runs a production server).
+console.error(`[${tag}] free disk ${disk.checkStart(ROOT).toFixed(2)} GiB`);
 fs.mkdirSync(RUN_DIR, { recursive: true });
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 
@@ -519,12 +522,23 @@ async function main() {
   console.error(`[${tag}] wrote ${OUT}`);
 }
 
+let shuttingDown = false;
+async function shutdown(code) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  for (const t of timers) clearInterval(t);
+  globalThis.__dumpServer?.close();
+  await stopAll();
+  console.error(`[${tag}] stopped ${children.length} owned processes`);
+  process.exit(code ?? process.exitCode ?? 0);
+}
+
+// Stop everything this script started as soon as free space drops below 10 GiB.
+timers.push(disk.watch(ROOT, (msg) => {
+  console.error(`[${tag}] STOPPING: ${msg}`);
+  shutdown(75);
+}));
+
 main()
   .catch((e) => { console.error(`[${tag}] FAILED: ${e.stack || e}`); process.exitCode = 1; })
-  .finally(async () => {
-    for (const t of timers) clearInterval(t);
-    globalThis.__dumpServer?.close();
-    await stopAll();
-    console.error(`[${tag}] stopped ${children.length} owned processes`);
-    process.exit(process.exitCode ?? 0);
-  });
+  .finally(() => shutdown());
