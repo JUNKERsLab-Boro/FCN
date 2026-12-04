@@ -17,7 +17,7 @@ import (
 
 // harness runs an origin and a gateway on loopback. Clients connect to gw.
 type harness struct {
-	t         *testing.T
+	t         testing.TB
 	gwAddr    string
 	gateway   *Gateway
 	originLn  net.Listener
@@ -34,7 +34,7 @@ type harnessOpts struct {
 	dial         func() (net.Conn, error)
 }
 
-func listen(t *testing.T) net.Listener {
+func listen(t testing.TB) net.Listener {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -51,7 +51,7 @@ func defaultOpts(dial func() (net.Conn, error)) harnessOpts {
 	}
 }
 
-func newHarness(t *testing.T, o harnessOpts) *harness {
+func newHarness(t testing.TB, o harnessOpts) *harness {
 	t.Helper()
 	h := &harness{t: t, originLn: listen(t), gatewayLn: listen(t)}
 	go func() {
@@ -114,7 +114,7 @@ func (h *harness) dial() net.Conn {
 }
 
 // echoServer echoes every connection.
-func echoServer(t *testing.T) (func() (net.Conn, error), net.Listener) {
+func echoServer(t testing.TB) (func() (net.Conn, error), net.Listener) {
 	ln := listen(t)
 	t.Cleanup(func() { ln.Close() })
 	go func() {
