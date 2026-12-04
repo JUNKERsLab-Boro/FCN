@@ -18,8 +18,8 @@ import (
 )
 
 const (
-	handshakeMagic = "FCN1"
-	handshakeLen   = len(handshakeMagic) + 1 + 4
+	handshakeMagic = "FCN2"
+	handshakeLen   = len(handshakeMagic) + 1 + 4 + 1
 
 	ModeRaw byte = 0
 	ModeFCN byte = 1
@@ -74,32 +74,38 @@ type Report struct {
 	Err           error
 }
 
-func writeHandshake(w io.Writer, mode byte, chunkSize int) error {
+// handshake layout: "FCN2" | mode | chunk size (u32) | chunking
+func writeHandshake(w io.Writer, mode byte, cfg fcn.Config) error {
 	var b [handshakeLen]byte
 	copy(b[:], handshakeMagic)
 	b[4] = mode
-	binary.BigEndian.PutUint32(b[5:], uint32(chunkSize))
+	binary.BigEndian.PutUint32(b[5:], uint32(cfg.ChunkSize))
+	b[9] = byte(cfg.Chunking)
 	_, err := w.Write(b[:])
 	return err
 }
 
-func readHandshake(r io.Reader) (mode byte, chunkSize int, err error) {
+func readHandshake(r io.Reader) (mode byte, cfg fcn.Config, err error) {
 	var b [handshakeLen]byte
 	if _, err := io.ReadFull(r, b[:]); err != nil {
-		return 0, 0, err
+		return 0, cfg, err
 	}
 	if string(b[:4]) != handshakeMagic {
-		return 0, 0, errors.New("relay: bad handshake magic")
+		return 0, cfg, errors.New("relay: bad handshake magic")
 	}
 	mode = b[4]
 	if mode != ModeRaw && mode != ModeFCN {
-		return 0, 0, fmt.Errorf("relay: unknown mode %d", mode)
+		return 0, cfg, fmt.Errorf("relay: unknown mode %d", mode)
 	}
-	chunkSize = int(binary.BigEndian.Uint32(b[5:]))
-	if mode == ModeFCN && (chunkSize <= 0 || chunkSize > fcn.MaxPayload) {
-		return 0, 0, fmt.Errorf("relay: chunk size %d out of range", chunkSize)
+	cfg.ChunkSize = int(binary.BigEndian.Uint32(b[5:]))
+	cfg.Chunking = fcn.Chunking(b[9])
+	if cfg.Chunking != fcn.ChunkingFixed && cfg.Chunking != fcn.ChunkingCDC {
+		return 0, cfg, fmt.Errorf("relay: unknown chunking %d", cfg.Chunking)
 	}
-	return mode, chunkSize, nil
+	if mode == ModeFCN && (cfg.ChunkSize <= 0 || cfg.ChunkSize > fcn.MaxPayload) {
+		return 0, cfg, fmt.Errorf("relay: chunk size %d out of range", cfg.ChunkSize)
+	}
+	return mode, cfg, nil
 }
 
 // runRaw copies bytes in both directions without any framing.
@@ -167,7 +173,7 @@ func (g *Gateway) handle(app net.Conn) {
 	}
 	tun := &countConn{Conn: raw}
 	defer tun.Close()
-	if err := writeHandshake(tun, g.Mode, g.FCN.ChunkSize); err != nil {
+	if err := writeHandshake(tun, g.Mode, g.FCN); err != nil {
 		g.log("handshake failed", "err", err)
 		return
 	}
@@ -218,7 +224,7 @@ func (o *Origin) Serve(ln net.Listener) error {
 func (o *Origin) handle(raw net.Conn) {
 	tun := &countConn{Conn: raw}
 	defer tun.Close()
-	mode, chunk, err := readHandshake(tun)
+	mode, hs, err := readHandshake(tun)
 	if err != nil {
 		o.log("handshake failed", "err", err)
 		return
@@ -230,7 +236,7 @@ func (o *Origin) handle(raw net.Conn) {
 	}
 	defer target.Close()
 	start := time.Now()
-	rep, err := runSession(target, tun, mode, fcn.Config{ChunkSize: chunk, CacheBytes: o.CacheBytes})
+	rep, err := runSession(target, tun, mode, fcn.Config{ChunkSize: hs.ChunkSize, Chunking: hs.Chunking, CacheBytes: o.CacheBytes})
 	o.emit(Report{
 		Side: "origin", Mode: ModeName(mode), Session: rep,
 		TunnelWritten: tun.written.Load(), Duration: time.Since(start), Err: err,

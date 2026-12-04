@@ -29,6 +29,7 @@ type sender struct {
 	cache      *cache.Cache
 	ob         *outbox
 	chunkSize  int
+	chunking   Chunking
 	window     int
 	flushDelay time.Duration
 
@@ -45,6 +46,7 @@ func newSender(c *cache.Cache, ob *outbox, cfg Config) *sender {
 		cache:      c,
 		ob:         ob,
 		chunkSize:  cfg.ChunkSize,
+		chunking:   cfg.Chunking,
 		window:     cfg.Window,
 		flushDelay: cfg.FlushDelay,
 		inflight:   make(map[uint64]inflightEntry),
@@ -88,6 +90,7 @@ func (s *sender) pump(src io.Reader) error {
 		}
 	}()
 
+	ck := newChunker(s.chunking, s.chunkSize)
 	var pend []byte
 	for {
 		var flush <-chan time.Time
@@ -108,17 +111,24 @@ func (s *sender) pump(src io.Reader) error {
 				return p.err
 			}
 			pend = append(pend, p.b...)
-			for len(pend) >= s.chunkSize {
-				if err := s.sendChunk(pend[:s.chunkSize]); err != nil {
+			for {
+				n := ck.cut(pend)
+				if n < 0 {
+					break
+				}
+				if err := s.sendChunk(pend[:n]); err != nil {
 					return err
 				}
-				pend = pend[s.chunkSize:]
+				pend = pend[n:]
+				ck.reset()
 			}
 		case <-flush:
+			// Idle: send what is buffered so interactive traffic is not held back.
 			if err := s.sendChunk(pend); err != nil {
 				return err
 			}
 			pend = nil
+			ck.reset()
 		}
 	}
 }

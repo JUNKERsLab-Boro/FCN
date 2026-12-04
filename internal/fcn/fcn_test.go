@@ -161,3 +161,51 @@ func TestBadChunkSizeRejected(t *testing.T) {
 		t.Fatal("expected error for zero chunk size")
 	}
 }
+
+func TestCDCRoundTrip(t *testing.T) {
+	data := make([]byte, 1<<20)
+	rand.Read(data)
+	cfg := Config{ChunkSize: 4096, Chunking: ChunkingCDC, CacheBytes: 16 << 20}
+	// Tiny writes sleep 1ms each, so keep the payload small for them.
+	for _, w := range []int{1, 7, 32 << 10} {
+		n := 20 << 10
+		if w > 64 {
+			n = len(data)
+		}
+		got, _, _ := transfer(t, data[:n], cfg, cfg, w)
+		if !bytes.Equal(got, data[:n]) {
+			t.Fatalf("cdc data mismatch with write size %d", w)
+		}
+	}
+}
+
+// A 3-byte insertion at the front shifts every fixed-grid chunk, so fixed
+// chunking finds almost no matches. CDC resynchronises after the insertion.
+func TestCDCResyncsAfterInsertion(t *testing.T) {
+	base := make([]byte, 512<<10)
+	rand.Read(base)
+	shifted := append([]byte("ABC"), base...)
+	data := append(append([]byte(nil), base...), shifted...)
+
+	hits := func(kind Chunking) uint64 {
+		cfg := Config{ChunkSize: 4096, Chunking: kind, CacheBytes: 16 << 20}
+		got, repA, _ := transfer(t, data, cfg, cfg, 32<<10)
+		if !bytes.Equal(got, data) {
+			t.Fatalf("%s: data mismatch", kind)
+		}
+		return repA.CacheHits
+	}
+	fixed := hits(ChunkingFixed)
+	cdc := hits(ChunkingCDC)
+	t.Logf("hits: fixed=%d cdc=%d", fixed, cdc)
+	if cdc <= fixed*2 {
+		t.Fatalf("expected CDC to resync: fixed=%d cdc=%d", fixed, cdc)
+	}
+}
+
+func TestCDCRejectsNonPowerOfTwo(t *testing.T) {
+	a, _ := net.Pipe()
+	if _, err := RunSession(a, a, Config{ChunkSize: 3000, Chunking: ChunkingCDC, CacheBytes: 1}); err == nil {
+		t.Fatal("expected error for non power-of-two CDC average")
+	}
+}

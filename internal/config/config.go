@@ -21,7 +21,8 @@ type Gateway struct {
 	Listen     string `yaml:"listen"`      // public address Minecraft clients connect to
 	OriginAddr string `yaml:"origin_addr"` // origin tunnel address, reached over WireGuard
 	Mode       string `yaml:"mode"`        // raw | fcn
-	ChunkSize  int    `yaml:"chunk_size"`  // bytes per chunk (fcn only)
+	ChunkSize  int    `yaml:"chunk_size"`  // bytes per chunk, or CDC average (fcn only)
+	Chunking   string `yaml:"chunking"`    // fixed | cdc (fcn only, default fixed)
 	CacheBytes int64  `yaml:"cache_bytes"` // per-direction cache capacity (fcn only)
 	Window     int    `yaml:"window"`      // max unacknowledged references (fcn only)
 }
@@ -64,6 +65,9 @@ func (g Gateway) Validate() error {
 		}
 		if g.Window < 0 {
 			return errors.New("gateway.window must not be negative")
+		}
+		if g.Chunking != "" && g.Chunking != "fixed" && g.Chunking != "cdc" {
+			return fmt.Errorf("gateway.chunking must be fixed or cdc, got %q", g.Chunking)
 		}
 	default:
 		return fmt.Errorf("gateway.mode must be raw or fcn, got %q", g.Mode)

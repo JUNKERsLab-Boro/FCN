@@ -95,7 +95,9 @@ func TestBadHandshakeRejected(t *testing.T) {
 	a, b := net.Pipe()
 	defer a.Close()
 	defer b.Close()
-	go a.Write([]byte("XXXX\x00\x00\x00\x00\x00"))
+	bad := make([]byte, handshakeLen)
+	copy(bad, "XXXX")
+	go a.Write(bad)
 	if _, _, err := readHandshake(b); err == nil {
 		t.Fatal("expected bad magic to be rejected")
 	}

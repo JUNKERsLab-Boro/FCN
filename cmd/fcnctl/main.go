@@ -27,6 +27,7 @@ type benchOpts struct {
 	size       int
 	repeat     int
 	chunkSize  int
+	chunking   fcn.Chunking
 	cacheBytes int64
 	window     int
 }
@@ -72,13 +73,18 @@ func bench(args []string) error {
 	cacheMiB := fs.Int64("cache-mib", 64, "cache capacity per direction in MiB")
 	window := fs.Int("window", 1024, "max unacknowledged references")
 	mode := fs.String("mode", "both", "raw | fcn | both")
+	chunking := fs.String("chunking", "fixed", "fixed | cdc (cdc: -chunk is the average size)")
 	mutate := fs.Int("mutate", 0, "if >0, flip one byte in every N bytes of each repetition (simulates partially changed data)")
 	fs.Parse(args)
 
 	if *size <= 0 || *repeat <= 0 {
 		return fmt.Errorf("-size and -repeat must be positive")
 	}
-	opts := benchOpts{size: *size, repeat: *repeat, chunkSize: *chunk, cacheBytes: *cacheMiB << 20, window: *window}
+	ck, err := fcn.ParseChunking(*chunking)
+	if err != nil {
+		return err
+	}
+	opts := benchOpts{size: *size, repeat: *repeat, chunkSize: *chunk, chunking: ck, cacheBytes: *cacheMiB << 20, window: *window}
 	block := make([]byte, opts.size)
 	if _, err := rand.Read(block); err != nil {
 		return err
@@ -153,7 +159,7 @@ func runOnce(modeName string, stream []byte, o benchOpts) (result, error) {
 	}
 	defer gwLn.Close()
 	gw := &relay.Gateway{OriginAddr: originLn.Addr().String(), Mode: mode,
-		FCN:      fcn.Config{ChunkSize: o.chunkSize, CacheBytes: o.cacheBytes, Window: o.window},
+		FCN:      fcn.Config{ChunkSize: o.chunkSize, Chunking: o.chunking, CacheBytes: o.cacheBytes, Window: o.window},
 		OnReport: func(r relay.Report) { reports <- r }}
 	go gw.Serve(gwLn)
 

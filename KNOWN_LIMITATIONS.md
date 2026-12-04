@@ -17,8 +17,10 @@
   at times, so heavy load tests were skipped.
 
 ## Design limitations
-- **Fixed-size chunks**: a shifted or inserted byte misaligns the chunk grid
-  and breaks later matches. Content-defined chunking (rolling hash) is the planned fix.
+- **Fixed-size chunks** (default): a shifted or inserted byte misaligns the chunk grid
+  and breaks later matches. CDC (`chunking: cdc`) resynchronises after an insertion;
+  measured on a 3-byte front insertion: 0 hits fixed vs 102 CDC (unit test). Real-traffic
+  effect is not measured yet.
 - **Partial-chunk flush**: after 2 ms of input idleness, a short chunk is sent
   and the grid shifts. This keeps interactive latency low but reduces matches.
 - **Cache is in memory only**: nothing survives a process restart.

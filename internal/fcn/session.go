@@ -22,7 +22,8 @@ const (
 // for cache hits to line up; the gateway chooses it and the origin follows
 // the handshake.
 type Config struct {
-	ChunkSize  int           // bytes per chunk
+	ChunkSize  int           // fixed: bytes per chunk; cdc: average chunk size (power of two)
+	Chunking   Chunking      // fixed (default) or cdc
 	CacheBytes int64         // capacity of each direction's cache
 	Window     int           // max unacknowledged references (default 1024)
 	FlushDelay time.Duration // idle time before a partial chunk is flushed
@@ -44,6 +45,9 @@ type Report struct {
 func RunSession(app, tun net.Conn, cfg Config) (Report, error) {
 	if cfg.ChunkSize <= 0 || cfg.ChunkSize > MaxPayload {
 		return Report{}, fmt.Errorf("fcn: chunk size %d out of range", cfg.ChunkSize)
+	}
+	if cfg.Chunking == ChunkingCDC && (cfg.ChunkSize&(cfg.ChunkSize-1) != 0 || cfg.ChunkSize < 64) {
+		return Report{}, fmt.Errorf("fcn: cdc needs a power-of-two average >= 64, got %d", cfg.ChunkSize)
 	}
 	if cfg.Window <= 0 {
 		cfg.Window = defaultWindow

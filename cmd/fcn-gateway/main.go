@@ -36,6 +36,10 @@ func run(path string) error {
 	if err != nil {
 		return err
 	}
+	chunking, err := fcn.ParseChunking(g.Chunking)
+	if err != nil {
+		return err
+	}
 	ln, err := net.Listen("tcp", g.Listen)
 	if err != nil {
 		return err
@@ -45,7 +49,7 @@ func run(path string) error {
 	gw := &relay.Gateway{
 		OriginAddr: g.OriginAddr,
 		Mode:       mode,
-		FCN:        fcn.Config{ChunkSize: g.ChunkSize, CacheBytes: g.CacheBytes, Window: g.Window},
+		FCN:        fcn.Config{ChunkSize: g.ChunkSize, Chunking: chunking, CacheBytes: g.CacheBytes, Window: g.Window},
 		Logger:     logger,
 	}
 	return gw.Serve(ln)
