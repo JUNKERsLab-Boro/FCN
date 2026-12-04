@@ -1,0 +1,870 @@
+// B8X4: FCN v4 benchmark with a real Minecraft server (Paper 1.21.11) and
+// mineflayer bots. Compares RAW, v3, v4, v4 without compression and v4
+// without cache on the same world and the same bot actions.
+//
+// Run it only through the disk guard:
+//   scripts/safe-test.sh --class mc -- node testbed/bench/b8x4/run.mjs --plan main
+//
+// Plans:
+//   pregen  create the test world and fix the measurement spots (not measured)
+//   smoke   one short run of each mode (checks the setup)
+//   main    scenarios A (chunks), B (players), C (high-frequency), E (cache)
+//           at full speed, --reps rounds, Paper restarted every round
+//   rates   scenario D (join, reconnect, interactive) at --rates limits
+//
+// Everything runs from testbed/b8x4-server (its own world, no plugins,
+// 127.0.0.1 only, ports below), all processes are started here and only
+// those are stopped. Nothing outside testbed/b8x4-server and the results
+// directory is written; nothing existing is deleted.
+import { spawn, execFile } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import readline from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import * as disk from '../diskguard.mjs';
+
+const execFileP = promisify(execFile);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '../../..');
+const TESTBED = path.join(ROOT, 'testbed');
+const BASE_SERVER = path.join(TESTBED, 'server'); // Paper install (jar, libraries) shared read-only
+const SERVER_DIR = path.join(TESTBED, 'b8x4-server');
+const JAVA = '/opt/homebrew/opt/openjdk@21/bin/java';
+const WORLD = 'b8x4-world';
+const SEED = '20261205';
+
+export const PORTS = { paper: 25610, gateway: 25587, origin: 17710, shaperRaw: 25620, shaperTunnel: 17720 };
+const MODES = {
+  raw: null,
+  v3: { mode: 'v3', extra: '' },
+  v4: { mode: 'v4', extra: '' },
+  'v4-nocomp': { mode: 'v4', extra: '  compress_level: 0\n' },
+  'v4-nocache': { mode: 'v4', extra: '  no_cache: true\n' },
+};
+
+// ---------- limits and safety thresholds ----------
+const LIMITS = {
+  startFreeGiB: 15, stopFreeGiB: 10, haltFreeGiB: 3,
+  maxDiskDropGiB: 3, // unexpected writes: free space may fall at most this much during a campaign
+  maxWorldGiB: 2,
+  maxSwapGrowMiB: 1024,
+  minIdlePct: 10, idleSamples: 5, // 5 x ~2 s below 10 % idle CPU
+  maxLoad1: 14,
+  minTps: 15, tpsSamples: 3,
+  paperHeap: '2G', paperCpus: 4, goProcs: 2,
+};
+
+// ---------- args ----------
+const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
+  if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
+  return acc;
+}, []));
+const PLAN = args.plan ?? 'smoke';
+const REPS = Number(args.reps ?? (PLAN === 'main' ? 5 : PLAN === 'rates' ? 3 : 1));
+const MODE_LIST = (args.modes ?? Object.keys(MODES).join(',')).split(',');
+const RATES = (args.rates ?? '12500000,1250000,625000,125000,64000').split(',').map(Number);
+const MAX_BOTS = Number(args['max-bots'] ?? 8);
+const CAMPAIGN = args.id ?? `${PLAN}-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}`;
+const OUT_DIR = path.join(TESTBED, 'results', 'b8x4', CAMPAIGN);
+for (const m of MODE_LIST) if (!(m in MODES)) throw new Error(`unknown mode ${m}`);
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const log = (...a) => console.error(`[b8x4 ${new Date().toISOString().slice(11, 19)}]`, ...a);
+
+// ---------- owned processes ----------
+const owned = []; // {name, proc}
+const procInfo = []; // for the record: name, pid, ports, command
+function own(name, proc, ports, cmd) {
+  owned.push({ name, proc });
+  procInfo.push({ name, pid: proc.pid, ports, cmd, startedAt: new Date().toISOString() });
+  return proc;
+}
+async function stopProc(p, graceMs = 8000) {
+  if (!p || p.exitCode !== null || p.signalCode !== null) return;
+  p.kill('SIGTERM');
+  await Promise.race([new Promise((r) => p.once('exit', r)), sleep(graceMs)]);
+  if (p.exitCode === null && p.signalCode === null) p.kill('SIGKILL');
+}
+function lines(stream, fn) {
+  readline.createInterface({ input: stream }).on('line', fn);
+}
+
+// ---------- safety monitor ----------
+const safety = { log: [], stopReason: null, baseline: null, idleLow: 0, tpsLow: 0 };
+class SafetyStop extends Error {}
+function checkStop() {
+  if (safety.stopReason) throw new SafetyStop(safety.stopReason);
+}
+async function sysSample() {
+  const [pl, sw] = await Promise.all([
+    execFileP('sysctl', ['-n', 'kern.memorystatus_vm_pressure_level']).then((r) => Number(r.stdout.trim())).catch(() => null),
+    execFileP('sysctl', ['-n', 'vm.swapusage']).then((r) => r.stdout).catch(() => ''),
+  ]);
+  const used = /used = ([\d.]+)M/.exec(sw);
+  return { t: Date.now(), freeGiB: disk.freeGiB(ROOT), pressure: pl, swapUsedMiB: used ? Number(used[1]) : null, load1: os.loadavg()[0] };
+}
+async function cpuIdle() {
+  // second sample of top is the one measured over the interval
+  const { stdout } = await execFileP('top', ['-l', '2', '-n', '0', '-s', '1']).catch(() => ({ stdout: '' }));
+  const m = [...stdout.matchAll(/CPU usage: ([\d.]+)% user, ([\d.]+)% sys, ([\d.]+)% idle/g)];
+  return m.length ? Number(m[m.length - 1][3]) : null;
+}
+let monitorTimer = null;
+function startMonitor() {
+  let busy = false;
+  monitorTimer = setInterval(async () => {
+    if (busy || safety.stopReason) return;
+    busy = true;
+    try {
+      const s = await sysSample();
+      s.idle = await cpuIdle();
+      safety.log.push(s);
+      if (safety.log.length > 4000) safety.log.splice(0, 1000);
+      const b = safety.baseline;
+      const stop = (why) => { if (!safety.stopReason) { safety.stopReason = why; log('SAFETY STOP:', why); } };
+      if (s.freeGiB < LIMITS.haltFreeGiB) stop(`free disk ${s.freeGiB.toFixed(2)} GiB < ${LIMITS.haltFreeGiB} GiB: all work stopped`);
+      else if (s.freeGiB < LIMITS.stopFreeGiB) stop(`free disk ${s.freeGiB.toFixed(2)} GiB < ${LIMITS.stopFreeGiB} GiB`);
+      else if (b.freeGiB - s.freeGiB > LIMITS.maxDiskDropGiB) stop(`free disk fell ${(b.freeGiB - s.freeGiB).toFixed(2)} GiB during the campaign (unexpected writes)`);
+      if (s.pressure !== null && s.pressure >= 4) stop(`memory pressure critical (${s.pressure})`);
+      if (s.pressure !== null && s.pressure >= 2) { safety.pressureHigh = (safety.pressureHigh ?? 0) + 1; if (safety.pressureHigh >= 3) stop(`memory pressure warning for ${safety.pressureHigh} samples`); } else safety.pressureHigh = 0;
+      if (s.swapUsedMiB !== null && b.swapUsedMiB !== null && s.swapUsedMiB - b.swapUsedMiB > LIMITS.maxSwapGrowMiB) stop(`swap grew ${(s.swapUsedMiB - b.swapUsedMiB).toFixed(0)} MiB`);
+      if (s.idle !== null && s.idle < LIMITS.minIdlePct) { safety.idleLow++; if (safety.idleLow >= LIMITS.idleSamples) stop(`CPU idle below ${LIMITS.minIdlePct}% for ${safety.idleLow} samples`); } else safety.idleLow = 0;
+      if (s.load1 > LIMITS.maxLoad1) stop(`load average ${s.load1.toFixed(1)} > ${LIMITS.maxLoad1}`);
+      const worldGiB = dirGiB(path.join(SERVER_DIR, WORLD));
+      if (worldGiB > LIMITS.maxWorldGiB) stop(`test world grew to ${worldGiB.toFixed(2)} GiB`);
+    } finally { busy = false; }
+  }, 2000);
+}
+function dirGiB(dir) {
+  let total = 0;
+  const walk = (d) => {
+    let ents;
+    try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+    for (const e of ents) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p); else if (e.isFile()) { try { total += fs.statSync(p).size; } catch { /* gone */ } }
+    }
+  };
+  walk(dir);
+  return total / 2 ** 30;
+}
+
+// ---------- process sampling (CPU time, RSS) ----------
+const procStats = new Map(); // pid -> {cpu (s), rss (KiB), maxRss}
+function parseCpuTime(s) {
+  const p = s.trim().split(/[:-]/).map(Number); // [[d-]h:]m:s.xx
+  return p.reduce((acc, x) => acc * 60 + x, 0);
+}
+let sampleTimer = null;
+function startSampler() {
+  sampleTimer = setInterval(async () => {
+    const pids = owned.filter((o) => o.proc.exitCode === null).map((o) => o.proc.pid);
+    if (!pids.length) return;
+    const { stdout } = await execFileP('ps', ['-o', 'pid=,time=,rss=', '-p', pids.join(',')]).catch(() => ({ stdout: '' }));
+    for (const l of stdout.trim().split('\n')) {
+      const [pid, time, rss] = l.trim().split(/\s+/);
+      if (!pid) continue;
+      const st = procStats.get(Number(pid)) ?? { maxRss: 0 };
+      st.cpu = parseCpuTime(time);
+      st.rss = Number(rss);
+      st.maxRss = Math.max(st.maxRss, st.rss);
+      procStats.set(Number(pid), st);
+    }
+  }, 1000);
+}
+
+// ---------- Paper ----------
+let paper = null;
+const paperOut = [];
+function paperListen(re, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const start = paperOut.length;
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      for (let i = start; i < paperOut.length; i++) {
+        const m = re.exec(paperOut[i]);
+        if (m) { clearInterval(iv); return resolve({ m, i }); }
+      }
+      if (Date.now() - t0 > timeoutMs) { clearInterval(iv); reject(new Error(`paper: no ${re} in ${timeoutMs} ms`)); }
+    }, 50);
+  });
+}
+function console_(cmd) { paper.stdin.write(cmd + '\n'); }
+
+function setupServerDir() {
+  fs.mkdirSync(SERVER_DIR, { recursive: true });
+  for (const n of ['paper.jar', 'libraries', 'versions', 'cache']) {
+    const dst = path.join(SERVER_DIR, n);
+    if (!fs.existsSync(dst)) fs.symlinkSync(path.join(BASE_SERVER, n), dst);
+  }
+  fs.writeFileSync(path.join(SERVER_DIR, 'eula.txt'), 'eula=true\n');
+  fs.writeFileSync(path.join(SERVER_DIR, 'server.properties'), `server-ip=127.0.0.1
+server-port=${PORTS.paper}
+online-mode=false
+enforce-secure-profile=false
+level-name=${WORLD}
+level-seed=${SEED}
+level-type=minecraft:normal
+generate-structures=true
+gamemode=creative
+force-gamemode=true
+difficulty=peaceful
+spawn-monsters=false
+spawn-animals=false
+spawn-npcs=false
+spawn-protection=0
+view-distance=12
+simulation-distance=6
+max-players=20
+network-compression-threshold=256
+enable-rcon=false
+enable-query=false
+enable-status=true
+white-list=false
+sync-chunk-writes=true
+`);
+  fs.mkdirSync(path.join(SERVER_DIR, 'plugins'), { recursive: true });
+}
+
+async function startPaper() {
+  paperOut.length = 0;
+  const cmd = ['-n', '10', 'taskpolicy', '-d', 'utility', JAVA, `-Xms1G`, `-Xmx${LIMITS.paperHeap}`,
+    `-XX:ActiveProcessorCount=${LIMITS.paperCpus}`, '-XX:+UseG1GC', '-jar', 'paper.jar', '--nogui'];
+  paper = own('paper', spawn('nice', cmd, { cwd: SERVER_DIR, stdio: ['pipe', 'pipe', 'pipe'] }), [PORTS.paper], `nice ${cmd.join(' ')}`);
+  lines(paper.stdout, (l) => { paperOut.push(l.replace(/\x1b\[[0-9;]*m/g, '')); if (paperOut.length > 20000) paperOut.splice(0, 5000); });
+  lines(paper.stderr, (l) => paperOut.push(l));
+  await paperListen(/Done \([\d.]+s\)!/, 300000);
+  for (const c of ['gamerule doDaylightCycle false', 'gamerule advance_time false', 'gamerule doWeatherCycle false',
+    'gamerule advance_weather false', 'gamerule doMobSpawning false', 'gamerule spawn_mobs false',
+    'time set 6000', 'weather clear']) console_(c);
+  await sleep(1000);
+  log(`paper ready (pid ${paper.pid})`);
+}
+async function stopPaper() {
+  if (!paper || paper.exitCode !== null) return;
+  console_('stop');
+  await Promise.race([new Promise((r) => paper.once('exit', r)), sleep(60000)]);
+  await stopProc(paper);
+  paper = null;
+}
+async function tpsMspt() {
+  if (!paper) return null;
+  console_('tps');
+  const t = await paperListen(/TPS from last 1m, 5m, 15m: ([\d.*]+), ([\d.*]+), ([\d.*]+)/, 5000).catch(() => null);
+  console_('mspt');
+  const head = await paperListen(/Server tick times/, 5000).catch(() => null);
+  let mspt = null;
+  if (head) {
+    await sleep(200);
+    const nxt = paperOut[head.i + 1] ?? '';
+    const nums = [...nxt.matchAll(/([\d.]+)\/([\d.]+)\/([\d.]+)/g)].map((m) => ({ avg: Number(m[1]), min: Number(m[2]), max: Number(m[3]) }));
+    if (nums.length) mspt = { last5s: nums[0], last10s: nums[1], last1m: nums[2] };
+  }
+  const tps = t ? Number(t.m[1].replace('*', '')) : null;
+  if (tps !== null && tps < LIMITS.minTps) { safety.tpsLow++; if (safety.tpsLow >= LIMITS.tpsSamples) safety.stopReason ??= `Paper TPS ${tps} < ${LIMITS.minTps} in ${safety.tpsLow} consecutive checks`; } else safety.tpsLow = 0;
+  return { tps1m: tps, mspt };
+}
+
+// ---------- FCN ----------
+const fcn = { gateway: null, origin: null, out: { gateway: [], origin: [] } };
+function startFCN(modeKey, dir) {
+  const m = MODES[modeKey];
+  const common = `  chunk_size: 4096\n  cache_bytes: 67108864\n  cache_resume: false\n${m.extra}`;
+  const gwCfg = `gateway:\n  listen: "127.0.0.1:${PORTS.gateway}"\n  origin_addr: "127.0.0.1:${PORTS.shaperTunnel}"\n  mode: "${m.mode}"\n${common}`;
+  const orCfg = `origin:\n  listen: "127.0.0.1:${PORTS.origin}"\n  target_addr: "127.0.0.1:${PORTS.paper}"\n${common}`;
+  fs.writeFileSync(path.join(dir, 'gateway.yaml'), gwCfg);
+  fs.writeFileSync(path.join(dir, 'origin.yaml'), orCfg);
+  const env = { ...process.env, GOMAXPROCS: String(LIMITS.goProcs), GOMEMLIMIT: '512MiB' };
+  for (const role of ['origin', 'gateway']) {
+    const bin = path.join(ROOT, 'bin', `fcn-${role}`);
+    const cfg = path.join(dir, `${role}.yaml`);
+    const p = own(role, spawn('nice', ['-n', '10', bin, '-c', cfg], { env, stdio: ['ignore', 'pipe', 'pipe'] }),
+      role === 'origin' ? [PORTS.origin] : [PORTS.gateway], `nice -n 10 ${bin} -c ${cfg}`);
+    fcn[role] = p;
+    fcn.out[role] = [];
+    lines(p.stderr, (l) => { fcn.out[role].push(l); if (fcn.out[role].length > 5000) fcn.out[role].splice(0, 1000); });
+  }
+  return { gwCfg, orCfg };
+}
+async function fcnDump(role) {
+  const p = fcn[role];
+  if (!p || p.exitCode !== null) return null;
+  const out = fcn.out[role];
+  const start = out.length;
+  p.kill('SIGUSR1');
+  const end = Date.now() + 3000;
+  while (Date.now() < end) {
+    for (let i = start; i < out.length; i++) {
+      if (out[i].includes('msg="stats dump"')) {
+        const tun = /tunnel="((?:[^"\\]|\\.)*)"/.exec(out[i]);
+        const rt = /runtime="((?:[^"\\]|\\.)*)"/.exec(out[i]);
+        const parse = (m) => (m ? JSON.parse(JSON.parse(`"${m[1]}"`)) : null);
+        return { tunnel: parse(tun), runtime: parse(rt) };
+      }
+    }
+    await sleep(20);
+  }
+  return null;
+}
+function fcnProblems() {
+  const n = (role) => fcn.out[role].filter((l) => /level=(ERROR|WARN)/.test(l)).length;
+  return { gatewayWarnErr: n('gateway'), originWarnErr: n('origin') };
+}
+async function stopFCN() {
+  await Promise.all([stopProc(fcn.gateway), stopProc(fcn.origin)]);
+  fcn.gateway = fcn.origin = null;
+}
+
+// ---------- shaper ----------
+let shaper = null;
+const shaperOut = [];
+async function startShaper(listen, target, rate) {
+  shaperOut.length = 0;
+  const cmd = ['-n', '10', process.execPath, path.join(HERE, 'shaper.mjs'), String(listen), String(target), String(rate)];
+  shaper = own('shaper', spawn('nice', cmd, { stdio: ['pipe', 'pipe', 'inherit'] }), [listen], `nice ${cmd.join(' ')}`);
+  lines(shaper.stdout, (l) => shaperOut.push(l));
+  const end = Date.now() + 5000;
+  while (!shaperOut.some((l) => l.includes('"ready"'))) { if (Date.now() > end) throw new Error('shaper did not start'); await sleep(50); }
+}
+async function shaperStats() {
+  const start = shaperOut.length;
+  shaper.stdin.write('stats\n');
+  const end = Date.now() + 3000;
+  while (Date.now() < end) {
+    for (let i = start; i < shaperOut.length; i++) if (shaperOut[i].includes('"down"')) return JSON.parse(shaperOut[i]);
+    await sleep(10);
+  }
+  throw new Error('shaper stats timeout');
+}
+async function stopShaper() { if (shaper) { shaper.stdin.end(); await stopProc(shaper, 3000); shaper = null; } }
+
+// ---------- bots ----------
+let botsProc = null;
+const pending = new Map();
+let rpcId = 0;
+async function startBots() {
+  const cmd = ['-n', '10', process.execPath, '--max-old-space-size=1536', path.join(HERE, 'bots.mjs')];
+  botsProc = own('bots', spawn('nice', cmd, { cwd: TESTBED, stdio: ['pipe', 'pipe', 'inherit'] }), [], `nice ${cmd.join(' ')}`);
+  let ready;
+  const readyP = new Promise((r) => { ready = r; });
+  lines(botsProc.stdout, (l) => {
+    let m;
+    try { m = JSON.parse(l); } catch { return; }
+    if (m.ready) return ready();
+    const p = pending.get(m.id);
+    if (p) { pending.delete(m.id); m.ok ? p.resolve(m.result) : p.reject(new Error(m.error)); }
+  });
+  botsProc.once('exit', () => { for (const [id, p] of pending) { pending.delete(id); p.reject(new Error('bot runner exited')); } });
+  await Promise.race([readyP, sleep(15000).then(() => { throw new Error('bots did not start'); })]);
+}
+function bot(cmd, params = {}, timeoutMs = 300000) {
+  const id = ++rpcId;
+  return new Promise((resolve, reject) => {
+    if (!botsProc || botsProc.exitCode !== null) return reject(new Error('bot runner is not running'));
+    pending.set(id, { resolve, reject });
+    botsProc.stdin.write(JSON.stringify({ id, cmd, ...params }) + '\n');
+    setTimeout(() => { if (pending.delete(id)) reject(new Error(`bot ${cmd} timed out`)); }, timeoutMs);
+  });
+}
+async function stopBots() { if (botsProc) { botsProc.stdin.end(); await stopProc(botsProc, 10000); botsProc = null; } }
+
+// ---------- world spots ----------
+const META = path.join(SERVER_DIR, 'b8x4-spots.json');
+let spots = null;
+async function tp(name, s) { console_(`tp ${name} ${s.x + 0.5} ${s.y} ${s.z + 0.5}`); }
+
+// ---------- measured steps ----------
+function pidOf(name) { return owned.filter((o) => o.name === name && o.proc.exitCode === null).map((o) => o.proc.pid).pop(); }
+function cpuSnap() {
+  const out = {};
+  for (const n of ['paper', 'gateway', 'origin', 'shaper', 'bots']) {
+    const pid = pidOf(n);
+    if (pid && procStats.has(pid)) { const s = procStats.get(pid); out[n] = { cpu: s.cpu, rss: s.rss }; }
+  }
+  return out;
+}
+function resetMaxRss() { for (const s of procStats.values()) s.maxRss = s.rss ?? 0; }
+function maxRss() {
+  const out = {};
+  for (const n of ['paper', 'gateway', 'origin', 'shaper', 'bots']) {
+    const pid = pidOf(n);
+    if (pid && procStats.has(pid)) out[n] = procStats.get(pid).maxRss;
+  }
+  return out;
+}
+async function snapshot(ctx) {
+  const [sh, go, gg, bc] = await Promise.all([
+    shaperStats(),
+    ctx.fcn ? fcnDump('origin') : null,
+    ctx.fcn ? fcnDump('gateway') : null,
+    bot('counters'),
+  ]);
+  await sleep(1100); // let the CPU sampler catch up
+  return { t: Date.now(), shaper: sh, origin: go, gateway: gg, bots: bc, cpu: cpuSnap(), freeGiB: disk.freeGiB(ROOT) };
+}
+// b - a per numeric field; a missing "before" (tunnel not up yet) counts as
+// zero, and a counter that went down was reset (bot reconnected): use b.
+function delta(a, b) {
+  if (!b) return null;
+  const out = {};
+  for (const k of Object.keys(b)) if (typeof b[k] === 'number') { const d = b[k] - (a?.[k] ?? 0); out[k] = d < 0 ? b[k] : d; }
+  return out;
+}
+async function step(ctx, name, fn) {
+  checkStop();
+  const before = await snapshot(ctx);
+  resetMaxRss();
+  const t0 = Date.now();
+  let info = null;
+  let error = null;
+  try { info = await fn(t0); } catch (e) { if (e instanceof SafetyStop) throw e; error = String(e.message ?? e); }
+  await sleep(1500); // trailing frames
+  const after = await snapshot(ctx);
+  const perf = await tpsMspt();
+  const sys = safety.log[safety.log.length - 1] ?? null;
+  const cpu = {};
+  for (const n of Object.keys(after.cpu)) cpu[n] = { cpuSec: +(after.cpu[n].cpu - (before.cpu[n]?.cpu ?? after.cpu[n].cpu)).toFixed(2) };
+  const rss = maxRss();
+  for (const n of Object.keys(rss)) (cpu[n] ??= {}).maxRssKiB = rss[n];
+  const rec = {
+    step: name, durationMs: Date.now() - t0, info, error,
+    wire: delta(before.shaper, after.shaper),
+    origin: ctx.fcn ? { tunnel: delta(before.origin?.tunnel, after.origin?.tunnel), runtime: delta(before.origin?.runtime, after.origin?.runtime) } : null,
+    gateway: ctx.fcn ? { tunnel: delta(before.gateway?.tunnel, after.gateway?.tunnel), runtime: delta(before.gateway?.runtime, after.gateway?.runtime) } : null,
+    botPackets: Object.fromEntries(Object.keys(after.bots).map((n) => [n, delta(before.bots[n] ?? {}, after.bots[n])])),
+    processes: cpu,
+    paper: perf,
+    system: sys ? { pressure: sys.pressure, swapUsedMiB: sys.swapUsedMiB, idlePct: sys.idle, load1: sys.load1 } : null,
+    diskFreeDeltaGiB: +(after.freeGiB - before.freeGiB).toFixed(3),
+    events: await bot('events', { since: t0 }),
+  };
+  ctx.steps.push(rec);
+  const unexpected = rec.events.filter((e) => e.type === 'end' && !e.expected).length;
+  log(`${ctx.label} ${name}: down ${rec.wire?.down} up ${rec.wire?.up} B, ${rec.durationMs} ms${error ? ` ERROR ${error}` : ''}${unexpected ? ` disconnects ${unexpected}` : ''}`);
+  if (ctx.expectBots && unexpected * 2 >= ctx.expectBots) safety.stopReason ??= `${unexpected} of ${ctx.expectBots} bots disconnected in ${name}`;
+  checkStop();
+  return rec;
+}
+
+// ---------- run setup ----------
+let runSeq = 0;
+async function withRun(modeKey, rate, label, fn) {
+  checkStop();
+  runSeq++;
+  const dir = path.join(process.env.TMPDIR ?? os.tmpdir(), `b8x4-run-${runSeq}`);
+  fs.mkdirSync(dir, { recursive: true });
+  const isFcn = modeKey !== 'raw';
+  const ctx = { mode: modeKey, rate, label, fcn: isFcn, steps: [], run: runSeq, prefix: `r${runSeq}`, startedAt: new Date().toISOString() };
+  let cfgs = null;
+  try {
+    if (isFcn) {
+      cfgs = startFCN(modeKey, dir);
+      await startShaper(PORTS.shaperTunnel, PORTS.origin, rate);
+      await waitLine(fcn.out.origin, 'fcn-origin listening', 10000);
+      await waitLine(fcn.out.gateway, 'fcn-gateway listening', 10000);
+      ctx.port = PORTS.gateway;
+    } else {
+      await startShaper(PORTS.shaperRaw, PORTS.paper, rate);
+      ctx.port = PORTS.shaperRaw;
+    }
+    await startBots();
+    await fn(ctx);
+  } catch (e) {
+    ctx.error = String(e.stack ?? e);
+    if (e instanceof SafetyStop) { ctx.safetyStop = e.message; }
+    log(`${label} failed: ${e.message}`);
+  } finally {
+    await stopBots();
+    if (isFcn) { ctx.fcnProblems = fcnProblems(); await stopFCN(); }
+    await stopShaper();
+  }
+  ctx.configs = cfgs;
+  return ctx;
+}
+async function waitLine(arr, text, ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (arr.some((l) => l.includes(text))) return; await sleep(50); }
+  throw new Error(`no "${text}"`);
+}
+function saveRun(ctx, plan, rep) {
+  const dir = path.join(OUT_DIR, 'runs');
+  fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, `${plan}-rep${rep}-${ctx.mode}-rate${ctx.rate}.json`);
+  fs.writeFileSync(f, JSON.stringify({ plan, rep, ...ctx }, null, 1));
+}
+
+// ---------- scenarios ----------
+const QUIET = (rate) => (rate && rate < 1000000 ? 6000 : 4000);
+
+// A (chunks) + E (cache situations), one bot, then a second bot in the same area.
+async function scenarioA(ctx) {
+  const a = `${ctx.prefix}a`;
+  const b = `${ctx.prefix}b`;
+  const q = QUIET(ctx.rate);
+  ctx.expectBots = 1;
+  await step(ctx, 'A1_first_join_vd8', async (t0) => {
+    const [c] = await bot('connect', { names: [a], port: ctx.port, vd: 8 });
+    if (!c.ok) throw new Error(c.err);
+    await tp(a, spots.spawn);
+    const [ch] = await bot('chunks', { names: [a], since: t0, quietMs: q });
+    return { login: c, chunks: ch };
+  });
+  await step(ctx, 'A2_new_area_vd8', async (t0) => { await tp(a, spots.area1); return (await bot('chunks', { names: [a], since: t0, quietMs: q }))[0]; });
+  await step(ctx, 'A3_revisit_vd8', async (t0) => { await tp(a, spots.spawn); return (await bot('chunks', { names: [a], since: t0, quietMs: q }))[0]; });
+  await step(ctx, 'A4_reconnect_vd8', async (t0) => {
+    await bot('quit', { names: [a] });
+    const [c] = await bot('connect', { names: [a], port: ctx.port, vd: 8 });
+    if (!c.ok) throw new Error(c.err);
+    const [ch] = await bot('chunks', { names: [a], since: t0, quietMs: q });
+    return { login: c, chunks: ch };
+  });
+  for (const vd of [4, 8, 12]) {
+    await step(ctx, `A5_view_distance_${vd}`, async (t0) => {
+      await bot('setvd', { names: [a], vd });
+      if (vd === 4) await tp(a, spots.area2);
+      return (await bot('chunks', { names: [a], since: t0, quietMs: q }))[0];
+    });
+  }
+  ctx.expectBots = 2;
+  await step(ctx, 'A6_second_bot_same_area', async (t0) => {
+    const [c] = await bot('connect', { names: [b], port: ctx.port, vd: 12 });
+    if (!c.ok) throw new Error(c.err);
+    await tp(b, spots.area2);
+    const [ch] = await bot('chunks', { names: [b], since: t0, quietMs: q });
+    return { login: c, chunks: ch };
+  });
+  await bot('quit', { names: [a, b] });
+}
+
+// B: 1, 2, 4, 8 players joining together and moving in one area.
+async function scenarioB(ctx) {
+  for (const n of [1, 2, 4, 8].filter((x) => x <= MAX_BOTS)) {
+    const names = Array.from({ length: n }, (_, i) => `${ctx.prefix}p${n}_${i}`);
+    ctx.expectBots = n;
+    const rec = await step(ctx, `B_players_${n}`, async (t0) => {
+      const logins = await bot('connect', { names, port: ctx.port, vd: 6 });
+      const ok = logins.filter((l) => l.ok).map((l) => l.name);
+      for (const nm of ok) await tp(nm, spots.areaB);
+      const ch = await bot('chunks', { names: ok, since: t0, quietMs: QUIET(ctx.rate) });
+      await bot('walk', { names: ok, ms: 10000 });
+      const chats = ok.length ? await bot('chat', { name: ok[0], n: 5, intervalMs: 500 }) : null;
+      return { logins, chunks: ch, chat: chats };
+    });
+    await bot('quit', { names });
+    const fails = rec.info?.logins?.filter((l) => !l.ok).length ?? n;
+    const tps = rec.paper?.tps1m;
+    if (fails || (tps !== null && tps < 18) || rec.error) { ctx.bStoppedAt = { n, reason: rec.error ?? `logins failed ${fails}, tps ${tps}` }; log(`B: not going beyond ${n} players: ${ctx.bStoppedAt.reason}`); break; }
+  }
+}
+
+// C: four bots acting at once next to 30 moving entities.
+async function scenarioC(ctx) {
+  const names = [1, 2, 3, 4].map((i) => `${ctx.prefix}c${i}`);
+  ctx.expectBots = 4;
+  await bot('connect', { names, port: ctx.port, vd: 6 });
+  // c1 builds at the platform centre, c2/c3 stand at its corners, c4 walks on
+  // the ground below; the chickens are on the ground too (entity updates
+  // reach every bot, but nothing stands on the build spots)
+  const st = stand(spots.areaC);
+  await tp(names[0], st);
+  await tp(names[1], { ...st, x: st.x + 3, z: st.z + 3 });
+  await tp(names[2], { ...st, x: st.x - 3, z: st.z + 3 });
+  await tp(names[3], spots.areaC);
+  console_(`give ${names[0]} minecraft:stone 64`);
+  console_(`op ${names[1]}`);
+  await bot('chunks', { names, since: Date.now(), quietMs: QUIET(ctx.rate) });
+  await step(ctx, 'C_high_frequency', async () => {
+    const g = spots.areaC;
+    for (let i = 0; i < 30; i++) console_(`summon minecraft:chicken ${g.x + (i % 6) - 3} ${g.y + 1} ${g.z + Math.floor(i / 6) - 3}`);
+    const [blocks, inv, chat] = await Promise.all([
+      bot('blocks', { name: names[0], n: 12 }),
+      bot('give', { name: names[1], n: 20, intervalMs: 300 }),
+      bot('chat', { name: names[2], n: 15, intervalMs: 700 }),
+      bot('walk', { names: [names[3]], ms: 15000 }),
+    ]);
+    return { blocks, inventory: inv, chat };
+  });
+  console_('kill @e[type=minecraft:chicken]');
+  await bot('quit', { names });
+}
+
+// D: on a limited link: join with chat probes during the load, reconnect,
+// then interactive actions on a loaded area.
+async function scenarioD(ctx) {
+  const a = `${ctx.prefix}a`;
+  const q = QUIET(ctx.rate);
+  ctx.expectBots = 1;
+  const probe = Math.max(10, Math.ceil(16_000_000 / Math.max(ctx.rate, 64000) / 8)); // enough probes to cover the load
+  await step(ctx, 'D1_join_load_vd8', async (t0) => {
+    const [c] = await bot('connect', { names: [a], port: ctx.port, vd: 8, timeoutMs: 120000 });
+    if (!c.ok) throw new Error(c.err);
+    await tp(a, spots.spawn);
+    const [ch, chat] = await Promise.all([
+      bot('chunks', { names: [a], since: t0, quietMs: q, timeoutMs: 400000 }, 450000),
+      bot('chat', { name: a, n: Math.min(probe, 60), intervalMs: 1000, timeoutMs: 15000 }, 450000),
+    ]);
+    return { login: c, chunks: ch[0], chat };
+  });
+  await step(ctx, 'D2_reconnect_vd8', async (t0) => {
+    await bot('quit', { names: [a] });
+    const [c] = await bot('connect', { names: [a], port: ctx.port, vd: 8, timeoutMs: 120000 });
+    if (!c.ok) throw new Error(c.err);
+    const [ch] = await bot('chunks', { names: [a], since: t0, quietMs: q, timeoutMs: 400000 }, 450000);
+    return { login: c, chunks: ch };
+  });
+  console_(`give ${a} minecraft:stone 64`);
+  console_(`op ${a}`);
+  await tp(a, stand(spots.spawn)); // same chunks, on the platform
+  await sleep(1500);
+  await step(ctx, 'D3_interactive', async () => {
+    const blocks = await bot('blocks', { name: a, n: 8 });
+    const inv = await bot('give', { name: a, n: 10, intervalMs: 300 });
+    const chat = await bot('chat', { name: a, n: 10, intervalMs: 500, timeoutMs: 15000 });
+    return { blocks, inventory: inv, chat };
+  });
+  await bot('quit', { names: [a] });
+}
+
+// ---------- probe: where does an interactive packet wait on a slow link? ----------
+// Samples every 250 ms during a D1-style join: kernel socket queues of every
+// hop (netstat Recv-Q/Send-Q), the shaper queue, FCN bytes in flight, and
+// the client's chunk batches and chat round trips.
+async function netQueues() {
+  const { stdout } = await execFileP('netstat', ['-an', '-p', 'tcp']).catch(() => ({ stdout: '' }));
+  const ports = new Set(Object.values(PORTS).map(String));
+  const out = [];
+  for (const l of stdout.split('\n')) {
+    const f = l.trim().split(/\s+/);
+    if (f.length < 6 || !f[0].startsWith('tcp') || f[5] !== 'ESTABLISHED') continue;
+    const lp = f[3].split('.').pop();
+    const rp = f[4].split('.').pop();
+    if (!f[3].startsWith('127.0.0.1') || !(ports.has(lp) || ports.has(rp))) continue;
+    out.push({ local: Number(lp), remote: Number(rp), recvQ: Number(f[1]), sendQ: Number(f[2]) });
+  }
+  return out;
+}
+async function scenarioProbe(ctx) {
+  const a = `${ctx.prefix}a`;
+  ctx.expectBots = 1;
+  const timeline = [];
+  let sampling = true;
+  const sampler = (async () => {
+    while (sampling) {
+      const t = Date.now();
+      const [nq, sh, od, gd] = await Promise.all([netQueues(), shaperStats(), ctx.fcn ? fcnDump('origin') : null, ctx.fcn ? fcnDump('gateway') : null]);
+      timeline.push({ t, net: nq, shaper: sh, originAppIn: od?.tunnel?.AppIn ?? null, originWireOut: od?.tunnel?.WireOut ?? null, gatewayAppOut: gd?.tunnel?.AppOut ?? null });
+      await sleep(Math.max(0, 250 - (Date.now() - t)));
+    }
+  })();
+  await step(ctx, 'P1_join_load_vd8', async (t0) => {
+    const [c] = await bot('connect', { names: [a], port: ctx.port, vd: 8, timeoutMs: 120000 });
+    if (!c.ok) throw new Error(c.err);
+    await tp(a, spots.spawn);
+    const [ch, chat] = await Promise.all([
+      bot('chunks', { names: [a], since: t0, quietMs: QUIET(ctx.rate), timeoutMs: 400000 }, 450000),
+      bot('chat', { name: a, n: 30, intervalMs: 1000, timeoutMs: 30000 }, 450000),
+    ]);
+    const trace = await bot('trace', { name: a, since: t0 });
+    return { login: c, chunks: ch[0], chat, trace };
+  });
+  sampling = false;
+  await sampler;
+  ctx.timeline = timeline;
+  await bot('quit', { names: [a] });
+}
+function setSendRate(r) {
+  const f = path.join(SERVER_DIR, 'config', 'paper-global.yml');
+  if (!fs.existsSync(f)) return null;
+  const s = fs.readFileSync(f, 'utf8');
+  const old = /player-max-chunk-send-rate: ([-\d.]+)/.exec(s)?.[1];
+  fs.writeFileSync(f, s.replace(/player-max-chunk-send-rate: [-\d.]+/, `player-max-chunk-send-rate: ${r}`));
+  return old;
+}
+
+// ---------- plans ----------
+function rotate(list, k) { return list.map((_, i) => list[(i + k) % list.length]); }
+
+async function pregen() {
+  // Visit every measurement area at view distance 12 so later runs read the
+  // same generated chunks; record a landing spot on solid ground for each.
+  const out = {};
+  await withRun('raw', 0, 'pregen', async (ctx) => {
+    const n = `${ctx.prefix}gen`;
+    const [c] = await bot('connect', { names: [n], port: ctx.port, vd: 12 });
+    if (!c.ok) throw new Error(c.err);
+    const want = { spawn: [0, 0], area1: [1600, 0], area2: [0, 1600], areaB: [-1600, 0], areaC: [0, -1600] };
+    for (const [k, [x0, z0]] of Object.entries(want)) {
+      let found = null;
+      for (let i = 0; i < 12 && !found; i++) {
+        const x = x0 + i * 48;
+        const z = z0;
+        const t0 = Date.now();
+        console_(`tp ${n} ${x + 0.5} 200 ${z + 0.5}`);
+        await bot('chunks', { names: [n], since: t0, quietMs: 3000, timeoutMs: 180000 }, 200000);
+        await sleep(6000); // fall to the ground
+        const b = await bot('below', { name: n });
+        log(`pregen ${k} try ${x},${z}: ${JSON.stringify(b)}`);
+        if (b && b.onGround && b.below && !/water|lava|leaves|ice/.test(b.below)) found = { x: b.x, y: b.y, z: b.z, below: b.below };
+      }
+      if (!found) throw new Error(`no solid spot for ${k}`);
+      out[k] = found;
+    }
+    await bot('quit', { names: [n] });
+  });
+  console_('save-all flush');
+  await paperListen(/Saved the game|save-all|Saving/, 60000).catch(() => {});
+  fs.writeFileSync(META, JSON.stringify(out, null, 1));
+  log('spots', JSON.stringify(out));
+}
+
+// A floating stone floor (y 149) where bots place blocks, so block actions
+// do not depend on terrain or water. Idempotent; needs the chunks loaded.
+const STAND_Y = 150;
+const stand = (c) => ({ x: c.x, y: STAND_Y, z: c.z });
+function platform(c) {
+  console_(`fill ${c.x - 4} ${STAND_Y - 1} ${c.z - 4} ${c.x + 4} ${STAND_Y - 1} ${c.z + 4} minecraft:stone`);
+}
+
+async function warm() {
+  // Discarded pass after each Paper start (JIT, OS file cache).
+  const ctx = await withRun('raw', 0, 'warm', async (c) => {
+    const a = `${c.prefix}w`;
+    await bot('connect', { names: [a], port: c.port, vd: 12 });
+    for (const s of [spots.spawn, spots.area1, spots.area2, spots.areaB, spots.areaC]) {
+      const t0 = Date.now();
+      await tp(a, s);
+      await bot('chunks', { names: [a], since: t0, quietMs: 1500 });
+      if (s === spots.spawn || s === spots.areaC) { platform(s); await sleep(500); }
+    }
+    await bot('quit', { names: [a] });
+  });
+  if (ctx.error) throw new Error(`warm-up failed: ${ctx.error}`);
+}
+
+async function planMain(modes, reps, label) {
+  for (let rep = 1; rep <= reps; rep++) {
+    await startPaper();
+    await warm();
+    for (const m of rotate(modes, rep - 1)) {
+      const ctx = await withRun(m, 0, `${label} rep${rep} ${m}`, async (c) => {
+        await scenarioA(c);
+        await scenarioB(c);
+        await scenarioC(c);
+      });
+      saveRun(ctx, label, rep);
+      if (ctx.safetyStop) return;
+    }
+    await stopPaper();
+  }
+}
+
+async function planRates(modes, rates, reps) {
+  for (const rate of rates) {
+    // the slow rates compare all variants; the fast ones only raw, v3, v4
+    const ms = rate >= 1000000 ? modes.filter((m) => ['raw', 'v3', 'v4'].includes(m)) : modes;
+    await startPaper();
+    await warm();
+    for (let rep = 1; rep <= reps; rep++) {
+      for (const m of rotate(ms, rep - 1)) {
+        const ctx = await withRun(m, rate, `rates ${rate} rep${rep} ${m}`, scenarioD);
+        saveRun(ctx, 'rates', rep);
+        if (ctx.safetyStop) return;
+      }
+    }
+    await stopPaper();
+  }
+}
+
+// ---------- main ----------
+async function main() {
+  const free = disk.freeGiB(ROOT);
+  if (free < LIMITS.startFreeGiB) throw new Error(`only ${free.toFixed(2)} GiB free; B8X4 needs ${LIMITS.startFreeGiB} GiB to start`);
+  for (const [k, p] of Object.entries(PORTS)) {
+    const ok = await new Promise((r) => { const s = net.createServer(); s.once('error', () => r(false)); s.listen(p, '127.0.0.1', () => s.close(() => r(true))); });
+    if (!ok) throw new Error(`port ${p} (${k}) is in use; refusing to start`);
+  }
+  safety.baseline = await sysSample();
+  if (safety.baseline.pressure !== null && safety.baseline.pressure >= 2) throw new Error(`memory pressure already ${safety.baseline.pressure}`);
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  const worldBefore = dirGiB(path.join(SERVER_DIR, WORLD));
+  startMonitor();
+  startSampler();
+  setupServerDir();
+  const started = Date.now();
+  try {
+    if (PLAN === 'pregen') {
+      await startPaper();
+      await pregen();
+    } else {
+      spots = JSON.parse(fs.readFileSync(META, 'utf8'));
+      if (PLAN === 'smoke') {
+        await startPaper();
+        await warm();
+        for (const m of MODE_LIST) {
+          const ctx = await withRun(m, 0, `smoke ${m}`, async (c) => { await scenarioA(c); await scenarioC(c); });
+          saveRun(ctx, 'smoke', 1);
+          if (ctx.safetyStop) break;
+        }
+      } else if (PLAN === 'smokeD') {
+        await startPaper();
+        await warm();
+        for (const m of MODE_LIST) { const ctx = await withRun(m, RATES[0], `smokeD ${m}`, scenarioD); saveRun(ctx, 'smokeD', 1); if (ctx.safetyStop) break; }
+      } else if (PLAN === 'probe') {
+        // test server only: optionally cap Paper's per-player chunk send rate
+        const sendRate = args['send-rate'];
+        const prev = sendRate ? setSendRate(sendRate) : null;
+        try {
+          await startPaper();
+          await warm();
+          for (let rep = 1; rep <= REPS; rep++) {
+            for (const m of rotate(MODE_LIST, rep - 1)) {
+              const ctx = await withRun(m, RATES[0], `probe ${RATES[0]} rep${rep} ${m}`, scenarioProbe);
+              ctx.probe = { sendRate: sendRate ?? 'default', shaperQmax: process.env.SHAPER_QMAX ?? 'default' };
+              saveRun(ctx, 'probe', rep);
+              if (ctx.safetyStop) break;
+            }
+          }
+        } finally {
+          await stopPaper();
+          if (prev !== null) setSendRate(prev);
+        }
+      } else if (PLAN === 'main') {
+        await planMain(MODE_LIST, REPS, 'main');
+      } else if (PLAN === 'rates') {
+        await planRates(MODE_LIST, RATES, REPS);
+      } else throw new Error(`unknown plan ${PLAN}`);
+    }
+  } finally {
+    await stopPaper().catch(() => {});
+    const campaign = {
+      id: CAMPAIGN, plan: PLAN, reps: REPS, modes: MODE_LIST, rates: RATES, maxBots: MAX_BOTS,
+      command: process.argv.join(' '), seed: SEED, world: WORLD, ports: PORTS, limits: LIMITS,
+      processes: procInfo, startedAt: new Date(started).toISOString(), endedAt: new Date().toISOString(),
+      host: { cpus: os.cpus().length, cpuModel: os.cpus()[0]?.model, memGiB: +(os.totalmem() / 2 ** 30).toFixed(1), os: `${os.type()} ${os.release()}`, node: process.version },
+      safetyStop: safety.stopReason,
+      safetyBaseline: safety.baseline,
+      safetySamples: safety.log.filter((_, i) => i % 5 === 0),
+      worldGiB: { before: +worldBefore.toFixed(3), after: +dirGiB(path.join(SERVER_DIR, WORLD)).toFixed(3) },
+      freeGiB: { start: +safety.baseline.freeGiB.toFixed(2), end: +disk.freeGiB(ROOT).toFixed(2) },
+    };
+    fs.writeFileSync(path.join(OUT_DIR, 'campaign.json'), JSON.stringify(campaign, null, 1));
+  }
+  if (safety.stopReason) { log(`stopped for safety: ${safety.stopReason}`); process.exitCode = 75; }
+}
+
+let finishing = false;
+async function finish(code) {
+  if (finishing) return;
+  finishing = true;
+  clearInterval(monitorTimer);
+  clearInterval(sampleTimer);
+  for (const o of [...owned].reverse()) await stopProc(o.proc, 5000).catch(() => {});
+  log(`stopped ${owned.length} owned processes`);
+  process.exit(code ?? process.exitCode ?? 0);
+}
+process.on('SIGTERM', () => { safety.stopReason ??= 'SIGTERM'; finish(143); });
+process.on('SIGINT', () => { safety.stopReason ??= 'SIGINT'; finish(130); });
+main().catch((e) => { log('FAILED', e.stack ?? e); process.exitCode = 1; }).finally(() => finish());
