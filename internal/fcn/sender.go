@@ -72,21 +72,38 @@ func newSender(c *cache.Cache, ob *outbox, cfg Config) *sender {
 // sent as ordinary chunks.
 func (s *sender) pump(src io.Reader) error {
 	type piece struct {
+		buf []byte // full buffer, returned to free once consumed
 		b   []byte
 		err error
 	}
 	ch := make(chan piece, 16)
 	quit := make(chan struct{})
 	defer close(quit)
+	// Read buffers are recycled: pump copies every piece into its own
+	// accumulation buffer before returning the read buffer to free.
+	free := make(chan []byte, 8)
+	for i := 0; i < cap(free); i++ {
+		free <- make([]byte, 32<<10)
+	}
 	go func() {
 		for {
-			buf := make([]byte, 32<<10)
+			var buf []byte
+			select {
+			case buf = <-free:
+			case <-quit:
+				return
+			}
 			n, err := src.Read(buf)
 			if n > 0 {
 				select {
-				case ch <- piece{b: buf[:n]}:
+				case ch <- piece{buf: buf, b: buf[:n]}:
 				case <-quit:
 					return
+				}
+			} else {
+				select {
+				case free <- buf:
+				default:
 				}
 			}
 			if err != nil {
@@ -100,6 +117,10 @@ func (s *sender) pump(src io.Reader) error {
 	}()
 
 	ck := newChunker(s.chunking, s.chunkSize)
+	// pend holds the not-yet-sent bytes. It lives in base, whose storage is
+	// reused: sendChunk and sendRaw copy what they keep before returning, so
+	// the bytes can be moved to the front of base after every cut.
+	base := make([]byte, 0, 64<<10)
 	var pend []byte
 	var firstAt, lastAt time.Time
 	for {
@@ -136,7 +157,16 @@ func (s *sender) pump(src io.Reader) error {
 				firstAt = now
 			}
 			lastAt = now
+			if len(pend)+len(p.b) > cap(base) {
+				nb := make([]byte, 0, 2*(len(pend)+len(p.b)))
+				base = append(nb, pend...)
+				pend = base
+			}
 			pend = append(pend, p.b...)
+			select {
+			case free <- p.buf:
+			default:
+			}
 			for {
 				n := ck.cut(pend)
 				if n < 0 {
@@ -151,11 +181,17 @@ func (s *sender) pump(src io.Reader) error {
 			if len(pend) == 0 {
 				ck.reset()
 			}
+			if len(pend) > 0 {
+				m := copy(base[:cap(base)], pend) // memmove: safe when ranges overlap
+				pend = base[:m]
+			} else {
+				pend = base[:0]
+			}
 		case <-flush:
 			if err := s.sendTail(pend); err != nil {
 				return err
 			}
-			pend = nil
+			pend = base[:0]
 			ck.reset()
 		}
 	}

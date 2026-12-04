@@ -108,6 +108,9 @@ func benchFrame(b *testing.B, f frame) {
 		if err := writeFrame(w, f); err != nil {
 			b.Fatal(err)
 		}
+		if err := w.Flush(); err != nil {
+			b.Fatal(err)
+		}
 		if _, err := readFrame(bufio.NewReader(&buf)); err != nil {
 			b.Fatal(err)
 		}
@@ -124,8 +127,10 @@ func BenchmarkSessionBulk_CDC2K(b *testing.B) {
 // BenchmarkSessionSmall sends 100-byte messages one at a time, the
 // interactive pattern that matters for Minecraft.
 func BenchmarkSessionSmall(b *testing.B) {
-	msgs := make([]byte, 0, 100*200)
-	for i := 0; i < 200; i++ {
+	// 2000 messages per session: one session is one op, which keeps the
+	// number of TCP connections (and TIME_WAIT sockets) bounded.
+	msgs := make([]byte, 0, 100*2000)
+	for i := 0; i < 2000; i++ {
 		msgs = append(msgs, benchData(100)...)
 	}
 	benchSession(b, Config{ChunkSize: 16 << 10, Chunking: ChunkingFixed, CacheBytes: 16 << 20}, msgs, 100)
