@@ -541,7 +541,7 @@ func TestGarbageFramesFailTunnel(t *testing.T) {
 	defer conn.Close()
 	br := bufio.NewReader(conn)
 	bw := bufio.NewWriter(conn)
-	if _, err := clientHandshake(conn, br, bw, defaultOpts(nil).want, nil); err != nil {
+	if _, _, _, err := clientHandshake(conn, br, bw, defaultOpts(nil).want, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	rng := rand.New(rand.NewSource(17))
@@ -564,7 +564,7 @@ func TestBadReferenceDetected(t *testing.T) {
 	conn, _ := net.Dial("tcp", h.originLn.Addr().String())
 	defer conn.Close()
 	br, bw := bufio.NewReader(conn), bufio.NewWriter(conn)
-	if _, err := clientHandshake(conn, br, bw, defaultOpts(nil).want, nil); err != nil {
+	if _, _, _, err := clientHandshake(conn, br, bw, defaultOpts(nil).want, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	fw := frameWriter{w: bw}

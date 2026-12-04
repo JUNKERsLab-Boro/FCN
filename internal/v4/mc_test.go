@@ -207,7 +207,7 @@ func TestBadGroupFailsTunnel(t *testing.T) {
 			t.Fatal(err)
 		}
 		br, bw := bufio.NewReader(conn), bufio.NewWriter(conn)
-		if _, err := clientHandshake(conn, br, bw, defaultOpts(nil).want, nil); err != nil {
+		if _, _, _, err := clientHandshake(conn, br, bw, defaultOpts(nil).want, nil, nil); err != nil {
 			t.Fatal(err)
 		}
 		d, _ := newDeflater(DefaultCompress)

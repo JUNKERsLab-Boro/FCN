@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// DialTunnel connects to an origin and runs the v3 handshake (gateway side).
+// DialTunnel connects to an origin and runs the v4 handshake (gateway side).
 func DialTunnel(addr string, cfg Config, want Params, authKey []byte) (*Tunnel, error) {
 	cfg.setDefaults()
 	if err := cfg.Validate(); err != nil {
@@ -25,12 +25,16 @@ func DialTunnel(addr string, cfg Config, want Params, authKey []byte) (*Tunnel, 
 	tuneTunnel(conn)
 	br := bufio.NewReaderSize(conn, 64<<10)
 	bw := bufio.NewWriterSize(conn, 4<<10)
-	p, err := clientHandshake(conn, br, bw, want, authKey)
+	var kept *cacheState
+	if cfg.Cache != nil {
+		kept = cfg.Cache.take()
+	}
+	p, st, epoch, err := clientHandshake(conn, br, bw, want, authKey, kept)
 	if err != nil {
 		conn.Close()
 		return nil, err
 	}
-	t, err := newTunnel(roleGateway, conn, br, bw, cfg, p)
+	t, err := newTunnel(roleGateway, conn, br, bw, cfg, p, st, epoch)
 	if err != nil {
 		conn.Close()
 		return nil, err
@@ -39,7 +43,7 @@ func DialTunnel(addr string, cfg Config, want Params, authKey []byte) (*Tunnel, 
 	return t, nil
 }
 
-// AcceptTunnel runs the v3 handshake on conn (origin side) after the caller
+// AcceptTunnel runs the v4 handshake on conn (origin side) after the caller
 // has consumed the 4-byte magic from br, then serves the tunnel until it
 // ends. dial connects to the target for each new stream.
 func AcceptTunnel(conn net.Conn, br *bufio.Reader, cfg Config, limits Params, authKey []byte, dial func() (net.Conn, error)) (*Tunnel, error) {
@@ -50,15 +54,18 @@ func AcceptTunnel(conn net.Conn, br *bufio.Reader, cfg Config, limits Params, au
 	}
 	tuneTunnel(conn)
 	bw := bufio.NewWriterSize(conn, 4<<10)
-	p, err := serverHandshake(conn, br, bw, limits, authKey)
+	p, st, epoch, err := serverHandshake(conn, br, bw, limits, authKey, cfg.Cache)
 	if err != nil {
 		conn.Close()
 		return nil, err
 	}
-	t, err := newTunnel(roleOrigin, conn, br, bw, cfg, p)
+	t, err := newTunnel(roleOrigin, conn, br, bw, cfg, p, st, epoch)
 	if err != nil {
 		conn.Close()
 		return nil, err
+	}
+	if cfg.Cache != nil {
+		cfg.Cache.register(t)
 	}
 	t.dial = dial
 	t.start()
@@ -74,9 +81,13 @@ type Gateway struct {
 	AuthKey    []byte
 	Logger     *slog.Logger
 
+	// NoResume disables keeping the caches across tunnels.
+	NoResume bool
+
 	mu       sync.Mutex
 	cur      *Tunnel
 	lastFail time.Time
+	store    CacheStore
 }
 
 // retryDelay limits how often a failing origin is re-dialed.
@@ -91,6 +102,11 @@ func (g *Gateway) Tunnel() (*Tunnel, error) {
 	}
 	if g.cur != nil {
 		g.logf(slog.LevelWarn, "fcn4 tunnel lost, re-dialing", "err", g.cur.Err())
+		// Wait (briefly) for the old tunnel to hand over its caches.
+		select {
+		case <-g.cur.retained:
+		case <-time.After(replaceWait):
+		}
 		g.cur = nil
 	}
 	if time.Since(g.lastFail) < retryDelay {
@@ -98,6 +114,9 @@ func (g *Gateway) Tunnel() (*Tunnel, error) {
 	}
 	cfg := g.Config
 	cfg.Logger = g.Logger
+	if !g.NoResume && cfg.Cache == nil {
+		cfg.Cache = &g.store
+	}
 	t, err := DialTunnel(g.OriginAddr, cfg, g.Want, g.AuthKey)
 	if err != nil {
 		g.lastFail = time.Now()
@@ -105,7 +124,7 @@ func (g *Gateway) Tunnel() (*Tunnel, error) {
 	}
 	p := t.Params()
 	g.logf(slog.LevelInfo, "fcn4 tunnel up", "origin", g.OriginAddr, "cache_up", p.CacheUp,
-		"cache_down", p.CacheDown, "max_streams", p.MaxStreams)
+		"cache_down", p.CacheDown, "max_streams", p.MaxStreams, "cache_resumed", t.Resumed())
 	g.cur = t
 	return t, nil
 }

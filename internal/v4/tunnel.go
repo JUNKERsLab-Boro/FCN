@@ -22,6 +22,7 @@ type Config struct {
 	Framing       Framing       // how the sender finds segment boundaries (default FramingAuto)
 	MinChunk      int           // auto framing: packets at least this long are cached (default 128)
 	HoldMax       time.Duration // auto framing: how long an incomplete packet may wait for its rest
+	Cache         *CacheStore   // keeps mirrors across tunnels for resume (nil = no resume)
 	BatchBytes    int           // payload bytes the writer takes per scheduling round
 	WriteTimeout  time.Duration // one write to the tunnel or an application connection
 	IdleTimeout   time.Duration // peer silence before the tunnel is declared dead
@@ -214,6 +215,10 @@ type Tunnel struct {
 	err        error
 
 	done     chan struct{}
+	retained chan struct{} // closed once the loops stopped and the mirrors were handed to cfg.Cache
+	loops    sync.WaitGroup
+	epoch    [epochLen]byte
+	resumed  bool
 	lastRecv atomic.Int64
 	dial     func() (net.Conn, error) // origin only
 
@@ -256,21 +261,24 @@ func (d deadlineWriter) Write(p []byte) (int, error) {
 	return d.c.Write(p)
 }
 
-func newTunnel(r role, conn net.Conn, br *bufio.Reader, bw *bufio.Writer, cfg Config, p Params) (*Tunnel, error) {
+// newTunnel builds a tunnel end. st, if not nil, holds the resumed mirrors.
+func newTunnel(r role, conn net.Conn, br *bufio.Reader, bw *bufio.Writer, cfg Config, p Params, st *cacheState, epoch [epochLen]byte) (*Tunnel, error) {
 	cfg.setDefaults()
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
 	t := &Tunnel{
-		role:    r,
-		conn:    conn,
-		cfg:     cfg,
-		params:  p,
-		log:     cfg.Logger,
-		streams: make(map[uint64]*stream),
-		done:    make(chan struct{}),
-		nextID:  1,
-		infl:    newInflater(),
+		role:     r,
+		conn:     conn,
+		cfg:      cfg,
+		params:   p,
+		log:      cfg.Logger,
+		streams:  make(map[uint64]*stream),
+		done:     make(chan struct{}),
+		retained: make(chan struct{}),
+		epoch:    epoch,
+		nextID:   1,
+		infl:     newInflater(),
 	}
 	if t.log == nil {
 		t.log = slog.New(slog.NewTextHandler(io.Discard, nil))
@@ -281,8 +289,12 @@ func newTunnel(r role, conn net.Conn, br *bufio.Reader, bw *bufio.Writer, cfg Co
 		sendCache, recvCache = p.CacheDown, p.CacheUp
 		t.recvWindow, t.peerWindow = p.OriginWindow, p.GatewayWindow
 	}
-	t.sendMirror = newMirror(sendCache)
-	t.recvMirror = newMirror(recvCache)
+	if st != nil {
+		t.sendMirror, t.recvMirror, t.resumed = st.send, st.recv, true
+	} else {
+		t.sendMirror = newMirror(sendCache)
+		t.recvMirror = newMirror(recvCache)
+	}
 	var err error
 	if t.defl, err = newDeflater(cfg.CompressLevel); err != nil {
 		return nil, err
@@ -300,10 +312,25 @@ func newTunnel(r role, conn net.Conn, br *bufio.Reader, bw *bufio.Writer, cfg Co
 }
 
 func (t *Tunnel) start() {
-	go t.writeLoop()
-	go t.readLoop()
+	t.loops.Add(2)
+	go func() { defer t.loops.Done(); t.writeLoop() }()
+	go func() { defer t.loops.Done(); t.readLoop() }()
 	go t.keepalive()
 }
+
+// retire runs after the tunnel failed: once the loops that own the mirrors
+// have stopped, the mirrors are kept for the next tunnel.
+func (t *Tunnel) retire() {
+	t.loops.Wait()
+	if t.cfg.Cache != nil {
+		t.cfg.Cache.keep(t)
+	}
+	close(t.retained)
+}
+
+// Resumed reports whether this tunnel continued with the previous tunnel's
+// caches.
+func (t *Tunnel) Resumed() bool { return t.resumed }
 
 // Done is closed when the tunnel has stopped.
 func (t *Tunnel) Done() <-chan struct{} { return t.done }
@@ -389,6 +416,7 @@ func (t *Tunnel) fail(err error) {
 		t.log.Warn("fcn4 tunnel stopped", "err", err)
 	}
 	close(t.done)
+	go t.retire()
 }
 
 func (t *Tunnel) queueCtrlLocked(c ctrlFrame) {

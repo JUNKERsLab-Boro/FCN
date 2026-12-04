@@ -33,7 +33,19 @@ const (
 	pCacheDown  = 2 // bytes of the origin->gateway mirror
 	pWindow     = 3 // sender's receive window per stream (the credit it grants)
 	pMaxStreams = 4
+
+	// Cache resume (messages 3 and 4).
+	pEpochHi    = 5 // cache epoch, high and low 64 bits
+	pEpochLo    = 6
+	pUpOps      = 7 // operation count and digest of the gateway->origin mirror
+	pUpDigest   = 8
+	pDownOps    = 9 // the same for the origin->gateway mirror
+	pDownDigest = 10
+	pResumed    = 11 // 1 if the kept mirrors are used
 )
+
+var paramOrder = []uint64{pCacheUp, pCacheDown, pWindow, pMaxStreams,
+	pEpochHi, pEpochLo, pUpOps, pUpDigest, pDownOps, pDownDigest, pResumed}
 
 // Handshake status codes.
 const (
@@ -59,7 +71,7 @@ var ErrVersion = errors.New("fcn4: peer does not speak protocol v4")
 func writeParams(w *bufio.Writer, kv map[uint64]uint64) {
 	var b []byte
 	b = binary.AppendUvarint(b, uint64(len(kv)))
-	for _, k := range []uint64{pCacheUp, pCacheDown, pWindow, pMaxStreams} {
+	for _, k := range paramOrder {
 		if v, ok := kv[k]; ok {
 			b = binary.AppendUvarint(b, k)
 			b = binary.AppendUvarint(b, v)
@@ -99,10 +111,43 @@ func authProof(key []byte, gw, or []byte) []byte {
 	return m.Sum(nil)
 }
 
-// clientHandshake runs on the gateway. want holds the gateway's proposal.
-func clientHandshake(conn net.Conn, br *bufio.Reader, bw *bufio.Writer, want Params, key []byte) (Params, error) {
+// clientHandshake runs on the gateway. want holds the gateway's proposal;
+// kept, if not nil, the mirrors of its previous tunnel. It returns the
+// negotiated parameters and the cache to use: kept if the origin resumed
+// it, else nil and the epoch of the fresh cache.
+func clientHandshake(conn net.Conn, br *bufio.Reader, bw *bufio.Writer, want Params, key []byte, kept *cacheState) (Params, *cacheState, [epochLen]byte, error) {
 	conn.SetDeadline(time.Now().Add(handshakeTimeout))
 	defer conn.SetDeadline(time.Time{})
+	var epoch [epochLen]byte
+	p, err := clientHello(conn, br, bw, want, key)
+	if err != nil {
+		return p, nil, epoch, err
+	}
+	// Message 3: resume request (after the auth proof, if any).
+	req := map[uint64]uint64{}
+	if kept != nil {
+		req = kept.request(roleGateway)
+	}
+	writeParams(bw, req)
+	if err := bw.Flush(); err != nil {
+		return p, nil, epoch, err
+	}
+	// Message 4: resume answer.
+	kv, err := readParams(br)
+	if err != nil {
+		return p, nil, epoch, fmt.Errorf("fcn4: reading resume answer: %w", err)
+	}
+	epoch = epochOf(kv)
+	if kv[pResumed] == 1 {
+		if kept == nil || kept.epoch != epoch || kept.send.capBytes != p.CacheUp || kept.recv.capBytes != p.CacheDown {
+			return p, nil, epoch, errors.New("fcn4: origin resumed a cache this gateway does not have")
+		}
+		return p, kept, epoch, nil
+	}
+	return p, nil, epoch, nil
+}
+
+func clientHello(conn net.Conn, br *bufio.Reader, bw *bufio.Writer, want Params, key []byte) (Params, error) {
 
 	var nonceG [nonceLen]byte
 	rand.Read(nonceG[:])
@@ -163,18 +208,48 @@ func clientHandshake(conn net.Conn, br *bufio.Reader, bw *bufio.Writer, want Par
 			return Params{}, errors.New("fcn4: origin requires auth_key, gateway has none")
 		}
 		bw.Write(authProof(key, nonceG[:], nonceO))
-		if err := bw.Flush(); err != nil {
-			return Params{}, err
-		}
 	}
 	return got, nil
 }
 
 // serverHandshake runs on the origin after it has read the 4-byte magic.
-// limits holds the origin's own maxima.
-func serverHandshake(conn net.Conn, br *bufio.Reader, bw *bufio.Writer, limits Params, key []byte) (Params, error) {
+// limits holds the origin's own maxima. store, if not nil, holds mirrors
+// kept from earlier tunnels; a gateway that proves it has the same state
+// continues with them. The resume decision is made only after the gateway
+// has authenticated.
+func serverHandshake(conn net.Conn, br *bufio.Reader, bw *bufio.Writer, limits Params, key []byte, store *CacheStore) (Params, *cacheState, [epochLen]byte, error) {
 	conn.SetDeadline(time.Now().Add(handshakeTimeout))
 	defer conn.SetDeadline(time.Time{})
+	var epoch [epochLen]byte
+	p, err := serverHello(conn, br, bw, limits, key)
+	if err != nil {
+		return p, nil, epoch, err
+	}
+	req, err := readParams(br)
+	if err != nil {
+		return p, nil, epoch, fmt.Errorf("fcn4: reading resume request: %w", err)
+	}
+	var st *cacheState
+	if store != nil {
+		st = store.claim(req, p)
+	}
+	ans := map[uint64]uint64{pResumed: 0}
+	if st != nil {
+		ans[pResumed] = 1
+		epoch = st.epoch
+	} else {
+		rand.Read(epoch[:])
+	}
+	ans[pEpochHi] = binary.BigEndian.Uint64(epoch[:8])
+	ans[pEpochLo] = binary.BigEndian.Uint64(epoch[8:])
+	writeParams(bw, ans)
+	if err := bw.Flush(); err != nil {
+		return p, nil, epoch, err
+	}
+	return p, st, epoch, nil
+}
+
+func serverHello(conn net.Conn, br *bufio.Reader, bw *bufio.Writer, limits Params, key []byte) (Params, error) {
 
 	var nonceO [nonceLen]byte
 	rand.Read(nonceO[:])

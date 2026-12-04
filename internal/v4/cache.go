@@ -43,6 +43,19 @@ type mirror struct {
 	seed     maphash.Seed
 
 	inserts, evictions uint64
+
+	// ops and digest summarise every state change (insert and touch) in
+	// order. Both ends of a direction apply the same operations, so equal
+	// values mean equal mirrors; a resumed tunnel relies on that.
+	ops, digest uint64
+}
+
+// note folds one operation into the digest.
+func (m *mirror) note(kind, id uint64, sum uint32) {
+	m.ops++
+	x := kind<<62 ^ id<<32 ^ uint64(sum)
+	m.digest = (m.digest ^ x) * 0x100000001b3
+	m.digest ^= m.digest >> 29
 }
 
 func newMirror(capBytes int64) *mirror {
@@ -71,6 +84,7 @@ func (m *mirror) get(id uint64) *entry { return m.byID[id] }
 
 // touch marks e most recently used.
 func (m *mirror) touch(e *entry) {
+	m.note(1, e.id, e.sum)
 	if m.head == e {
 		return
 	}
@@ -97,6 +111,7 @@ func (m *mirror) insert(data []byte, key uint64) *entry {
 	m.pushFront(e)
 	m.used += size
 	m.inserts++
+	m.note(2, e.id, e.sum)
 	return e
 }
 
