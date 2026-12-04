@@ -17,7 +17,7 @@ func TestSampleConfigIsValid(t *testing.T) {
 	if err := f.Origin.Validate(); err != nil {
 		t.Fatalf("origin: %v", err)
 	}
-	if f.Gateway.Mode != "v3" || f.Gateway.Compress() != 9 || f.Origin.ChunkSize != 4096 {
+	if f.Gateway.Mode != "v4" || f.Gateway.CompressV4() != 7 || f.Origin.ChunkSize != 4096 || !f.Origin.Resume() || f.Gateway.Framing != "auto" {
 		t.Fatalf("unexpected sample values: %+v", f)
 	}
 }
@@ -86,5 +86,23 @@ func TestV2ConfigStillValid(t *testing.T) {
 	}
 	if f.Gateway.Mode != "fcn" || f.Origin.DisableV2 {
 		t.Fatalf("v2 config changed meaning: %+v", f)
+	}
+}
+
+// A config written for v3 (main before v4) must still load and validate,
+// keep selecting v3 with its compression default, and leave v3 enabled.
+func TestV3ConfigStillValid(t *testing.T) {
+	f, err := Load("testdata/v3_config.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Gateway.Validate(); err != nil {
+		t.Fatalf("gateway: %v", err)
+	}
+	if err := f.Origin.Validate(); err != nil {
+		t.Fatalf("origin: %v", err)
+	}
+	if f.Gateway.Mode != "v3" || f.Gateway.Compress() != 9 || f.Origin.DisableV3 || f.Origin.DisableV2 {
+		t.Fatalf("v3 config changed meaning: %+v", f)
 	}
 }

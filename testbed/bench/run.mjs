@@ -38,7 +38,7 @@ const CHUNK = Number(args.chunk ?? 16384);
 const DUMP = args.dump ?? null; // optional: record server->origin bytes for analysis
 const TARGET_PORT = DUMP ? 25601 : MC_PORT;
 const OUT = args.out ?? path.join(TESTBED, 'results', `${MODE}-${CHUNKING}-c${CHUNK}-t${THRESHOLD}.json`);
-if (!['raw', 'fcn', 'v3'].includes(MODE)) throw new Error('--mode must be raw, fcn or v3');
+if (!['raw', 'fcn', 'v3', 'v4'].includes(MODE)) throw new Error('--mode must be raw, fcn, v3 or v4');
 if (!['fixed', 'cdc'].includes(CHUNKING)) throw new Error('--chunking must be fixed or cdc');
 
 const tag = `${MODE}-${CHUNKING}-c${CHUNK}-t${THRESHOLD}-${Date.now()}`;
@@ -85,12 +85,12 @@ function writeConfigs() {
   const dir = path.join(RUN_DIR, tag);
   fs.mkdirSync(dir, { recursive: true });
   const gwChunking = MODE === 'fcn' ? `chunking: "${CHUNKING}"` : '';
-  if (MODE === 'v3') {
-    // v3: one multiplexed tunnel; chunk_size is each sender's CDC average.
+  if (MODE === 'v3' || MODE === 'v4') {
+    // v3/v4: one multiplexed tunnel; chunk_size is each sender's CDC average.
     const gw3 = `gateway:
   listen: "127.0.0.1:${GW_PORT}"
   origin_addr: "127.0.0.1:${ORIGIN_PORT}"
-  mode: "v3"
+  mode: "${MODE}"
   chunk_size: ${CHUNK}
   cache_bytes: 67108864
 `;
@@ -407,7 +407,7 @@ scenario('chat_inventory', 1, async () => {
 });
 
 // ---------- v3 attribution ----------
-// v3 multiplexes all connections over one tunnel, so its session lines carry
+// v3 and v4 multiplex all connections over one tunnel, so its session lines carry
 // the tunnel's cumulative wire bytes (wire_total). A scenario's traffic is the
 // growth of wire_total over its window; it is booked on the window's first
 // session so the per-session sums used by the summaries stay correct.
@@ -490,7 +490,7 @@ async function main() {
     const winEnd = Date.now();
     let gatewaySessions = parseSessions(logs.gateway, winStart, winEnd);
     let originSessions = parseSessions(logs.origin, winStart, winEnd);
-    if (MODE === 'v3') {
+    if (MODE === 'v3' || MODE === 'v4') {
       gatewaySessions = v3Attribute('gateway', gatewaySessions, winEnd);
       originSessions = v3Attribute('origin', originSessions, winEnd);
     }

@@ -9,21 +9,32 @@ gateway:
   listen: "0.0.0.0:25565"
   # Origin tunnel address, reached over WireGuard (placeholder).
   origin_addr: "10.200.0.2:7700"
-  # v3 = one multiplexed tunnel with mirrored cache and compression (recommended).
-  # fcn / raw = legacy v2 relay (one tunnel connection per client).
-  mode: "v3"
-  # v3: average chunk size of gateway->origin data (power of two, 256..16384).
+  # v4 = one multiplexed tunnel, Minecraft-aware caching, grouped compression,
+  #      cache kept across reconnects (recommended).
+  # v3 = previous multiplexed protocol. fcn / raw = legacy v2 relay.
+  mode: "v4"
+  # Average CDC chunk size of gateway->origin data (power of two, 256..16384).
+  # v4 uses it inside large uncompressed packets and for non-Minecraft streams.
   chunk_size: 4096
   # Mirror cache per direction, in bytes (64 MiB). The origin may lower it.
   cache_bytes: 67108864
-  # Deflate level for literal bytes this end sends (0 = off, 9 = default).
-  compress_level: 9
+  # Deflate level for what this end sends (0 = off; default 7 for v4, 9 for v3).
+  compress_level: 7
   # Bytes each stream may have in flight toward the gateway (256 KiB minimum).
   stream_window: 262144
   # Concurrent client connections per tunnel.
   max_streams: 256
   # Optional shared secret (file with at least 16 characters). Keep it out of git.
   # auth_key_file: "/etc/fcn/auth_key"
+  # v4: "auto" cuts at Minecraft packet boundaries (falls back to CDC for other
+  # or encrypted streams); "cdc" always uses CDC, as v3 does.
+  framing: "auto"
+  # v4: packets at least this many bytes are cached; smaller ones are only
+  # compressed (a reference would cost about as much).
+  min_chunk: 128
+  # v4: keep both caches when the tunnel drops and continue with them if the
+  # origin proves it has identical state (RAM only; nothing is written to disk).
+  cache_resume: true
 
 origin:
   # Tunnel listen address on the home side, reachable over WireGuard (placeholder).
@@ -32,11 +43,15 @@ origin:
   target_addr: "127.0.0.1:25565"
   # Maximum mirror cache per direction the gateway may use, in bytes.
   cache_bytes: 67108864
-  # v3: average chunk size of origin->gateway data.
+  # Average CDC chunk size of origin->gateway data.
   chunk_size: 4096
-  compress_level: 9
+  compress_level: 7
   stream_window: 262144
   max_streams: 256
   # auth_key_file: "/etc/fcn/auth_key"
-  # Set to true once every gateway runs v3.
+  framing: "auto"
+  min_chunk: 128
+  cache_resume: true
+  # Set to true once no gateway uses the older protocol.
   disable_v2: false
+  disable_v3: false

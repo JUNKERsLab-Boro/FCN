@@ -2,16 +2,56 @@
 
 FCN relays TCP between a gateway on a VPS and an origin at home, over a
 WireGuard tunnel. It is built for a slow home uplink (about 1 Mbps) carrying
-Minecraft traffic, but nothing in it is Minecraft-specific.
+Minecraft traffic, and works for any TCP service.
 
 - `fcn-gateway` (VPS): accepts client TCP connections and carries them to the origin.
 - `fcn-origin` (home): accepts tunnels from the gateway and connects each stream to the local service.
-- `fcnctl`: loopback benchmarks (`bench`, `latency`) comparing raw relaying, FCN v2 and FCN v3.
+- `fcnctl`: loopback measurements: `bench`, `latency` (raw, v2, v3, v4) and
+  `replay` (a recorded Minecraft stream through v3 and v4, no game needed).
+
+## Protocol v4 (current)
+
+v4 keeps v3's multiplexed tunnel, mirrored cache and flow control, and changes
+what the sender caches and how it compresses:
+
+- **Minecraft-aware segments.** The sender cuts each stream at Minecraft packet
+  boundaries. A packet that repeats an earlier one (chunk data on revisit,
+  reconnect, another player in the same area) is one cached chunk and crosses
+  as a reference of a few bytes. In the recorded benchmark stream, 73% of the
+  server->client bytes are such exact repeats; v3's content-defined chunks,
+  which straddle packet boundaries, caught only a sixth of them.
+- **Only what pays is cached.** Small packets are sent as uncached literals
+  (no hashing, no cache memory); Minecraft's zlib packets skip deflate.
+- **Grouped compression.** Small literals, references and control frames
+  are compressed together, one deflate flush per batch instead of one per
+  literal.
+- **Cache kept across reconnects.** When the tunnel drops, both ends keep
+  their caches and continue with them if they prove identical state
+  (operation count and digest per direction); otherwise both start empty.
+- Other or encrypted streams (online-mode Minecraft encrypts) fall back to
+  v3's content-defined chunking automatically. FCN never decrypts, decompresses
+  or changes the relayed bytes.
+
+Replay of the recorded server->client stream (13.0 MB, 12 connections),
+`fcnctl replay`, median of 5 runs:
+
+| | tunnel bytes | vs raw | tunnel CPU | allocated |
+|---|---|---|---|---|
+| raw | 13,045,893 | — | — | — |
+| v3 | 11,359,015 | −12.9% | ~88 ms | 35.5 MB |
+| v4 | **3,331,404** | **−74.5%** | ~82 ms | 16.9 MB |
+
+With the uplink limited to 1 Mbps, the same stream takes 30 s with v4 and
+1 min 41 s with v3; interactive round trips during it stay the same (median
+about 21 ms, p99 under 50 ms for both).
+
+Specification: [PROTOCOL_V4.md](PROTOCOL_V4.md). Design, measurements and
+decisions: [ARCHITECTURE_V4.md](ARCHITECTURE_V4.md).
 
 WireGuard itself is not implemented or configured here. The tunnel is any TCP
 path between the two processes.
 
-## Protocol v3 (current)
+## Protocol v3
 
 All client connections share **one multiplexed tunnel**. Per direction:
 
@@ -32,9 +72,9 @@ All client connections share **one multiplexed tunnel**. Per direction:
 Specification: [PROTOCOL_V3.md](PROTOCOL_V3.md). Design and v2 comparison:
 [ARCHITECTURE_V3.md](ARCHITECTURE_V3.md).
 
-The v2 relay (one tunnel connection per client, SHA-256 chunk references) is
-kept for staged migration: the origin accepts v2 and v3 gateways on the same
-port, and `gateway.mode: fcn` still selects v2.
+v3 and the v2 relay (one tunnel connection per client, SHA-256 chunk
+references) are kept for staged migration: the origin accepts v2, v3 and v4
+gateways on the same port, and `gateway.mode` selects the protocol.
 
 ## Build and test
 
@@ -56,41 +96,67 @@ Main settings (see the comments in [config.yaml](config.yaml)):
 
 | key | where | meaning |
 |---|---|---|
-| `mode` | gateway | required: `v3` (recommended), `fcn` (legacy v2), `raw` (legacy v2 without cache) |
-| `chunk_size` | both | v3: average chunk size of this end's sending direction (power of two, 256..16384, default 4096) |
-| `cache_bytes` | both | v3: mirror size per direction; the origin's value is the maximum the gateway may use |
-| `compress_level` | both | deflate level for literals sent by this end (0 = off, default 9) |
+| `mode` | gateway | required: `v4` (recommended), `v3`, `fcn` (legacy v2), `raw` (legacy v2 without cache) |
+| `chunk_size` | both | v3/v4: average CDC chunk size of this end's sending direction (power of two, 256..16384, default 4096) |
+| `cache_bytes` | both | v3/v4: mirror size per direction; the origin's value is the maximum the gateway may use |
+| `compress_level` | both | deflate level for what this end sends (0 = off; default 7 for v4, 9 for v3) |
+| `framing` | both | v4: `auto` (Minecraft packets, CDC fallback; default) or `cdc` |
+| `min_chunk` | both | v4: packets at least this long are cached (default 128) |
+| `cache_resume` | both | v4: keep caches across reconnects (default true; RAM only) |
 | `stream_window` | both | bytes a stream may have in flight toward this end (default 256 KiB) |
 | `max_streams` | both | concurrent connections per tunnel (default 256) |
 | `auth_key_file` | both | optional shared secret file (at least 16 characters); both ends must match |
-| `disable_v2` | origin | reject legacy v2 gateways |
+| `disable_v2`, `disable_v3` | origin | reject older gateways |
 
 Each finished connection logs one `msg=session` line; the gateway logs tunnel
-counters every minute (`msg="fcn3 stats"`).
+counters every minute (`msg="fcn4 stats"`, `msg="fcn3 stats"` for v3).
 
-### Migrating from v2
+### Migrating from v3 or v2
 
-1. Upgrade the origin first. It keeps serving v2 gateways.
-2. Upgrade the gateway and set `mode: v3`.
-3. Optionally set `disable_v2: true` on the origin.
+1. Upgrade the origin first. It keeps serving v3 and v2 gateways.
+2. Upgrade the gateway and set `mode: v4`. A v3 config works unchanged with
+   `mode: v3`; to roll back, set `mode: v3` again.
+3. Optionally set `disable_v3: true` / `disable_v2: true` on the origin.
 
-A v3 gateway talking to a v2 origin fails with a clear "peer does not speak
-protocol v3" error instead of misreading frames.
+A v4 gateway talking to an older origin fails with a clear "peer does not
+speak protocol v4" error instead of misreading frames.
+
+### Getting the most out of v4 with Minecraft
+
+- FCN can only deduplicate what it can read. With `online-mode=true`, the
+  client-server connection is encrypted end to end and every byte looks
+  random: no relay can reduce it, and v4 falls back to plain relaying with
+  CDC. The reduction applies to unencrypted connections, for example a
+  backend in offline mode behind a proxy (such as Velocity) that does the
+  authentication and encryption on the VPS. That is a deployment change on
+  the Minecraft side, outside FCN.
+- Minecraft's own compression (`network-compression-threshold`) can stay on.
+  Turning it off on the home server (with a proxy recompressing toward
+  players) lets FCN compress instead: in the replay, the uplink carries
+  3.27 MB instead of Minecraft's 13.05 MB. This too is a server-side choice.
 
 ## Benchmarks
 
 ```sh
 bin/fcnctl bench -mode all -size 1048576 -repeat 20 -chunk 4096 -chunking cdc -mutate 65536
 bin/fcnctl latency -n 500
+bin/fcnctl replay -mode raw,v3,v4                  # recorded Minecraft stream
+bin/fcnctl replay -mode v3,v4 -uncompressed        # as if Minecraft compression were off
+bin/fcnctl replay -mode v3,v4 -rate 125000         # 1 Mbps uplink + interactive probe
 ```
 
+`replay` reads `testbed/results/dump-s2c-t256.bin`, which
+`node testbed/bench/run.mjs --dump <file>` records (it is not in git: it is a
+traffic capture of the test world).
+
 Real Minecraft traffic: `testbed/` (Paper 1.21.11 + mineflayer bots; see
-[MINECRAFT_BENCHMARK.md](MINECRAFT_BENCHMARK.md)). `node testbed/bench/run.mjs --mode v3 --chunk 4096`
-runs the scenarios through v3; `node testbed/bench/summarize-v3.mjs` compares
-with earlier runs.
+[MINECRAFT_BENCHMARK.md](MINECRAFT_BENCHMARK.md)). `node testbed/bench/run.mjs --mode v4 --chunk 4096`
+runs the scenarios through v4 (or `--mode v3`); `node testbed/bench/summarize-v3.mjs` compares
+with earlier runs. It needs several GiB of free disk.
 
 ## Documents
 
+- [PROTOCOL_V4.md](PROTOCOL_V4.md), [ARCHITECTURE_V4.md](ARCHITECTURE_V4.md) — v4
 - [PROTOCOL_V3.md](PROTOCOL_V3.md), [ARCHITECTURE_V3.md](ARCHITECTURE_V3.md) — v3
 - [MINECRAFT_BENCHMARK.md](MINECRAFT_BENCHMARK.md), [TECHNICAL_ANALYSIS.md](TECHNICAL_ANALYSIS.md),
   [CODE_REVIEW.md](CODE_REVIEW.md), [OPTIMIZATION_RESEARCH.md](OPTIMIZATION_RESEARCH.md),

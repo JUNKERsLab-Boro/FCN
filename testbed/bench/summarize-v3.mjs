@@ -4,12 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../results');
-const files = fs.readdirSync(dir).filter((f) => /^(raw|fcn|v3)-.*-r\d+\.json$/.test(f));
+const files = fs.readdirSync(dir).filter((f) => /^(raw|fcn|v3|v4)-.*-r\d+\.json$/.test(f));
 
 const num = (x) => Number(x ?? 0);
 function label(r) {
   if (r.mode === 'raw') return 'FCNなし';
   if (r.mode === 'v3') return `v3 CDC ${r.chunk / 1024}K`;
+  if (r.mode === 'v4') return `v4 ${r.chunk / 1024}K`;
   return r.chunking === 'cdc' ? `v2 CDC ${r.chunk / 1024}K` : `v2 固定 ${r.chunk / 1024}K`;
 }
 
