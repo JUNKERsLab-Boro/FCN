@@ -1,0 +1,5832 @@
+{
+ "id": "rates",
+ "plan": "rates",
+ "reps": 3,
+ "modes": [
+  "raw",
+  "v3",
+  "v4",
+  "v4-nocomp",
+  "v4-nocache"
+ ],
+ "rates": [
+  12500000,
+  1250000,
+  625000,
+  125000,
+  64000
+ ],
+ "maxBots": 8,
+ "command": "/opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/run.mjs --plan rates --reps 3 --id rates",
+ "seed": "20261205",
+ "world": "b8x4-world",
+ "ports": {
+  "paper": 25610,
+  "gateway": 25587,
+  "origin": 17710,
+  "shaperRaw": 25620,
+  "shaperTunnel": 17720
+ },
+ "limits": {
+  "startFreeGiB": 15,
+  "stopFreeGiB": 10,
+  "haltFreeGiB": 3,
+  "maxDiskDropGiB": 3,
+  "maxWorldGiB": 2,
+  "maxSwapGrowMiB": 1024,
+  "minIdlePct": 10,
+  "idleSamples": 5,
+  "maxLoad1": 14,
+  "minTps": 15,
+  "tpsSamples": 3,
+  "paperHeap": "2G",
+  "paperCpus": 4,
+  "goProcs": 2
+ },
+ "processes": [
+  {
+   "name": "paper",
+   "pid": 15371,
+   "ports": [
+    25610
+   ],
+   "cmd": "nice -n 10 taskpolicy -d utility /opt/homebrew/opt/openjdk@21/bin/java -Xms1G -Xmx2G -XX:ActiveProcessorCount=4 -XX:+UseG1GC -jar paper.jar --nogui",
+   "startedAt": "2026-12-04T19:42:33.466Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 15780,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 0",
+   "startedAt": "2026-12-04T19:42:46.098Z"
+  },
+  {
+   "name": "bots",
+   "pid": 15787,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:42:46.149Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 17554,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 12500000",
+   "startedAt": "2026-12-04T19:43:40.880Z"
+  },
+  {
+   "name": "bots",
+   "pid": 17561,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:43:40.931Z"
+  },
+  {
+   "name": "origin",
+   "pid": 19013,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-3/origin.yaml",
+   "startedAt": "2026-12-04T19:44:24.453Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 19020,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-3/gateway.yaml",
+   "startedAt": "2026-12-04T19:44:24.454Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 19027,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 12500000",
+   "startedAt": "2026-12-04T19:44:24.455Z"
+  },
+  {
+   "name": "bots",
+   "pid": 19034,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:44:24.507Z"
+  },
+  {
+   "name": "origin",
+   "pid": 20523,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-4/origin.yaml",
+   "startedAt": "2026-12-04T19:45:08.112Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 20530,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-4/gateway.yaml",
+   "startedAt": "2026-12-04T19:45:08.113Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 20537,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 12500000",
+   "startedAt": "2026-12-04T19:45:08.113Z"
+  },
+  {
+   "name": "bots",
+   "pid": 20544,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:45:08.217Z"
+  },
+  {
+   "name": "origin",
+   "pid": 22011,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-5/origin.yaml",
+   "startedAt": "2026-12-04T19:45:51.971Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 22018,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-5/gateway.yaml",
+   "startedAt": "2026-12-04T19:45:51.971Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 22026,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 12500000",
+   "startedAt": "2026-12-04T19:45:51.972Z"
+  },
+  {
+   "name": "bots",
+   "pid": 22033,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:45:52.077Z"
+  },
+  {
+   "name": "origin",
+   "pid": 23441,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-6/origin.yaml",
+   "startedAt": "2026-12-04T19:46:35.730Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 23448,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-6/gateway.yaml",
+   "startedAt": "2026-12-04T19:46:35.731Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 23455,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 12500000",
+   "startedAt": "2026-12-04T19:46:35.731Z"
+  },
+  {
+   "name": "bots",
+   "pid": 23462,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:46:35.783Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 24869,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 12500000",
+   "startedAt": "2026-12-04T19:47:19.314Z"
+  },
+  {
+   "name": "bots",
+   "pid": 24876,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:47:19.417Z"
+  },
+  {
+   "name": "origin",
+   "pid": 26303,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-8/origin.yaml",
+   "startedAt": "2026-12-04T19:48:02.932Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 26310,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-8/gateway.yaml",
+   "startedAt": "2026-12-04T19:48:02.933Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 26317,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 12500000",
+   "startedAt": "2026-12-04T19:48:02.934Z"
+  },
+  {
+   "name": "bots",
+   "pid": 26324,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:48:03.038Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 27734,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 12500000",
+   "startedAt": "2026-12-04T19:48:46.717Z"
+  },
+  {
+   "name": "bots",
+   "pid": 27741,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:48:46.822Z"
+  },
+  {
+   "name": "origin",
+   "pid": 29195,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-10/origin.yaml",
+   "startedAt": "2026-12-04T19:49:30.276Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 29202,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-10/gateway.yaml",
+   "startedAt": "2026-12-04T19:49:30.276Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 29209,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 12500000",
+   "startedAt": "2026-12-04T19:49:30.277Z"
+  },
+  {
+   "name": "bots",
+   "pid": 29216,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:49:30.329Z"
+  },
+  {
+   "name": "paper",
+   "pid": 30653,
+   "ports": [
+    25610
+   ],
+   "cmd": "nice -n 10 taskpolicy -d utility /opt/homebrew/opt/openjdk@21/bin/java -Xms1G -Xmx2G -XX:ActiveProcessorCount=4 -XX:+UseG1GC -jar paper.jar --nogui",
+   "startedAt": "2026-12-04T19:50:14.928Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 31191,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 0",
+   "startedAt": "2026-12-04T19:50:30.547Z"
+  },
+  {
+   "name": "bots",
+   "pid": 31198,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:50:30.652Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 32965,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 1250000",
+   "startedAt": "2026-12-04T19:51:25.809Z"
+  },
+  {
+   "name": "bots",
+   "pid": 32972,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:51:25.912Z"
+  },
+  {
+   "name": "origin",
+   "pid": 34406,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-13/origin.yaml",
+   "startedAt": "2026-12-04T19:52:09.592Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 34413,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-13/gateway.yaml",
+   "startedAt": "2026-12-04T19:52:09.593Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 34420,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 1250000",
+   "startedAt": "2026-12-04T19:52:09.593Z"
+  },
+  {
+   "name": "bots",
+   "pid": 34427,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:52:09.698Z"
+  },
+  {
+   "name": "origin",
+   "pid": 35831,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-14/origin.yaml",
+   "startedAt": "2026-12-04T19:52:53.104Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 35838,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-14/gateway.yaml",
+   "startedAt": "2026-12-04T19:52:53.106Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 35845,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 1250000",
+   "startedAt": "2026-12-04T19:52:53.107Z"
+  },
+  {
+   "name": "bots",
+   "pid": 35852,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:52:53.213Z"
+  },
+  {
+   "name": "origin",
+   "pid": 37284,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-15/origin.yaml",
+   "startedAt": "2026-12-04T19:53:36.690Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 37291,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-15/gateway.yaml",
+   "startedAt": "2026-12-04T19:53:36.691Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 37298,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 1250000",
+   "startedAt": "2026-12-04T19:53:36.692Z"
+  },
+  {
+   "name": "bots",
+   "pid": 37305,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:53:36.795Z"
+  },
+  {
+   "name": "origin",
+   "pid": 38729,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-16/origin.yaml",
+   "startedAt": "2026-12-04T19:54:20.486Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 38736,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-16/gateway.yaml",
+   "startedAt": "2026-12-04T19:54:20.487Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 38743,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 1250000",
+   "startedAt": "2026-12-04T19:54:20.487Z"
+  },
+  {
+   "name": "bots",
+   "pid": 38750,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:54:20.589Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 40165,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 1250000",
+   "startedAt": "2026-12-04T19:55:04.194Z"
+  },
+  {
+   "name": "bots",
+   "pid": 40172,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:55:04.296Z"
+  },
+  {
+   "name": "origin",
+   "pid": 41583,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-18/origin.yaml",
+   "startedAt": "2026-12-04T19:55:47.889Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 41590,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-18/gateway.yaml",
+   "startedAt": "2026-12-04T19:55:47.890Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 41597,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 1250000",
+   "startedAt": "2026-12-04T19:55:47.891Z"
+  },
+  {
+   "name": "bots",
+   "pid": 41604,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:55:47.993Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 43008,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 1250000",
+   "startedAt": "2026-12-04T19:56:31.587Z"
+  },
+  {
+   "name": "bots",
+   "pid": 43015,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:56:31.690Z"
+  },
+  {
+   "name": "origin",
+   "pid": 44445,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-20/origin.yaml",
+   "startedAt": "2026-12-04T19:57:14.936Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 44452,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-20/gateway.yaml",
+   "startedAt": "2026-12-04T19:57:14.938Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 44459,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 1250000",
+   "startedAt": "2026-12-04T19:57:14.939Z"
+  },
+  {
+   "name": "bots",
+   "pid": 44466,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:57:15.043Z"
+  },
+  {
+   "name": "paper",
+   "pid": 45946,
+   "ports": [
+    25610
+   ],
+   "cmd": "nice -n 10 taskpolicy -d utility /opt/homebrew/opt/openjdk@21/bin/java -Xms1G -Xmx2G -XX:ActiveProcessorCount=4 -XX:+UseG1GC -jar paper.jar --nogui",
+   "startedAt": "2026-12-04T19:57:59.285Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 46290,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 0",
+   "startedAt": "2026-12-04T19:58:09.028Z"
+  },
+  {
+   "name": "bots",
+   "pid": 46297,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:58:09.131Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 48112,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 625000",
+   "startedAt": "2026-12-04T19:59:04.379Z"
+  },
+  {
+   "name": "bots",
+   "pid": 48119,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:59:04.482Z"
+  },
+  {
+   "name": "origin",
+   "pid": 49638,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-23/origin.yaml",
+   "startedAt": "2026-12-04T19:59:52.205Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 49645,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-23/gateway.yaml",
+   "startedAt": "2026-12-04T19:59:52.206Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 49652,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T19:59:52.207Z"
+  },
+  {
+   "name": "bots",
+   "pid": 49684,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T19:59:52.314Z"
+  },
+  {
+   "name": "origin",
+   "pid": 51212,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-24/origin.yaml",
+   "startedAt": "2026-12-04T20:00:40.062Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 51219,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-24/gateway.yaml",
+   "startedAt": "2026-12-04T20:00:40.063Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 51226,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T20:00:40.065Z"
+  },
+  {
+   "name": "bots",
+   "pid": 51262,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:00:40.167Z"
+  },
+  {
+   "name": "origin",
+   "pid": 52799,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-25/origin.yaml",
+   "startedAt": "2026-12-04T20:01:27.953Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 52806,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-25/gateway.yaml",
+   "startedAt": "2026-12-04T20:01:27.954Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 52813,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T20:01:27.954Z"
+  },
+  {
+   "name": "bots",
+   "pid": 52820,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:01:28.057Z"
+  },
+  {
+   "name": "origin",
+   "pid": 54382,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-26/origin.yaml",
+   "startedAt": "2026-12-04T20:02:15.714Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 54389,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-26/gateway.yaml",
+   "startedAt": "2026-12-04T20:02:15.715Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 54396,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T20:02:15.716Z"
+  },
+  {
+   "name": "bots",
+   "pid": 54403,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:02:15.821Z"
+  },
+  {
+   "name": "origin",
+   "pid": 55985,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-27/origin.yaml",
+   "startedAt": "2026-12-04T20:03:03.548Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 55992,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-27/gateway.yaml",
+   "startedAt": "2026-12-04T20:03:03.549Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 55999,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T20:03:03.550Z"
+  },
+  {
+   "name": "bots",
+   "pid": 56006,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:03:03.653Z"
+  },
+  {
+   "name": "origin",
+   "pid": 57604,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-28/origin.yaml",
+   "startedAt": "2026-12-04T20:03:51.078Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 57611,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-28/gateway.yaml",
+   "startedAt": "2026-12-04T20:03:51.079Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 57618,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T20:03:51.081Z"
+  },
+  {
+   "name": "bots",
+   "pid": 57625,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:03:51.184Z"
+  },
+  {
+   "name": "origin",
+   "pid": 59214,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-29/origin.yaml",
+   "startedAt": "2026-12-04T20:04:38.831Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 59221,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-29/gateway.yaml",
+   "startedAt": "2026-12-04T20:04:38.832Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 59228,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T20:04:38.832Z"
+  },
+  {
+   "name": "bots",
+   "pid": 59235,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:04:38.935Z"
+  },
+  {
+   "name": "origin",
+   "pid": 60845,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-30/origin.yaml",
+   "startedAt": "2026-12-04T20:05:26.653Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 60852,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-30/gateway.yaml",
+   "startedAt": "2026-12-04T20:05:26.654Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 60859,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T20:05:26.654Z"
+  },
+  {
+   "name": "bots",
+   "pid": 60880,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:05:26.757Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 62465,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 625000",
+   "startedAt": "2026-12-04T20:06:14.392Z"
+  },
+  {
+   "name": "bots",
+   "pid": 62505,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:06:14.496Z"
+  },
+  {
+   "name": "origin",
+   "pid": 64021,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-32/origin.yaml",
+   "startedAt": "2026-12-04T20:07:01.875Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 64028,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-32/gateway.yaml",
+   "startedAt": "2026-12-04T20:07:01.876Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 64035,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T20:07:01.877Z"
+  },
+  {
+   "name": "bots",
+   "pid": 64042,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:07:01.980Z"
+  },
+  {
+   "name": "origin",
+   "pid": 65624,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-33/origin.yaml",
+   "startedAt": "2026-12-04T20:07:49.557Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 65631,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-33/gateway.yaml",
+   "startedAt": "2026-12-04T20:07:49.558Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 65638,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T20:07:49.560Z"
+  },
+  {
+   "name": "bots",
+   "pid": 65645,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:07:49.662Z"
+  },
+  {
+   "name": "origin",
+   "pid": 67211,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-34/origin.yaml",
+   "startedAt": "2026-12-04T20:08:37.094Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 67218,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-34/gateway.yaml",
+   "startedAt": "2026-12-04T20:08:37.095Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 67225,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T20:08:37.096Z"
+  },
+  {
+   "name": "bots",
+   "pid": 67232,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:08:37.198Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 68797,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 625000",
+   "startedAt": "2026-12-04T20:09:24.692Z"
+  },
+  {
+   "name": "bots",
+   "pid": 68804,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:09:24.794Z"
+  },
+  {
+   "name": "origin",
+   "pid": 70317,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-36/origin.yaml",
+   "startedAt": "2026-12-04T20:10:12.241Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 70324,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-36/gateway.yaml",
+   "startedAt": "2026-12-04T20:10:12.242Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 70331,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 625000",
+   "startedAt": "2026-12-04T20:10:12.243Z"
+  },
+  {
+   "name": "bots",
+   "pid": 70338,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:10:12.347Z"
+  },
+  {
+   "name": "paper",
+   "pid": 71915,
+   "ports": [
+    25610
+   ],
+   "cmd": "nice -n 10 taskpolicy -d utility /opt/homebrew/opt/openjdk@21/bin/java -Xms1G -Xmx2G -XX:ActiveProcessorCount=4 -XX:+UseG1GC -jar paper.jar --nogui",
+   "startedAt": "2026-12-04T20:11:00.479Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 72354,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 0",
+   "startedAt": "2026-12-04T20:11:13.068Z"
+  },
+  {
+   "name": "bots",
+   "pid": 72361,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:11:13.172Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 74198,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 125000",
+   "startedAt": "2026-12-04T20:12:09.858Z"
+  },
+  {
+   "name": "bots",
+   "pid": 74227,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:12:09.961Z"
+  },
+  {
+   "name": "origin",
+   "pid": 76798,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-39/origin.yaml",
+   "startedAt": "2026-12-04T20:13:28.821Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 76805,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-39/gateway.yaml",
+   "startedAt": "2026-12-04T20:13:28.821Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 76812,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:13:28.823Z"
+  },
+  {
+   "name": "bots",
+   "pid": 76827,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:13:28.926Z"
+  },
+  {
+   "name": "origin",
+   "pid": 79309,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-40/origin.yaml",
+   "startedAt": "2026-12-04T20:14:45.483Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 79316,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-40/gateway.yaml",
+   "startedAt": "2026-12-04T20:14:45.484Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 79323,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:14:45.485Z"
+  },
+  {
+   "name": "bots",
+   "pid": 79330,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:14:45.588Z"
+  },
+  {
+   "name": "origin",
+   "pid": 81557,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-41/origin.yaml",
+   "startedAt": "2026-12-04T20:15:52.176Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 81564,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-41/gateway.yaml",
+   "startedAt": "2026-12-04T20:15:52.177Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 81571,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:15:52.178Z"
+  },
+  {
+   "name": "bots",
+   "pid": 81578,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:15:52.280Z"
+  },
+  {
+   "name": "origin",
+   "pid": 83742,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-42/origin.yaml",
+   "startedAt": "2026-12-04T20:16:58.811Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 83749,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-42/gateway.yaml",
+   "startedAt": "2026-12-04T20:16:58.812Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 83756,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:16:58.814Z"
+  },
+  {
+   "name": "bots",
+   "pid": 83763,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:16:58.916Z"
+  },
+  {
+   "name": "origin",
+   "pid": 86306,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-43/origin.yaml",
+   "startedAt": "2026-12-04T20:18:17.547Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 86313,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-43/gateway.yaml",
+   "startedAt": "2026-12-04T20:18:17.549Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 86320,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:18:17.550Z"
+  },
+  {
+   "name": "bots",
+   "pid": 86327,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:18:17.653Z"
+  },
+  {
+   "name": "origin",
+   "pid": 88874,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-44/origin.yaml",
+   "startedAt": "2026-12-04T20:19:34.391Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 88881,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-44/gateway.yaml",
+   "startedAt": "2026-12-04T20:19:34.391Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 88888,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:19:34.392Z"
+  },
+  {
+   "name": "bots",
+   "pid": 88895,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:19:34.443Z"
+  },
+  {
+   "name": "origin",
+   "pid": 91117,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-45/origin.yaml",
+   "startedAt": "2026-12-04T20:20:41.117Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 91124,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-45/gateway.yaml",
+   "startedAt": "2026-12-04T20:20:41.117Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 91131,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:20:41.118Z"
+  },
+  {
+   "name": "bots",
+   "pid": 91138,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:20:41.169Z"
+  },
+  {
+   "name": "origin",
+   "pid": 93319,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-46/origin.yaml",
+   "startedAt": "2026-12-04T20:21:47.716Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 93326,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-46/gateway.yaml",
+   "startedAt": "2026-12-04T20:21:47.717Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 93333,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:21:47.718Z"
+  },
+  {
+   "name": "bots",
+   "pid": 93340,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:21:47.821Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 95925,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 125000",
+   "startedAt": "2026-12-04T20:23:06.371Z"
+  },
+  {
+   "name": "bots",
+   "pid": 95932,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:23:06.474Z"
+  },
+  {
+   "name": "origin",
+   "pid": 98513,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-48/origin.yaml",
+   "startedAt": "2026-12-04T20:24:24.897Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 98520,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-48/gateway.yaml",
+   "startedAt": "2026-12-04T20:24:24.899Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 98527,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:24:24.900Z"
+  },
+  {
+   "name": "bots",
+   "pid": 98534,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:24:25.002Z"
+  },
+  {
+   "name": "origin",
+   "pid": 1304,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-49/origin.yaml",
+   "startedAt": "2026-12-04T20:25:31.520Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 1311,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-49/gateway.yaml",
+   "startedAt": "2026-12-04T20:25:31.520Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 1318,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:25:31.521Z"
+  },
+  {
+   "name": "bots",
+   "pid": 1325,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:25:31.623Z"
+  },
+  {
+   "name": "origin",
+   "pid": 3555,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-50/origin.yaml",
+   "startedAt": "2026-12-04T20:26:38.314Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 3562,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-50/gateway.yaml",
+   "startedAt": "2026-12-04T20:26:38.315Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 3569,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:26:38.316Z"
+  },
+  {
+   "name": "bots",
+   "pid": 3578,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:26:38.419Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 6193,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 125000",
+   "startedAt": "2026-12-04T20:27:57.048Z"
+  },
+  {
+   "name": "bots",
+   "pid": 6200,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:27:57.153Z"
+  },
+  {
+   "name": "origin",
+   "pid": 9009,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-52/origin.yaml",
+   "startedAt": "2026-12-04T20:29:15.679Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 9016,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-52/gateway.yaml",
+   "startedAt": "2026-12-04T20:29:15.680Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 9023,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-04T20:29:15.680Z"
+  },
+  {
+   "name": "bots",
+   "pid": 9038,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:29:15.782Z"
+  },
+  {
+   "name": "paper",
+   "pid": 11587,
+   "ports": [
+    25610
+   ],
+   "cmd": "nice -n 10 taskpolicy -d utility /opt/homebrew/opt/openjdk@21/bin/java -Xms1G -Xmx2G -XX:ActiveProcessorCount=4 -XX:+UseG1GC -jar paper.jar --nogui",
+   "startedAt": "2026-12-04T20:30:32.993Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 12031,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 0",
+   "startedAt": "2026-12-04T20:30:45.661Z"
+  },
+  {
+   "name": "bots",
+   "pid": 12038,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:30:45.763Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 13882,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 64000",
+   "startedAt": "2026-12-04T20:31:42.101Z"
+  },
+  {
+   "name": "bots",
+   "pid": 13890,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:31:42.203Z"
+  },
+  {
+   "name": "origin",
+   "pid": 18130,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-55/origin.yaml",
+   "startedAt": "2026-12-04T20:33:51.804Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 18137,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-55/gateway.yaml",
+   "startedAt": "2026-12-04T20:33:51.804Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 18144,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:33:51.805Z"
+  },
+  {
+   "name": "bots",
+   "pid": 18151,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:33:51.908Z"
+  },
+  {
+   "name": "origin",
+   "pid": 22232,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-56/origin.yaml",
+   "startedAt": "2026-12-04T20:35:56.115Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 22239,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-56/gateway.yaml",
+   "startedAt": "2026-12-04T20:35:56.116Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 22246,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:35:56.117Z"
+  },
+  {
+   "name": "bots",
+   "pid": 22261,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:35:56.220Z"
+  },
+  {
+   "name": "origin",
+   "pid": 25579,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-57/origin.yaml",
+   "startedAt": "2026-12-04T20:37:35.919Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 25586,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-57/gateway.yaml",
+   "startedAt": "2026-12-04T20:37:35.920Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 25593,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:37:35.921Z"
+  },
+  {
+   "name": "bots",
+   "pid": 25600,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:37:35.971Z"
+  },
+  {
+   "name": "origin",
+   "pid": 28875,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-58/origin.yaml",
+   "startedAt": "2026-12-04T20:39:15.460Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 28882,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-58/gateway.yaml",
+   "startedAt": "2026-12-04T20:39:15.461Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 28889,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:39:15.462Z"
+  },
+  {
+   "name": "bots",
+   "pid": 28921,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:39:15.566Z"
+  },
+  {
+   "name": "origin",
+   "pid": 33119,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-59/origin.yaml",
+   "startedAt": "2026-12-04T20:41:24.489Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 33126,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-59/gateway.yaml",
+   "startedAt": "2026-12-04T20:41:24.490Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 33133,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:41:24.491Z"
+  },
+  {
+   "name": "bots",
+   "pid": 33140,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:41:24.594Z"
+  },
+  {
+   "name": "origin",
+   "pid": 37218,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-60/origin.yaml",
+   "startedAt": "2026-12-04T20:43:29.460Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 37225,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-60/gateway.yaml",
+   "startedAt": "2026-12-04T20:43:29.461Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 37232,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:43:29.462Z"
+  },
+  {
+   "name": "bots",
+   "pid": 37239,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:43:29.565Z"
+  },
+  {
+   "name": "origin",
+   "pid": 40543,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-61/origin.yaml",
+   "startedAt": "2026-12-04T20:45:09.513Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 40550,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-61/gateway.yaml",
+   "startedAt": "2026-12-04T20:45:09.514Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 40557,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:45:09.515Z"
+  },
+  {
+   "name": "bots",
+   "pid": 40564,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:45:09.619Z"
+  },
+  {
+   "name": "origin",
+   "pid": 43867,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-62/origin.yaml",
+   "startedAt": "2026-12-04T20:46:49.838Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 43874,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-62/gateway.yaml",
+   "startedAt": "2026-12-04T20:46:49.838Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 43881,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:46:49.840Z"
+  },
+  {
+   "name": "bots",
+   "pid": 43895,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:46:49.942Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 48226,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 64000",
+   "startedAt": "2026-12-04T20:48:59.380Z"
+  },
+  {
+   "name": "bots",
+   "pid": 48233,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:48:59.483Z"
+  },
+  {
+   "name": "origin",
+   "pid": 52441,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-64/origin.yaml",
+   "startedAt": "2026-12-04T20:51:08.804Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 52448,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-64/gateway.yaml",
+   "startedAt": "2026-12-04T20:51:08.805Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 52455,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:51:08.807Z"
+  },
+  {
+   "name": "bots",
+   "pid": 52462,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:51:08.910Z"
+  },
+  {
+   "name": "origin",
+   "pid": 55735,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-65/origin.yaml",
+   "startedAt": "2026-12-04T20:52:49.029Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 55742,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-65/gateway.yaml",
+   "startedAt": "2026-12-04T20:52:49.029Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 55749,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:52:49.030Z"
+  },
+  {
+   "name": "bots",
+   "pid": 55756,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:52:49.133Z"
+  },
+  {
+   "name": "origin",
+   "pid": 59010,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-66/origin.yaml",
+   "startedAt": "2026-12-04T20:54:29.231Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 59017,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-66/gateway.yaml",
+   "startedAt": "2026-12-04T20:54:29.232Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 59024,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:54:29.233Z"
+  },
+  {
+   "name": "bots",
+   "pid": 59039,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:54:29.335Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 63260,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 64000",
+   "startedAt": "2026-12-04T20:56:38.781Z"
+  },
+  {
+   "name": "bots",
+   "pid": 63268,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:56:38.884Z"
+  },
+  {
+   "name": "origin",
+   "pid": 67508,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-68/origin.yaml",
+   "startedAt": "2026-12-04T20:58:47.806Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 67515,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.S8k2k7/tmp/b8x4-run-68/gateway.yaml",
+   "startedAt": "2026-12-04T20:58:47.806Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 67522,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T20:58:47.807Z"
+  },
+  {
+   "name": "bots",
+   "pid": 67529,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T20:58:47.912Z"
+  }
+ ],
+ "startedAt": "2026-12-04T19:42:33.464Z",
+ "endedAt": "2026-12-04T21:00:54.285Z",
+ "host": {
+  "cpus": 8,
+  "cpuModel": "Apple M1",
+  "memGiB": 16,
+  "os": "Darwin 25.6.0",
+  "node": "v26.5.0"
+ },
+ "safetyStop": null,
+ "safetyBaseline": {
+  "t": 1796413353451,
+  "freeGiB": 16.865230560302734,
+  "pressure": 1,
+  "swapUsedMiB": 0,
+  "load1": 3.20751953125
+ },
+ "safetySamples": [
+  {
+   "t": 1796413355471,
+   "freeGiB": 16.864967346191406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.1904296875,
+   "idle": 66.23
+  },
+  {
+   "t": 1796413365477,
+   "freeGiB": 16.863895416259766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.474609375,
+   "idle": 50.46
+  },
+  {
+   "t": 1796413375490,
+   "freeGiB": 16.863819122314453,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.47509765625,
+   "idle": 75.81
+  },
+  {
+   "t": 1796413385496,
+   "freeGiB": 16.863800048828125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.40185546875,
+   "idle": 65.6
+  },
+  {
+   "t": 1796413395509,
+   "freeGiB": 16.86224365234375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.8076171875,
+   "idle": 65.8
+  },
+  {
+   "t": 1796413405517,
+   "freeGiB": 16.862388610839844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.60302734375,
+   "idle": 77.99
+  },
+  {
+   "t": 1796413415530,
+   "freeGiB": 16.86231231689453,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.65087890625,
+   "idle": 59.77
+  },
+  {
+   "t": 1796413425539,
+   "freeGiB": 16.862442016601562,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.556640625,
+   "idle": 64.25
+  },
+  {
+   "t": 1796413435547,
+   "freeGiB": 16.86231231689453,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7041015625,
+   "idle": 69.55
+  },
+  {
+   "t": 1796413445559,
+   "freeGiB": 16.862136840820312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.82275390625,
+   "idle": 66.2
+  },
+  {
+   "t": 1796413455572,
+   "freeGiB": 16.86227798461914,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.54248046875,
+   "idle": 75.2
+  },
+  {
+   "t": 1796413465575,
+   "freeGiB": 16.861717224121094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.619140625,
+   "idle": 73.2
+  },
+  {
+   "t": 1796413475587,
+   "freeGiB": 16.861724853515625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.443359375,
+   "idle": 69
+  },
+  {
+   "t": 1796413485587,
+   "freeGiB": 16.86083221435547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.82958984375,
+   "idle": 67.76
+  },
+  {
+   "t": 1796413495601,
+   "freeGiB": 16.863651275634766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7080078125,
+   "idle": 66.85
+  },
+  {
+   "t": 1796413505607,
+   "freeGiB": 16.86362075805664,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.5986328125,
+   "idle": 64.69
+  },
+  {
+   "t": 1796413515617,
+   "freeGiB": 16.862449645996094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.19873046875,
+   "idle": 73.95
+  },
+  {
+   "t": 1796413525625,
+   "freeGiB": 16.864093780517578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.248046875,
+   "idle": 65.83
+  },
+  {
+   "t": 1796413535635,
+   "freeGiB": 16.863975524902344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.9755859375,
+   "idle": 77.15
+  },
+  {
+   "t": 1796413545649,
+   "freeGiB": 16.8641357421875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.75146484375,
+   "idle": 70.2
+  },
+  {
+   "t": 1796413555653,
+   "freeGiB": 16.863048553466797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.63525390625,
+   "idle": 68.14
+  },
+  {
+   "t": 1796413565659,
+   "freeGiB": 16.86309051513672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.84423828125,
+   "idle": 71.9
+  },
+  {
+   "t": 1796413575676,
+   "freeGiB": 16.86309051513672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.31591796875,
+   "idle": 69.96
+  },
+  {
+   "t": 1796413585680,
+   "freeGiB": 16.86263656616211,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.513671875,
+   "idle": 77.44
+  },
+  {
+   "t": 1796413595688,
+   "freeGiB": 16.86252212524414,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.2802734375,
+   "idle": 66.78
+  },
+  {
+   "t": 1796413605703,
+   "freeGiB": 16.86269760131836,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.31689453125,
+   "idle": 68.96
+  },
+  {
+   "t": 1796413615712,
+   "freeGiB": 16.86258316040039,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.36083984375,
+   "idle": 67.87
+  },
+  {
+   "t": 1796413625717,
+   "freeGiB": 16.86557388305664,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.2919921875,
+   "idle": 78.4
+  },
+  {
+   "t": 1796413635733,
+   "freeGiB": 16.865577697753906,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.17333984375,
+   "idle": 66.82
+  },
+  {
+   "t": 1796413645738,
+   "freeGiB": 16.875137329101562,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.99267578125,
+   "idle": 67.63
+  },
+  {
+   "t": 1796413655751,
+   "freeGiB": 16.874427795410156,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.83984375,
+   "idle": 70.34
+  },
+  {
+   "t": 1796413665760,
+   "freeGiB": 16.87423324584961,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.79052734375,
+   "idle": 76.87
+  },
+  {
+   "t": 1796413675770,
+   "freeGiB": 16.874061584472656,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.66845703125,
+   "idle": 78.8
+  },
+  {
+   "t": 1796413685778,
+   "freeGiB": 16.873920440673828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.71923828125,
+   "idle": 73.98
+  },
+  {
+   "t": 1796413695793,
+   "freeGiB": 16.87393569946289,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.6884765625,
+   "idle": 75.14
+  },
+  {
+   "t": 1796413705801,
+   "freeGiB": 16.873695373535156,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.736328125,
+   "idle": 76.35
+  },
+  {
+   "t": 1796413715813,
+   "freeGiB": 16.87142562866211,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.70263671875,
+   "idle": 73.38
+  },
+  {
+   "t": 1796413725816,
+   "freeGiB": 16.871482849121094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.66748046875,
+   "idle": 65.7
+  },
+  {
+   "t": 1796413735827,
+   "freeGiB": 16.871246337890625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.49072265625,
+   "idle": 63.55
+  },
+  {
+   "t": 1796413745832,
+   "freeGiB": 16.871219635009766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.48828125,
+   "idle": 65.7
+  },
+  {
+   "t": 1796413755842,
+   "freeGiB": 16.870223999023438,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.33251953125,
+   "idle": 77.87
+  },
+  {
+   "t": 1796413765852,
+   "freeGiB": 16.870044708251953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.44091796875,
+   "idle": 67.5
+  },
+  {
+   "t": 1796413775859,
+   "freeGiB": 16.868816375732422,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.5263671875,
+   "idle": 78.35
+  },
+  {
+   "t": 1796413785871,
+   "freeGiB": 16.869029998779297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.44482421875,
+   "idle": 80.18
+  },
+  {
+   "t": 1796413795878,
+   "freeGiB": 16.86884307861328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.462890625,
+   "idle": 73.62
+  },
+  {
+   "t": 1796413805891,
+   "freeGiB": 16.868785858154297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.3916015625,
+   "idle": 72.57
+  },
+  {
+   "t": 1796413815899,
+   "freeGiB": 16.870189666748047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.25048828125,
+   "idle": 72.91
+  },
+  {
+   "t": 1796413825902,
+   "freeGiB": 16.870059967041016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.685546875,
+   "idle": 54.35
+  },
+  {
+   "t": 1796413835911,
+   "freeGiB": 16.871780395507812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.8134765625,
+   "idle": 64.91
+  },
+  {
+   "t": 1796413845922,
+   "freeGiB": 16.871868133544922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.60791015625,
+   "idle": 74.15
+  },
+  {
+   "t": 1796413855931,
+   "freeGiB": 16.870819091796875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.67431640625,
+   "idle": 65.52
+  },
+  {
+   "t": 1796413865941,
+   "freeGiB": 16.870708465576172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.03125,
+   "idle": 66.74
+  },
+  {
+   "t": 1796413875950,
+   "freeGiB": 16.870830535888672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.8720703125,
+   "idle": 59.5
+  },
+  {
+   "t": 1796413885960,
+   "freeGiB": 16.87066650390625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.8173828125,
+   "idle": 65.36
+  },
+  {
+   "t": 1796413895970,
+   "freeGiB": 16.869701385498047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.99853515625,
+   "idle": 67.13
+  },
+  {
+   "t": 1796413905983,
+   "freeGiB": 16.869800567626953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.9248046875,
+   "idle": 68.43
+  },
+  {
+   "t": 1796413915988,
+   "freeGiB": 16.869548797607422,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.86865234375,
+   "idle": 79.47
+  },
+  {
+   "t": 1796413926002,
+   "freeGiB": 16.868511199951172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.80810546875,
+   "idle": 83.18
+  },
+  {
+   "t": 1796413936015,
+   "freeGiB": 16.86855697631836,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.68359375,
+   "idle": 76.43
+  },
+  {
+   "t": 1796413946017,
+   "freeGiB": 16.868408203125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.7314453125,
+   "idle": 77.16
+  },
+  {
+   "t": 1796413956032,
+   "freeGiB": 16.868392944335938,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3,
+   "idle": 78.1
+  },
+  {
+   "t": 1796413966037,
+   "freeGiB": 16.867534637451172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.64697265625,
+   "idle": 71.71
+  },
+  {
+   "t": 1796413976047,
+   "freeGiB": 16.867435455322266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7998046875,
+   "idle": 30.51
+  },
+  {
+   "t": 1796413986055,
+   "freeGiB": 16.866897583007812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.75634765625,
+   "idle": 57.2
+  },
+  {
+   "t": 1796413996057,
+   "freeGiB": 16.866073608398438,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.4921875,
+   "idle": 73.75
+  },
+  {
+   "t": 1796414006062,
+   "freeGiB": 16.864952087402344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.255859375,
+   "idle": 70.89
+  },
+  {
+   "t": 1796414016068,
+   "freeGiB": 16.863922119140625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.0625,
+   "idle": 71.1
+  },
+  {
+   "t": 1796414026073,
+   "freeGiB": 16.864025115966797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.05859375,
+   "idle": 67.84
+  },
+  {
+   "t": 1796414036077,
+   "freeGiB": 16.862815856933594,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.443359375,
+   "idle": 61.72
+  },
+  {
+   "t": 1796414046125,
+   "freeGiB": 16.862934112548828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.60205078125,
+   "idle": 70.8
+  },
+  {
+   "t": 1796414056132,
+   "freeGiB": 16.866687774658203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.5029296875,
+   "idle": 79.57
+  },
+  {
+   "t": 1796414066134,
+   "freeGiB": 16.866500854492188,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.26513671875,
+   "idle": 69.83
+  },
+  {
+   "t": 1796414076139,
+   "freeGiB": 16.866512298583984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.0703125,
+   "idle": 64.27
+  },
+  {
+   "t": 1796414086147,
+   "freeGiB": 16.86667251586914,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.0654296875,
+   "idle": 80.42
+  },
+  {
+   "t": 1796414096150,
+   "freeGiB": 16.866409301757812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.27587890625,
+   "idle": 51.4
+  },
+  {
+   "t": 1796414106152,
+   "freeGiB": 16.869239807128906,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.38037109375,
+   "idle": 59.79
+  },
+  {
+   "t": 1796414116156,
+   "freeGiB": 16.86898422241211,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.47509765625,
+   "idle": 61.66
+  },
+  {
+   "t": 1796414126165,
+   "freeGiB": 16.865886688232422,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.32177734375,
+   "idle": 66.78
+  },
+  {
+   "t": 1796414136172,
+   "freeGiB": 16.86579132080078,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.56005859375,
+   "idle": 66.24
+  },
+  {
+   "t": 1796414146174,
+   "freeGiB": 16.864604949951172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.46728515625,
+   "idle": 72.68
+  },
+  {
+   "t": 1796414156174,
+   "freeGiB": 16.864505767822266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.54248046875,
+   "idle": 74.29
+  },
+  {
+   "t": 1796414166182,
+   "freeGiB": 16.864429473876953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.37890625,
+   "idle": 66.32
+  },
+  {
+   "t": 1796414176187,
+   "freeGiB": 16.864418029785156,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.23974609375,
+   "idle": 69.84
+  },
+  {
+   "t": 1796414186193,
+   "freeGiB": 16.863304138183594,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.19580078125,
+   "idle": 69.3
+  },
+  {
+   "t": 1796414196193,
+   "freeGiB": 16.862102508544922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.337890625,
+   "idle": 63.82
+  },
+  {
+   "t": 1796414206203,
+   "freeGiB": 16.862075805664062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.43896484375,
+   "idle": 65.41
+  },
+  {
+   "t": 1796414216207,
+   "freeGiB": 16.861907958984375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.44482421875,
+   "idle": 59.41
+  },
+  {
+   "t": 1796414226215,
+   "freeGiB": 16.862285614013672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.763671875,
+   "idle": 63.87
+  },
+  {
+   "t": 1796414236216,
+   "freeGiB": 16.860740661621094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.5654296875,
+   "idle": 68.72
+  },
+  {
+   "t": 1796414246219,
+   "freeGiB": 16.85971450805664,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.52001953125,
+   "idle": 41.59
+  },
+  {
+   "t": 1796414256220,
+   "freeGiB": 16.857574462890625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.58056640625,
+   "idle": 61.5
+  },
+  {
+   "t": 1796414266229,
+   "freeGiB": 16.85677719116211,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.6318359375,
+   "idle": 67.46
+  },
+  {
+   "t": 1796414276232,
+   "freeGiB": 16.856708526611328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.52783203125,
+   "idle": 67.26
+  },
+  {
+   "t": 1796414286237,
+   "freeGiB": 16.857463836669922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7666015625,
+   "idle": 45.21
+  },
+  {
+   "t": 1796414296240,
+   "freeGiB": 16.8568115234375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.6484375,
+   "idle": 57.55
+  },
+  {
+   "t": 1796414306244,
+   "freeGiB": 16.85674285888672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.06396484375,
+   "idle": 72.45
+  },
+  {
+   "t": 1796414316251,
+   "freeGiB": 16.85671615600586,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.8935546875,
+   "idle": 67.88
+  },
+  {
+   "t": 1796414326256,
+   "freeGiB": 16.85574722290039,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.98291015625,
+   "idle": 72.19
+  },
+  {
+   "t": 1796414336259,
+   "freeGiB": 16.855613708496094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7509765625,
+   "idle": 50.56
+  },
+  {
+   "t": 1796414346264,
+   "freeGiB": 16.85451889038086,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.94873046875,
+   "idle": 70.9
+  },
+  {
+   "t": 1796414356268,
+   "freeGiB": 16.85457992553711,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7958984375,
+   "idle": 61.86
+  },
+  {
+   "t": 1796414366277,
+   "freeGiB": 16.853515625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.900390625,
+   "idle": 66.25
+  },
+  {
+   "t": 1796414376280,
+   "freeGiB": 16.853492736816406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.05615234375,
+   "idle": 64.2
+  },
+  {
+   "t": 1796414386293,
+   "freeGiB": 16.853641510009766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.8994140625,
+   "idle": 63.37
+  },
+  {
+   "t": 1796414396293,
+   "freeGiB": 16.852989196777344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.828125,
+   "idle": 67.16
+  },
+  {
+   "t": 1796414406317,
+   "freeGiB": 16.85293197631836,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.087890625,
+   "idle": 60.74
+  },
+  {
+   "t": 1796414416303,
+   "freeGiB": 16.85311508178711,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.98095703125,
+   "idle": 64.98
+  },
+  {
+   "t": 1796414426308,
+   "freeGiB": 16.85948944091797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.20458984375,
+   "idle": 68.1
+  },
+  {
+   "t": 1796414436311,
+   "freeGiB": 16.859447479248047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.39990234375,
+   "idle": 62.66
+  },
+  {
+   "t": 1796414446312,
+   "freeGiB": 16.858943939208984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.26416015625,
+   "idle": 75.53
+  },
+  {
+   "t": 1796414456320,
+   "freeGiB": 16.857837677001953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.0693359375,
+   "idle": 54.56
+  },
+  {
+   "t": 1796414466323,
+   "freeGiB": 16.857711791992188,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.984375,
+   "idle": 65.12
+  },
+  {
+   "t": 1796414476326,
+   "freeGiB": 16.857879638671875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.75244140625,
+   "idle": 76.3
+  },
+  {
+   "t": 1796414486336,
+   "freeGiB": 16.857650756835938,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.482421875,
+   "idle": 77.31
+  },
+  {
+   "t": 1796414496341,
+   "freeGiB": 16.85773468017578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.25390625,
+   "idle": 63.72
+  },
+  {
+   "t": 1796414506371,
+   "freeGiB": 16.856040954589844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.77490234375,
+   "idle": 39.41
+  },
+  {
+   "t": 1796414516351,
+   "freeGiB": 16.862140655517578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.423828125,
+   "idle": 64.63
+  },
+  {
+   "t": 1796414526357,
+   "freeGiB": 16.861804962158203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.50537109375,
+   "idle": 63.37
+  },
+  {
+   "t": 1796414536361,
+   "freeGiB": 16.861454010009766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.2734375,
+   "idle": 65.63
+  },
+  {
+   "t": 1796414546366,
+   "freeGiB": 16.861248016357422,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.37841796875,
+   "idle": 73.4
+  },
+  {
+   "t": 1796414556370,
+   "freeGiB": 16.860980987548828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.40625,
+   "idle": 53.95
+  },
+  {
+   "t": 1796414566374,
+   "freeGiB": 16.860008239746094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.0361328125,
+   "idle": 59.95
+  },
+  {
+   "t": 1796414576381,
+   "freeGiB": 16.859725952148438,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.693359375,
+   "idle": 54.51
+  },
+  {
+   "t": 1796414586384,
+   "freeGiB": 16.859848022460938,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.42626953125,
+   "idle": 70.46
+  },
+  {
+   "t": 1796414596388,
+   "freeGiB": 16.858783721923828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.28662109375,
+   "idle": 63.5
+  },
+  {
+   "t": 1796414606393,
+   "freeGiB": 16.858745574951172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.16162109375,
+   "idle": 64.39
+  },
+  {
+   "t": 1796414616400,
+   "freeGiB": 16.858646392822266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.1298828125,
+   "idle": 71.6
+  },
+  {
+   "t": 1796414626401,
+   "freeGiB": 16.857616424560547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.95556640625,
+   "idle": 64.26
+  },
+  {
+   "t": 1796414636411,
+   "freeGiB": 16.85631561279297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.80810546875,
+   "idle": 64.78
+  },
+  {
+   "t": 1796414646413,
+   "freeGiB": 16.85641860961914,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.763671875,
+   "idle": 60.73
+  },
+  {
+   "t": 1796414656415,
+   "freeGiB": 16.856502532958984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.712890625,
+   "idle": 63.79
+  },
+  {
+   "t": 1796414666425,
+   "freeGiB": 16.85592269897461,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.744140625,
+   "idle": 65.69
+  },
+  {
+   "t": 1796414676434,
+   "freeGiB": 16.85489273071289,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.548828125,
+   "idle": 69.25
+  },
+  {
+   "t": 1796414686434,
+   "freeGiB": 16.854061126708984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.05322265625,
+   "idle": 66.9
+  },
+  {
+   "t": 1796414696442,
+   "freeGiB": 16.85393524169922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.29150390625,
+   "idle": 55.65
+  },
+  {
+   "t": 1796414706446,
+   "freeGiB": 16.853885650634766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.1728515625,
+   "idle": 65.27
+  },
+  {
+   "t": 1796414716448,
+   "freeGiB": 16.853981018066406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.072265625,
+   "idle": 67.68
+  },
+  {
+   "t": 1796414726452,
+   "freeGiB": 16.85573959350586,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.9873046875,
+   "idle": 74.91
+  },
+  {
+   "t": 1796414736456,
+   "freeGiB": 16.855602264404297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.0625,
+   "idle": 64.22
+  },
+  {
+   "t": 1796414746458,
+   "freeGiB": 16.854740142822266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.53271484375,
+   "idle": 58.15
+  },
+  {
+   "t": 1796414756469,
+   "freeGiB": 16.85462188720703,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.3701171875,
+   "idle": 74.71
+  },
+  {
+   "t": 1796414766473,
+   "freeGiB": 16.854503631591797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.38671875,
+   "idle": 77.55
+  },
+  {
+   "t": 1796414776473,
+   "freeGiB": 16.853652954101562,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.0927734375,
+   "idle": 65.8
+  },
+  {
+   "t": 1796414786477,
+   "freeGiB": 16.853595733642578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.91796875,
+   "idle": 70.84
+  },
+  {
+   "t": 1796414796483,
+   "freeGiB": 16.853492736816406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.62255859375,
+   "idle": 71.81
+  },
+  {
+   "t": 1796414806490,
+   "freeGiB": 16.852619171142578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.53271484375,
+   "idle": 81.57
+  },
+  {
+   "t": 1796414816495,
+   "freeGiB": 16.852500915527344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.22265625,
+   "idle": 73.7
+  },
+  {
+   "t": 1796414826498,
+   "freeGiB": 16.852733612060547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.18798828125,
+   "idle": 71.51
+  },
+  {
+   "t": 1796414836506,
+   "freeGiB": 16.851741790771484,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.01123046875,
+   "idle": 83.55
+  },
+  {
+   "t": 1796414846507,
+   "freeGiB": 16.851696014404297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.935546875,
+   "idle": 70.16
+  },
+  {
+   "t": 1796414856514,
+   "freeGiB": 16.851661682128906,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.951171875,
+   "idle": 69.76
+  },
+  {
+   "t": 1796414866524,
+   "freeGiB": 16.85171127319336,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.0322265625,
+   "idle": 70.71
+  },
+  {
+   "t": 1796414876528,
+   "freeGiB": 16.85053253173828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.193359375,
+   "idle": 74
+  },
+  {
+   "t": 1796414886526,
+   "freeGiB": 16.850521087646484,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.1630859375,
+   "idle": 81.27
+  },
+  {
+   "t": 1796414896530,
+   "freeGiB": 16.850692749023438,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.98388671875,
+   "idle": 80.2
+  },
+  {
+   "t": 1796414906538,
+   "freeGiB": 16.849609375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.912109375,
+   "idle": 76.59
+  },
+  {
+   "t": 1796414916543,
+   "freeGiB": 16.84952163696289,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.091796875,
+   "idle": 76.32
+  },
+  {
+   "t": 1796414926548,
+   "freeGiB": 16.84960174560547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.849609375,
+   "idle": 80.72
+  },
+  {
+   "t": 1796414936553,
+   "freeGiB": 16.849449157714844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.5712890625,
+   "idle": 57.33
+  },
+  {
+   "t": 1796414946557,
+   "freeGiB": 16.849411010742188,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.72314453125,
+   "idle": 71.41
+  },
+  {
+   "t": 1796414956563,
+   "freeGiB": 16.8463134765625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.8515625,
+   "idle": 77.26
+  },
+  {
+   "t": 1796414966566,
+   "freeGiB": 16.846160888671875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.1142578125,
+   "idle": 58.24
+  },
+  {
+   "t": 1796414976574,
+   "freeGiB": 16.846141815185547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.40380859375,
+   "idle": 62.41
+  },
+  {
+   "t": 1796414986577,
+   "freeGiB": 16.849872589111328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.34130859375,
+   "idle": 77.17
+  },
+  {
+   "t": 1796414996591,
+   "freeGiB": 16.849746704101562,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.294921875,
+   "idle": 74.74
+  },
+  {
+   "t": 1796415006585,
+   "freeGiB": 16.84967041015625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.40283203125,
+   "idle": 67.19
+  },
+  {
+   "t": 1796415016595,
+   "freeGiB": 16.849811553955078,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.58056640625,
+   "idle": 57.54
+  },
+  {
+   "t": 1796415026597,
+   "freeGiB": 16.84893035888672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.0126953125,
+   "idle": 74.9
+  },
+  {
+   "t": 1796415036601,
+   "freeGiB": 16.848670959472656,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.78271484375,
+   "idle": 51.39
+  },
+  {
+   "t": 1796415046605,
+   "freeGiB": 16.850322723388672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.8828125,
+   "idle": 58.31
+  },
+  {
+   "t": 1796415056613,
+   "freeGiB": 16.850177764892578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.060546875,
+   "idle": 49.54
+  },
+  {
+   "t": 1796415066612,
+   "freeGiB": 16.851585388183594,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.43212890625,
+   "idle": 37.97
+  },
+  {
+   "t": 1796415076615,
+   "freeGiB": 16.856548309326172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.5126953125,
+   "idle": 58.42
+  },
+  {
+   "t": 1796415086619,
+   "freeGiB": 16.856487274169922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.12548828125,
+   "idle": 64.3
+  },
+  {
+   "t": 1796415096625,
+   "freeGiB": 16.856464385986328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.2529296875,
+   "idle": 64.77
+  },
+  {
+   "t": 1796415106634,
+   "freeGiB": 16.85647201538086,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.97998046875,
+   "idle": 61.2
+  },
+  {
+   "t": 1796415116639,
+   "freeGiB": 16.854339599609375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.9091796875,
+   "idle": 76.4
+  },
+  {
+   "t": 1796415126642,
+   "freeGiB": 16.854190826416016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.16259765625,
+   "idle": 65.73
+  },
+  {
+   "t": 1796415136648,
+   "freeGiB": 16.854312896728516,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.3583984375,
+   "idle": 57.25
+  },
+  {
+   "t": 1796415146658,
+   "freeGiB": 16.854270935058594,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.44384765625,
+   "idle": 69.4
+  },
+  {
+   "t": 1796415156659,
+   "freeGiB": 16.854148864746094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.29541015625,
+   "idle": 70.2
+  },
+  {
+   "t": 1796415166663,
+   "freeGiB": 16.85417938232422,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.18212890625,
+   "idle": 72.91
+  },
+  {
+   "t": 1796415176669,
+   "freeGiB": 16.854045867919922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.84619140625,
+   "idle": 76.53
+  },
+  {
+   "t": 1796415186677,
+   "freeGiB": 16.85403823852539,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.5556640625,
+   "idle": 73.52
+  },
+  {
+   "t": 1796415196680,
+   "freeGiB": 16.854106903076172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.31591796875,
+   "idle": 65.64
+  },
+  {
+   "t": 1796415206683,
+   "freeGiB": 16.853946685791016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.18701171875,
+   "idle": 69.6
+  },
+  {
+   "t": 1796415216688,
+   "freeGiB": 16.85279083251953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.1640625,
+   "idle": 65.26
+  },
+  {
+   "t": 1796415226695,
+   "freeGiB": 16.852920532226562,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.21875,
+   "idle": 73.28
+  },
+  {
+   "t": 1796415236700,
+   "freeGiB": 16.84439468383789,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.17822265625,
+   "idle": 78.16
+  },
+  {
+   "t": 1796415246700,
+   "freeGiB": 16.852523803710938,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.0830078125,
+   "idle": 63.95
+  },
+  {
+   "t": 1796415256711,
+   "freeGiB": 16.850372314453125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.22998046875,
+   "idle": 67.16
+  },
+  {
+   "t": 1796415266716,
+   "freeGiB": 16.849258422851562,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.12060546875,
+   "idle": 70.19
+  },
+  {
+   "t": 1796415276718,
+   "freeGiB": 16.849063873291016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.17529296875,
+   "idle": 54.8
+  },
+  {
+   "t": 1796415286723,
+   "freeGiB": 16.84781265258789,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.3017578125,
+   "idle": 68.66
+  },
+  {
+   "t": 1796415296723,
+   "freeGiB": 16.84688949584961,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.26123046875,
+   "idle": 50.7
+  },
+  {
+   "t": 1796415306736,
+   "freeGiB": 16.846763610839844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.21435546875,
+   "idle": 70.55
+  },
+  {
+   "t": 1796415316736,
+   "freeGiB": 16.84662628173828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.10693359375,
+   "idle": 63.74
+  },
+  {
+   "t": 1796415326744,
+   "freeGiB": 16.851627349853516,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.5927734375,
+   "idle": 66.25
+  },
+  {
+   "t": 1796415336751,
+   "freeGiB": 16.851551055908203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.78271484375,
+   "idle": 69.97
+  },
+  {
+   "t": 1796415346754,
+   "freeGiB": 16.85165786743164,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.74169921875,
+   "idle": 66.85
+  },
+  {
+   "t": 1796415356756,
+   "freeGiB": 16.85152816772461,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.4736328125,
+   "idle": 80.59
+  },
+  {
+   "t": 1796415366762,
+   "freeGiB": 16.861114501953125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.24658203125,
+   "idle": 73.61
+  },
+  {
+   "t": 1796415376766,
+   "freeGiB": 16.86104965209961,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.1279296875,
+   "idle": 78.55
+  },
+  {
+   "t": 1796415386771,
+   "freeGiB": 16.860958099365234,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.80712890625,
+   "idle": 67.76
+  },
+  {
+   "t": 1796415396776,
+   "freeGiB": 16.860721588134766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.830078125,
+   "idle": 79.48
+  },
+  {
+   "t": 1796415406781,
+   "freeGiB": 16.860713958740234,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.78173828125,
+   "idle": 79.77
+  },
+  {
+   "t": 1796415416786,
+   "freeGiB": 16.859283447265625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.6611328125,
+   "idle": 68.58
+  },
+  {
+   "t": 1796415426790,
+   "freeGiB": 16.85900115966797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.712890625,
+   "idle": 79.86
+  },
+  {
+   "t": 1796415436790,
+   "freeGiB": 16.85901641845703,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.60302734375,
+   "idle": 74.7
+  },
+  {
+   "t": 1796415446797,
+   "freeGiB": 16.858787536621094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.66357421875,
+   "idle": 71.4
+  },
+  {
+   "t": 1796415456800,
+   "freeGiB": 16.857593536376953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.62841796875,
+   "idle": 66.32
+  },
+  {
+   "t": 1796415466805,
+   "freeGiB": 16.860321044921875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.5595703125,
+   "idle": 57.94
+  },
+  {
+   "t": 1796415476815,
+   "freeGiB": 16.857685089111328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.62060546875,
+   "idle": 67.5
+  },
+  {
+   "t": 1796415486822,
+   "freeGiB": 16.85747528076172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.53125,
+   "idle": 63.75
+  },
+  {
+   "t": 1796415496825,
+   "freeGiB": 16.857608795166016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.830078125,
+   "idle": 66.66
+  },
+  {
+   "t": 1796415506826,
+   "freeGiB": 16.857563018798828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7080078125,
+   "idle": 77.21
+  },
+  {
+   "t": 1796415516830,
+   "freeGiB": 16.85476303100586,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.53125,
+   "idle": 52.13
+  },
+  {
+   "t": 1796415526831,
+   "freeGiB": 16.85474395751953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.21533203125,
+   "idle": 49.31
+  },
+  {
+   "t": 1796415536845,
+   "freeGiB": 16.852619171142578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.63671875,
+   "idle": 57.25
+  },
+  {
+   "t": 1796415546872,
+   "freeGiB": 16.85161590576172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.6181640625,
+   "idle": 62.84
+  },
+  {
+   "t": 1796415556879,
+   "freeGiB": 16.85153579711914,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.509765625,
+   "idle": 61.89
+  },
+  {
+   "t": 1796415566887,
+   "freeGiB": 16.851337432861328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.27734375,
+   "idle": 65.11
+  },
+  {
+   "t": 1796415576891,
+   "freeGiB": 16.855060577392578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.14794921875,
+   "idle": 61.87
+  },
+  {
+   "t": 1796415586895,
+   "freeGiB": 16.85509490966797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.5185546875,
+   "idle": 66.7
+  },
+  {
+   "t": 1796415596899,
+   "freeGiB": 16.85875701904297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.89306640625,
+   "idle": 66.44
+  },
+  {
+   "t": 1796415606904,
+   "freeGiB": 16.857742309570312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.60791015625,
+   "idle": 69.76
+  },
+  {
+   "t": 1796415616909,
+   "freeGiB": 16.857833862304688,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.82177734375,
+   "idle": 61.68
+  },
+  {
+   "t": 1796415626917,
+   "freeGiB": 16.857635498046875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.6953125,
+   "idle": 78.23
+  },
+  {
+   "t": 1796415636920,
+   "freeGiB": 16.857601165771484,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.2802734375,
+   "idle": 63.7
+  },
+  {
+   "t": 1796415646927,
+   "freeGiB": 16.856281280517578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.63720703125,
+   "idle": 62.87
+  },
+  {
+   "t": 1796415656934,
+   "freeGiB": 16.855804443359375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.53857421875,
+   "idle": 61
+  },
+  {
+   "t": 1796415666935,
+   "freeGiB": 16.854778289794922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.46142578125,
+   "idle": 73.19
+  },
+  {
+   "t": 1796415676939,
+   "freeGiB": 16.853919982910156,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7041015625,
+   "idle": 64.28
+  },
+  {
+   "t": 1796415686946,
+   "freeGiB": 16.853775024414062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7490234375,
+   "idle": 74.85
+  },
+  {
+   "t": 1796415696952,
+   "freeGiB": 16.853897094726562,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.626953125,
+   "idle": 64.5
+  },
+  {
+   "t": 1796415706961,
+   "freeGiB": 16.85291290283203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.83154296875,
+   "idle": 69.23
+  },
+  {
+   "t": 1796415716959,
+   "freeGiB": 16.85235595703125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.8505859375,
+   "idle": 62.68
+  },
+  {
+   "t": 1796415726963,
+   "freeGiB": 16.852210998535156,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.6455078125,
+   "idle": 66.4
+  },
+  {
+   "t": 1796415736964,
+   "freeGiB": 16.85236358642578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.47216796875,
+   "idle": 79.9
+  },
+  {
+   "t": 1796415746972,
+   "freeGiB": 16.852252960205078,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.47265625,
+   "idle": 65.5
+  },
+  {
+   "t": 1796415756976,
+   "freeGiB": 16.85220718383789,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.6943359375,
+   "idle": 65.1
+  },
+  {
+   "t": 1796415766981,
+   "freeGiB": 16.852359771728516,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.513671875,
+   "idle": 68.88
+  },
+  {
+   "t": 1796415776994,
+   "freeGiB": 16.851207733154297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.3603515625,
+   "idle": 63.59
+  },
+  {
+   "t": 1796415786992,
+   "freeGiB": 16.850929260253906,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.525390625,
+   "idle": 64.31
+  },
+  {
+   "t": 1796415796996,
+   "freeGiB": 16.850135803222656,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.59130859375,
+   "idle": 75.25
+  },
+  {
+   "t": 1796415806997,
+   "freeGiB": 16.85000991821289,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.439453125,
+   "idle": 65.83
+  },
+  {
+   "t": 1796415816999,
+   "freeGiB": 16.849987030029297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.37744140625,
+   "idle": 60.24
+  },
+  {
+   "t": 1796415827007,
+   "freeGiB": 16.85002899169922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.40576171875,
+   "idle": 61.84
+  },
+  {
+   "t": 1796415837018,
+   "freeGiB": 16.849964141845703,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.26904296875,
+   "idle": 61.12
+  },
+  {
+   "t": 1796415847019,
+   "freeGiB": 16.84988021850586,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.30712890625,
+   "idle": 74.97
+  },
+  {
+   "t": 1796415857025,
+   "freeGiB": 16.850048065185547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.14013671875,
+   "idle": 67.42
+  },
+  {
+   "t": 1796415867026,
+   "freeGiB": 16.849842071533203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.1982421875,
+   "idle": 63.36
+  },
+  {
+   "t": 1796415877029,
+   "freeGiB": 16.849822998046875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.32763671875,
+   "idle": 75.48
+  },
+  {
+   "t": 1796415887039,
+   "freeGiB": 16.849868774414062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.283203125,
+   "idle": 69.71
+  },
+  {
+   "t": 1796415897043,
+   "freeGiB": 16.84624481201172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.171875,
+   "idle": 56.61
+  },
+  {
+   "t": 1796415907047,
+   "freeGiB": 16.846202850341797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.599609375,
+   "idle": 71.11
+  },
+  {
+   "t": 1796415917057,
+   "freeGiB": 16.846370697021484,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.359375,
+   "idle": 60.94
+  },
+  {
+   "t": 1796415927062,
+   "freeGiB": 16.852489471435547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.37744140625,
+   "idle": 75.67
+  },
+  {
+   "t": 1796415937060,
+   "freeGiB": 16.852378845214844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.171875,
+   "idle": 70.6
+  },
+  {
+   "t": 1796415947068,
+   "freeGiB": 16.85242462158203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.21875,
+   "idle": 63.92
+  },
+  {
+   "t": 1796415957079,
+   "freeGiB": 16.852466583251953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.10498046875,
+   "idle": 60.15
+  },
+  {
+   "t": 1796415967078,
+   "freeGiB": 16.85118865966797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.0146484375,
+   "idle": 77.7
+  },
+  {
+   "t": 1796415977079,
+   "freeGiB": 16.851150512695312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.23291015625,
+   "idle": 77.31
+  },
+  {
+   "t": 1796415987087,
+   "freeGiB": 16.85092544555664,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.1357421875,
+   "idle": 72.48
+  },
+  {
+   "t": 1796415997092,
+   "freeGiB": 16.85089111328125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.05322265625,
+   "idle": 63.4
+  },
+  {
+   "t": 1796416007093,
+   "freeGiB": 16.85089874267578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.97119140625,
+   "idle": 61.97
+  },
+  {
+   "t": 1796416017102,
+   "freeGiB": 16.855182647705078,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.89501953125,
+   "idle": 45.8
+  },
+  {
+   "t": 1796416027105,
+   "freeGiB": 16.855152130126953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7568359375,
+   "idle": 73.44
+  },
+  {
+   "t": 1796416037113,
+   "freeGiB": 16.854961395263672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.56640625,
+   "idle": 59.79
+  },
+  {
+   "t": 1796416047127,
+   "freeGiB": 16.854644775390625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.79296875,
+   "idle": 68.56
+  },
+  {
+   "t": 1796416057149,
+   "freeGiB": 16.854572296142578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.744140625,
+   "idle": 65.9
+  },
+  {
+   "t": 1796416067172,
+   "freeGiB": 16.853660583496094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.79541015625,
+   "idle": 66.29
+  },
+  {
+   "t": 1796416077178,
+   "freeGiB": 16.853443145751953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.67919921875,
+   "idle": 65.39
+  },
+  {
+   "t": 1796416087194,
+   "freeGiB": 16.85223388671875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7216796875,
+   "idle": 71.42
+  },
+  {
+   "t": 1796416097204,
+   "freeGiB": 16.852283477783203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.69677734375,
+   "idle": 66.74
+  },
+  {
+   "t": 1796416107215,
+   "freeGiB": 16.85183334350586,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.6689453125,
+   "idle": 66.77
+  },
+  {
+   "t": 1796416117226,
+   "freeGiB": 16.851734161376953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.56591796875,
+   "idle": 63.79
+  },
+  {
+   "t": 1796416127233,
+   "freeGiB": 16.847976684570312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.56494140625,
+   "idle": 52.66
+  },
+  {
+   "t": 1796416137236,
+   "freeGiB": 16.847373962402344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.47119140625,
+   "idle": 63.45
+  },
+  {
+   "t": 1796416147241,
+   "freeGiB": 16.84612274169922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.56494140625,
+   "idle": 65.61
+  },
+  {
+   "t": 1796416157242,
+   "freeGiB": 16.84610366821289,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.55126953125,
+   "idle": 68.64
+  },
+  {
+   "t": 1796416167250,
+   "freeGiB": 16.845909118652344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.6259765625,
+   "idle": 68.41
+  },
+  {
+   "t": 1796416177255,
+   "freeGiB": 16.846031188964844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.9775390625,
+   "idle": 82.8
+  },
+  {
+   "t": 1796416187261,
+   "freeGiB": 16.845909118652344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7529296875,
+   "idle": 66.66
+  },
+  {
+   "t": 1796416197266,
+   "freeGiB": 16.845775604248047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7041015625,
+   "idle": 67.15
+  },
+  {
+   "t": 1796416207267,
+   "freeGiB": 16.855308532714844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.66259765625,
+   "idle": 79.5
+  },
+  {
+   "t": 1796416217276,
+   "freeGiB": 16.854381561279297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.64697265625,
+   "idle": 77.97
+  },
+  {
+   "t": 1796416227279,
+   "freeGiB": 16.854305267333984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.47314453125,
+   "idle": 71.26
+  },
+  {
+   "t": 1796416237286,
+   "freeGiB": 16.854961395263672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.486328125,
+   "idle": 34.83
+  },
+  {
+   "t": 1796416247285,
+   "freeGiB": 16.852588653564453,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7861328125,
+   "idle": 63.54
+  },
+  {
+   "t": 1796416257299,
+   "freeGiB": 16.852397918701172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.517578125,
+   "idle": 76.27
+  },
+  {
+   "t": 1796416267297,
+   "freeGiB": 16.85107421875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.4443359375,
+   "idle": 54.39
+  },
+  {
+   "t": 1796416277304,
+   "freeGiB": 16.848670959472656,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.849609375,
+   "idle": 54.61
+  },
+  {
+   "t": 1796416287307,
+   "freeGiB": 16.847591400146484,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.2724609375,
+   "idle": 49.94
+  },
+  {
+   "t": 1796416297317,
+   "freeGiB": 16.846324920654297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.3037109375,
+   "idle": 62.21
+  },
+  {
+   "t": 1796416307320,
+   "freeGiB": 16.84640884399414,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.34326171875,
+   "idle": 73.32
+  },
+  {
+   "t": 1796416317326,
+   "freeGiB": 16.846214294433594,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.3701171875,
+   "idle": 74.29
+  },
+  {
+   "t": 1796416327334,
+   "freeGiB": 16.849342346191406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.546875,
+   "idle": 67.84
+  },
+  {
+   "t": 1796416337336,
+   "freeGiB": 16.84841537475586,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.23486328125,
+   "idle": 65.87
+  },
+  {
+   "t": 1796416347342,
+   "freeGiB": 16.84847640991211,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.9775390625,
+   "idle": 67.27
+  },
+  {
+   "t": 1796416357346,
+   "freeGiB": 16.847354888916016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.12158203125,
+   "idle": 81.1
+  },
+  {
+   "t": 1796416367353,
+   "freeGiB": 16.847454071044922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.955078125,
+   "idle": 73.41
+  },
+  {
+   "t": 1796416377358,
+   "freeGiB": 16.84734344482422,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.88134765625,
+   "idle": 62.6
+  },
+  {
+   "t": 1796416387358,
+   "freeGiB": 16.84601593017578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.9599609375,
+   "idle": 75.19
+  },
+  {
+   "t": 1796416397365,
+   "freeGiB": 16.844947814941406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.658203125,
+   "idle": 79.59
+  },
+  {
+   "t": 1796416407375,
+   "freeGiB": 16.8448486328125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.556640625,
+   "idle": 69.71
+  },
+  {
+   "t": 1796416417378,
+   "freeGiB": 16.84476089477539,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.310546875,
+   "idle": 68.59
+  },
+  {
+   "t": 1796416427380,
+   "freeGiB": 16.844924926757812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.4033203125,
+   "idle": 76.47
+  },
+  {
+   "t": 1796416437386,
+   "freeGiB": 16.83984375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.5009765625,
+   "idle": 63.52
+  },
+  {
+   "t": 1796416447388,
+   "freeGiB": 16.838714599609375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.34326171875,
+   "idle": 59.34
+  },
+  {
+   "t": 1796416457397,
+   "freeGiB": 16.83877182006836,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.32763671875,
+   "idle": 82.91
+  },
+  {
+   "t": 1796416467396,
+   "freeGiB": 16.83867645263672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.1103515625,
+   "idle": 70.84
+  },
+  {
+   "t": 1796416477406,
+   "freeGiB": 16.838523864746094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.92626953125,
+   "idle": 71.41
+  },
+  {
+   "t": 1796416487410,
+   "freeGiB": 16.83871841430664,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7900390625,
+   "idle": 78.93
+  },
+  {
+   "t": 1796416497414,
+   "freeGiB": 16.838687896728516,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.51416015625,
+   "idle": 83.27
+  },
+  {
+   "t": 1796416507423,
+   "freeGiB": 16.837600708007812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.52099609375,
+   "idle": 72.4
+  },
+  {
+   "t": 1796416517428,
+   "freeGiB": 16.837661743164062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.20654296875,
+   "idle": 65.15
+  },
+  {
+   "t": 1796416527430,
+   "freeGiB": 16.83945083618164,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.087890625,
+   "idle": 79.47
+  },
+  {
+   "t": 1796416537440,
+   "freeGiB": 16.839344024658203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.919921875,
+   "idle": 70.21
+  },
+  {
+   "t": 1796416547463,
+   "freeGiB": 16.839305877685547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.85205078125,
+   "idle": 78.41
+  },
+  {
+   "t": 1796416557447,
+   "freeGiB": 16.839313507080078,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.880859375,
+   "idle": 63.54
+  },
+  {
+   "t": 1796416567444,
+   "freeGiB": 16.839332580566406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.8251953125,
+   "idle": 63.38
+  },
+  {
+   "t": 1796416577454,
+   "freeGiB": 16.836536407470703,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.99267578125,
+   "idle": 72.76
+  },
+  {
+   "t": 1796416587459,
+   "freeGiB": 16.836437225341797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.76611328125,
+   "idle": 61.81
+  },
+  {
+   "t": 1796416597463,
+   "freeGiB": 16.836299896240234,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.869140625,
+   "idle": 65.54
+  },
+  {
+   "t": 1796416607467,
+   "freeGiB": 16.835464477539062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.73486328125,
+   "idle": 69.15
+  },
+  {
+   "t": 1796416617477,
+   "freeGiB": 16.838123321533203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.7685546875,
+   "idle": 42.71
+  },
+  {
+   "t": 1796416627482,
+   "freeGiB": 16.83751678466797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.1845703125,
+   "idle": 49.31
+  },
+  {
+   "t": 1796416637489,
+   "freeGiB": 16.835094451904297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.703125,
+   "idle": 63.94
+  },
+  {
+   "t": 1796416647493,
+   "freeGiB": 16.835041046142578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.66796875,
+   "idle": 71.85
+  },
+  {
+   "t": 1796416657493,
+   "freeGiB": 16.834686279296875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.4111328125,
+   "idle": 49.37
+  },
+  {
+   "t": 1796416667500,
+   "freeGiB": 16.834766387939453,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.6484375,
+   "idle": 63.19
+  },
+  {
+   "t": 1796416677502,
+   "freeGiB": 16.834712982177734,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.474609375,
+   "idle": 63.4
+  },
+  {
+   "t": 1796416687510,
+   "freeGiB": 16.83364486694336,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.708984375,
+   "idle": 66.96
+  },
+  {
+   "t": 1796416697514,
+   "freeGiB": 16.83373260498047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.599609375,
+   "idle": 82.55
+  },
+  {
+   "t": 1796416707520,
+   "freeGiB": 16.833698272705078,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.42041015625,
+   "idle": 81.84
+  },
+  {
+   "t": 1796416717528,
+   "freeGiB": 16.83356475830078,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.28173828125,
+   "idle": 60.45
+  },
+  {
+   "t": 1796416727531,
+   "freeGiB": 16.826881408691406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.5517578125,
+   "idle": 62.47
+  },
+  {
+   "t": 1796416737533,
+   "freeGiB": 16.824466705322266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.9951171875,
+   "idle": 56.47
+  },
+  {
+   "t": 1796416747546,
+   "freeGiB": 16.82335662841797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.2353515625,
+   "idle": 43.11
+  },
+  {
+   "t": 1796416757546,
+   "freeGiB": 16.821334838867188,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.64697265625,
+   "idle": 58.82
+  },
+  {
+   "t": 1796416767549,
+   "freeGiB": 16.821441650390625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.47314453125,
+   "idle": 74.14
+  },
+  {
+   "t": 1796416777554,
+   "freeGiB": 16.821365356445312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.326171875,
+   "idle": 68.67
+  },
+  {
+   "t": 1796416787559,
+   "freeGiB": 16.824417114257812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.515625,
+   "idle": 74.21
+  },
+  {
+   "t": 1796416797564,
+   "freeGiB": 16.82474136352539,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.65673828125,
+   "idle": 65.57
+  },
+  {
+   "t": 1796416807567,
+   "freeGiB": 16.824661254882812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.548828125,
+   "idle": 57.99
+  },
+  {
+   "t": 1796416817576,
+   "freeGiB": 16.825485229492188,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.611328125,
+   "idle": 63.8
+  },
+  {
+   "t": 1796416827588,
+   "freeGiB": 16.825393676757812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.5166015625,
+   "idle": 60.97
+  },
+  {
+   "t": 1796416837589,
+   "freeGiB": 16.825027465820312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.51708984375,
+   "idle": 65.95
+  },
+  {
+   "t": 1796416847590,
+   "freeGiB": 16.825199127197266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.4306640625,
+   "idle": 66.25
+  },
+  {
+   "t": 1796416857598,
+   "freeGiB": 16.823928833007812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.29052734375,
+   "idle": 36.77
+  },
+  {
+   "t": 1796416867604,
+   "freeGiB": 16.819446563720703,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.712890625,
+   "idle": 76.61
+  },
+  {
+   "t": 1796416877602,
+   "freeGiB": 16.81900405883789,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.44921875,
+   "idle": 74.49
+  },
+  {
+   "t": 1796416887611,
+   "freeGiB": 16.818866729736328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.38623046875,
+   "idle": 65.94
+  },
+  {
+   "t": 1796416897618,
+   "freeGiB": 16.818889617919922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.326171875,
+   "idle": 63.87
+  },
+  {
+   "t": 1796416907620,
+   "freeGiB": 16.81884765625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.96142578125,
+   "idle": 79.61
+  },
+  {
+   "t": 1796416917624,
+   "freeGiB": 16.818737030029297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.97998046875,
+   "idle": 63.46
+  },
+  {
+   "t": 1796416927628,
+   "freeGiB": 16.82723617553711,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.83544921875,
+   "idle": 70.4
+  },
+  {
+   "t": 1796416937639,
+   "freeGiB": 16.824581146240234,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.47265625,
+   "idle": 56.22
+  },
+  {
+   "t": 1796416947639,
+   "freeGiB": 16.82231903076172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.86083984375,
+   "idle": 42.95
+  },
+  {
+   "t": 1796416957643,
+   "freeGiB": 16.822898864746094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.6826171875,
+   "idle": 58.4
+  },
+  {
+   "t": 1796416967642,
+   "freeGiB": 16.822357177734375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.81787109375,
+   "idle": 60.25
+  },
+  {
+   "t": 1796416977653,
+   "freeGiB": 16.699474334716797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.5439453125,
+   "idle": 52.15
+  },
+  {
+   "t": 1796416987694,
+   "freeGiB": 16.69811248779297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.453125,
+   "idle": 65.74
+  },
+  {
+   "t": 1796416997695,
+   "freeGiB": 16.700862884521484,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.22900390625,
+   "idle": 43.6
+  },
+  {
+   "t": 1796417007704,
+   "freeGiB": 16.69913101196289,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.56787109375,
+   "idle": 64.33
+  },
+  {
+   "t": 1796417017697,
+   "freeGiB": 16.695114135742188,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.36083984375,
+   "idle": 51.93
+  },
+  {
+   "t": 1796417027709,
+   "freeGiB": 16.69422149658203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.2119140625,
+   "idle": 49.25
+  },
+  {
+   "t": 1796417037754,
+   "freeGiB": 16.68410873413086,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.7978515625,
+   "idle": 56.77
+  },
+  {
+   "t": 1796417047758,
+   "freeGiB": 16.693443298339844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.73583984375,
+   "idle": 78.57
+  },
+  {
+   "t": 1796417057765,
+   "freeGiB": 16.693191528320312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.5615234375,
+   "idle": 65.38
+  },
+  {
+   "t": 1796417067769,
+   "freeGiB": 16.693084716796875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.4072265625,
+   "idle": 75.94
+  },
+  {
+   "t": 1796417077775,
+   "freeGiB": 16.6929931640625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.2705078125,
+   "idle": 68.1
+  },
+  {
+   "t": 1796417087779,
+   "freeGiB": 16.693145751953125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.21533203125,
+   "idle": 71.41
+  },
+  {
+   "t": 1796417097778,
+   "freeGiB": 16.693111419677734,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.9541015625,
+   "idle": 71.36
+  },
+  {
+   "t": 1796417107786,
+   "freeGiB": 16.692092895507812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.64697265625,
+   "idle": 65.23
+  },
+  {
+   "t": 1796417117793,
+   "freeGiB": 16.691009521484375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.546875,
+   "idle": 64.61
+  },
+  {
+   "t": 1796417127796,
+   "freeGiB": 16.69353485107422,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.38232421875,
+   "idle": 74.26
+  },
+  {
+   "t": 1796417137801,
+   "freeGiB": 16.69348907470703,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.3359375,
+   "idle": 64.63
+  },
+  {
+   "t": 1796417147809,
+   "freeGiB": 16.69347381591797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.357421875,
+   "idle": 66.1
+  },
+  {
+   "t": 1796417157817,
+   "freeGiB": 16.693439483642578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.068359375,
+   "idle": 79.75
+  },
+  {
+   "t": 1796417167820,
+   "freeGiB": 16.693450927734375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.9033203125,
+   "idle": 77.8
+  },
+  {
+   "t": 1796417177827,
+   "freeGiB": 16.693302154541016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.91748046875,
+   "idle": 78.1
+  },
+  {
+   "t": 1796417187833,
+   "freeGiB": 16.69329071044922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.77587890625,
+   "idle": 71.5
+  },
+  {
+   "t": 1796417197836,
+   "freeGiB": 16.692134857177734,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.96337890625,
+   "idle": 63.33
+  },
+  {
+   "t": 1796417207841,
+   "freeGiB": 16.69085693359375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.1962890625,
+   "idle": 57.7
+  },
+  {
+   "t": 1796417217839,
+   "freeGiB": 16.689437866210938,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.546875,
+   "idle": 41.42
+  },
+  {
+   "t": 1796417227842,
+   "freeGiB": 16.687896728515625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.603515625,
+   "idle": 68.83
+  },
+  {
+   "t": 1796417237844,
+   "freeGiB": 16.687541961669922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.96533203125,
+   "idle": 68.25
+  },
+  {
+   "t": 1796417247851,
+   "freeGiB": 16.690570831298828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.74267578125,
+   "idle": 71.25
+  },
+  {
+   "t": 1796417257866,
+   "freeGiB": 16.69009780883789,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.85546875,
+   "idle": 63.22
+  },
+  {
+   "t": 1796417267876,
+   "freeGiB": 16.690128326416016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.56982421875,
+   "idle": 63.97
+  },
+  {
+   "t": 1796417277882,
+   "freeGiB": 16.688980102539062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.48828125,
+   "idle": 56.56
+  },
+  {
+   "t": 1796417287890,
+   "freeGiB": 16.684803009033203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.69384765625,
+   "idle": 60.46
+  },
+  {
+   "t": 1796417297910,
+   "freeGiB": 16.681095123291016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.439453125,
+   "idle": 33.1
+  },
+  {
+   "t": 1796417307902,
+   "freeGiB": 16.678165435791016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.75244140625,
+   "idle": 59.8
+  },
+  {
+   "t": 1796417317898,
+   "freeGiB": 16.678089141845703,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.482421875,
+   "idle": 57.7
+  },
+  {
+   "t": 1796417327908,
+   "freeGiB": 16.678142547607422,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.18017578125,
+   "idle": 64.51
+  },
+  {
+   "t": 1796417337910,
+   "freeGiB": 16.67510223388672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.9248046875,
+   "idle": 75.87
+  },
+  {
+   "t": 1796417347914,
+   "freeGiB": 16.674945831298828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.5546875,
+   "idle": 73.98
+  },
+  {
+   "t": 1796417357919,
+   "freeGiB": 16.674983978271484,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.24169921875,
+   "idle": 67.19
+  },
+  {
+   "t": 1796417367924,
+   "freeGiB": 16.678672790527344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.1240234375,
+   "idle": 81.67
+  },
+  {
+   "t": 1796417377931,
+   "freeGiB": 16.678756713867188,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.95068359375,
+   "idle": 75.8
+  },
+  {
+   "t": 1796417387935,
+   "freeGiB": 16.67788314819336,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.80419921875,
+   "idle": 73.22
+  },
+  {
+   "t": 1796417397937,
+   "freeGiB": 16.678020477294922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.68017578125,
+   "idle": 84.12
+  },
+  {
+   "t": 1796417407945,
+   "freeGiB": 16.678119659423828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.34130859375,
+   "idle": 77.86
+  },
+  {
+   "t": 1796417417957,
+   "freeGiB": 16.678062438964844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.12841796875,
+   "idle": 69.62
+  },
+  {
+   "t": 1796417427957,
+   "freeGiB": 16.677570343017578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.02783203125,
+   "idle": 75.48
+  },
+  {
+   "t": 1796417437961,
+   "freeGiB": 16.676475524902344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.94287109375,
+   "idle": 70.13
+  },
+  {
+   "t": 1796417447968,
+   "freeGiB": 16.67668914794922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.87744140625,
+   "idle": 82.1
+  },
+  {
+   "t": 1796417457971,
+   "freeGiB": 16.67666244506836,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.05615234375,
+   "idle": 73.44
+  },
+  {
+   "t": 1796417467979,
+   "freeGiB": 16.67611312866211,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.2744140625,
+   "idle": 63.94
+  },
+  {
+   "t": 1796417477982,
+   "freeGiB": 16.676013946533203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.458984375,
+   "idle": 72.89
+  },
+  {
+   "t": 1796417487987,
+   "freeGiB": 16.674442291259766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.78173828125,
+   "idle": 84.44
+  },
+  {
+   "t": 1796417497993,
+   "freeGiB": 16.674331665039062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.88818359375,
+   "idle": 75.42
+  },
+  {
+   "t": 1796417507998,
+   "freeGiB": 16.67458724975586,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.978515625,
+   "idle": 80.47
+  },
+  {
+   "t": 1796417518003,
+   "freeGiB": 16.684097290039062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.9013671875,
+   "idle": 86.3
+  },
+  {
+   "t": 1796417528009,
+   "freeGiB": 16.684017181396484,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.8359375,
+   "idle": 81.37
+  },
+  {
+   "t": 1796417538013,
+   "freeGiB": 16.684425354003906,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.7802734375,
+   "idle": 73.9
+  },
+  {
+   "t": 1796417548018,
+   "freeGiB": 16.683284759521484,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.65380859375,
+   "idle": 76.38
+  },
+  {
+   "t": 1796417558021,
+   "freeGiB": 16.780540466308594,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.86669921875,
+   "idle": 78.12
+  },
+  {
+   "t": 1796417568026,
+   "freeGiB": 16.78441619873047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.95361328125,
+   "idle": 80.23
+  },
+  {
+   "t": 1796417578031,
+   "freeGiB": 16.78073501586914,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.87353515625,
+   "idle": 72.59
+  },
+  {
+   "t": 1796417588035,
+   "freeGiB": 16.780845642089844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.97265625,
+   "idle": 72.73
+  },
+  {
+   "t": 1796417598040,
+   "freeGiB": 16.7799072265625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.81640625,
+   "idle": 73.6
+  },
+  {
+   "t": 1796417608044,
+   "freeGiB": 16.778881072998047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.91796875,
+   "idle": 86.8
+  },
+  {
+   "t": 1796417618049,
+   "freeGiB": 16.778785705566406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.0712890625,
+   "idle": 78
+  },
+  {
+   "t": 1796417628051,
+   "freeGiB": 16.778892517089844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.2138671875,
+   "idle": 85.36
+  },
+  {
+   "t": 1796417638057,
+   "freeGiB": 16.78085708618164,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.173828125,
+   "idle": 84.44
+  },
+  {
+   "t": 1796417648062,
+   "freeGiB": 16.78066635131836,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.99267578125,
+   "idle": 77.58
+  },
+  {
+   "t": 1796417658067,
+   "freeGiB": 16.78070068359375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.07373046875,
+   "idle": 70.92
+  },
+  {
+   "t": 1796417668072,
+   "freeGiB": 16.780563354492188,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.1416015625,
+   "idle": 82.66
+  },
+  {
+   "t": 1796417678078,
+   "freeGiB": 16.780406951904297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.96533203125,
+   "idle": 74.85
+  },
+  {
+   "t": 1796417688082,
+   "freeGiB": 16.779598236083984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.9765625,
+   "idle": 79.86
+  },
+  {
+   "t": 1796417698086,
+   "freeGiB": 16.779449462890625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.97314453125,
+   "idle": 83.44
+  },
+  {
+   "t": 1796417708091,
+   "freeGiB": 16.779327392578125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.8232421875,
+   "idle": 73.32
+  },
+  {
+   "t": 1796417718094,
+   "freeGiB": 16.7794189453125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.9296875,
+   "idle": 79.16
+  },
+  {
+   "t": 1796417728099,
+   "freeGiB": 16.78024673461914,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.7060546875,
+   "idle": 74.97
+  },
+  {
+   "t": 1796417738104,
+   "freeGiB": 16.780155181884766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.59716796875,
+   "idle": 72.97
+  },
+  {
+   "t": 1796417748109,
+   "freeGiB": 16.780223846435547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.57861328125,
+   "idle": 75.4
+  },
+  {
+   "t": 1796417758118,
+   "freeGiB": 16.78014373779297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.4091796875,
+   "idle": 70.29
+  },
+  {
+   "t": 1796417768117,
+   "freeGiB": 16.780109405517578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.646484375,
+   "idle": 64.93
+  },
+  {
+   "t": 1796417778124,
+   "freeGiB": 16.77906036376953,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.78662109375,
+   "idle": 83.18
+  },
+  {
+   "t": 1796417788128,
+   "freeGiB": 16.778919219970703,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.81884765625,
+   "idle": 78.55
+  },
+  {
+   "t": 1796417798135,
+   "freeGiB": 16.778762817382812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.76611328125,
+   "idle": 82.71
+  },
+  {
+   "t": 1796417808143,
+   "freeGiB": 16.77886199951172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.94921875,
+   "idle": 82.23
+  },
+  {
+   "t": 1796417818148,
+   "freeGiB": 16.778949737548828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.87646484375,
+   "idle": 82.8
+  },
+  {
+   "t": 1796417828152,
+   "freeGiB": 16.778865814208984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.81494140625,
+   "idle": 73.43
+  },
+  {
+   "t": 1796417838157,
+   "freeGiB": 16.77880096435547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.76953125,
+   "idle": 73.81
+  },
+  {
+   "t": 1796417848162,
+   "freeGiB": 16.77765655517578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.64404296875,
+   "idle": 80.4
+  },
+  {
+   "t": 1796417858171,
+   "freeGiB": 16.777565002441406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.470703125,
+   "idle": 61.47
+  },
+  {
+   "t": 1796417868179,
+   "freeGiB": 16.773719787597656,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.53857421875,
+   "idle": 75.48
+  },
+  {
+   "t": 1796417878187,
+   "freeGiB": 16.77227020263672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.00927734375,
+   "idle": 79.74
+  },
+  {
+   "t": 1796417888201,
+   "freeGiB": 16.770771026611328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.0009765625,
+   "idle": 78.78
+  },
+  {
+   "t": 1796417898208,
+   "freeGiB": 16.76990509033203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.919921875,
+   "idle": 83.65
+  },
+  {
+   "t": 1796417908217,
+   "freeGiB": 16.769832611083984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.77197265625,
+   "idle": 82.7
+  },
+  {
+   "t": 1796417918230,
+   "freeGiB": 16.769710540771484,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.7265625,
+   "idle": 76.29
+  },
+  {
+   "t": 1796417928234,
+   "freeGiB": 16.769847869873047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.67529296875,
+   "idle": 80.18
+  },
+  {
+   "t": 1796417938249,
+   "freeGiB": 16.779083251953125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.41748046875,
+   "idle": 66.41
+  },
+  {
+   "t": 1796417948259,
+   "freeGiB": 16.777732849121094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.35302734375,
+   "idle": 67.34
+  },
+  {
+   "t": 1796417958267,
+   "freeGiB": 16.778133392333984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.3720703125,
+   "idle": 73.55
+  },
+  {
+   "t": 1796417968277,
+   "freeGiB": 16.776599884033203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.7880859375,
+   "idle": 69.8
+  },
+  {
+   "t": 1796417978286,
+   "freeGiB": 16.771080017089844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.7333984375,
+   "idle": 69.74
+  },
+  {
+   "t": 1796417988298,
+   "freeGiB": 16.771984100341797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.7001953125,
+   "idle": 65.35
+  },
+  {
+   "t": 1796417998309,
+   "freeGiB": 16.770042419433594,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.73974609375,
+   "idle": 78.4
+  },
+  {
+   "t": 1796418008319,
+   "freeGiB": 16.76998519897461,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.7119140625,
+   "idle": 83.8
+  },
+  {
+   "t": 1796418018324,
+   "freeGiB": 16.770095825195312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.6083984375,
+   "idle": 83.1
+  },
+  {
+   "t": 1796418028336,
+   "freeGiB": 16.773605346679688,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.44091796875,
+   "idle": 75.17
+  },
+  {
+   "t": 1796418038345,
+   "freeGiB": 16.773494720458984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.5263671875,
+   "idle": 84.42
+  },
+  {
+   "t": 1796418048358,
+   "freeGiB": 16.772586822509766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.5986328125,
+   "idle": 76.95
+  }
+ ],
+ "worldGiB": {
+  "before": 0.079,
+  "after": 0.079
+ },
+ "freeGiB": {
+  "start": 16.87,
+  "end": 16.77
+ }
+}

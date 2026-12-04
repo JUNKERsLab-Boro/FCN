@@ -1,0 +1,2252 @@
+{
+ "plan": "main",
+ "rep": 2,
+ "mode": "v4",
+ "rate": 0,
+ "label": "main rep2 v4",
+ "fcn": true,
+ "steps": [
+  {
+   "step": "A1_first_join_vd8",
+   "durationMs": 13809,
+   "info": {
+    "login": {
+     "name": "r9a",
+     "ok": true,
+     "loginMs": 372
+    },
+    "chunks": {
+     "name": "r9a",
+     "count": 401,
+     "lastMs": 6861,
+     "timedOut": false
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 2288697,
+    "up": 787,
+    "conns": 1,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 2288444,
+     "AppOut": 659,
+     "WireOut": 2288634,
+     "WireIn": 747,
+     "LitRaw": 2284823,
+     "LitGrouped": 3621,
+     "ZRaw": 3877,
+     "ZWire": 1872,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 583,
+     "Writes": 168,
+     "CacheInserts": 431,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 1,
+     "TotalAlloc": 4093056,
+     "Mallocs": 1630,
+     "HeapInuse": 4497408,
+     "Sys": 5046272,
+     "PauseNs": 45416
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 659,
+     "AppOut": 2288444,
+     "WireOut": 747,
+     "WireIn": 2288634,
+     "LitRaw": 0,
+     "LitGrouped": 659,
+     "ZRaw": 920,
+     "ZWire": 543,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 136,
+     "Writes": 68,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 1,
+     "TotalAlloc": 3878104,
+     "Mallocs": 1423,
+     "HeapInuse": 4341760,
+     "Sys": 4784128,
+     "PauseNs": 87208
+    }
+   },
+   "botPackets": {
+    "r9a": {
+     "packets": 539,
+     "entityPackets": 3,
+     "entities": 1
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 4.56,
+     "maxRssKiB": 1457072
+    },
+    "gateway": {
+     "cpuSec": 0.03,
+     "maxRssKiB": 11760
+    },
+    "origin": {
+     "cpuSec": 0.03,
+     "maxRssKiB": 11856
+    },
+    "shaper": {
+     "cpuSec": 0.04,
+     "maxRssKiB": 53136
+    },
+    "bots": {
+     "cpuSec": 1.63,
+     "maxRssKiB": 226864
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 1.1,
+      "min": 0.4,
+      "max": 3.4
+     },
+     "last10s": {
+      "avg": 1.7,
+      "min": 0.4,
+      "max": 7.7
+     },
+     "last1m": {
+      "avg": 2.6,
+      "min": 0.4,
+      "max": 78.7
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 56.59,
+    "load1": 4.42626953125
+   },
+   "diskFreeDeltaGiB": 0.004,
+   "events": []
+  },
+  {
+   "step": "A2_new_area_vd8",
+   "durationMs": 12512,
+   "info": {
+    "name": "r9a",
+    "count": 401,
+    "lastMs": 5582,
+    "timedOut": false
+   },
+   "error": null,
+   "wire": {
+    "down": 2819108,
+    "up": 605,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 2828309,
+     "AppOut": 512,
+     "WireOut": 2819108,
+     "WireIn": 605,
+     "LitRaw": 2813535,
+     "LitGrouped": 14774,
+     "ZRaw": 15761,
+     "ZWire": 3273,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 941,
+     "Writes": 283,
+     "CacheInserts": 402,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 1,
+     "TotalAlloc": 3167208,
+     "Mallocs": 1403,
+     "HeapInuse": 3121152,
+     "Sys": 344064,
+     "PauseNs": 78624
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 512,
+     "AppOut": 2828309,
+     "WireOut": 605,
+     "WireIn": 2819108,
+     "LitRaw": 0,
+     "LitGrouped": 512,
+     "ZRaw": 786,
+     "ZWire": 413,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 128,
+     "Writes": 64,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 1,
+     "TotalAlloc": 3147840,
+     "Mallocs": 1299,
+     "HeapInuse": 3153920,
+     "Sys": 4784128,
+     "PauseNs": 60625
+    }
+   },
+   "botPackets": {
+    "r9a": {
+     "packets": 1041,
+     "entityPackets": 138,
+     "entities": 2
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 5.27,
+     "maxRssKiB": 1492640
+    },
+    "gateway": {
+     "cpuSec": 0.04,
+     "maxRssKiB": 15152
+    },
+    "origin": {
+     "cpuSec": 0.04,
+     "maxRssKiB": 15392
+    },
+    "shaper": {
+     "cpuSec": 0.05,
+     "maxRssKiB": 56736
+    },
+    "bots": {
+     "cpuSec": 1.11,
+     "maxRssKiB": 227264
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 1.6,
+      "min": 0.5,
+      "max": 16.2
+     },
+     "last10s": {
+      "avg": 1.7,
+      "min": 0.5,
+      "max": 21.3
+     },
+     "last1m": {
+      "avg": 2.5,
+      "min": 0.4,
+      "max": 78.7
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 57.3,
+    "load1": 4.466796875
+   },
+   "diskFreeDeltaGiB": 0,
+   "events": []
+  },
+  {
+   "step": "A3_revisit_vd8",
+   "durationMs": 12523,
+   "info": {
+    "name": "r9a",
+    "count": 401,
+    "lastMs": 5546,
+    "timedOut": false
+   },
+   "error": null,
+   "wire": {
+    "down": 61430,
+    "up": 521,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 2266009,
+     "AppOut": 512,
+     "WireOut": 61430,
+     "WireIn": 521,
+     "LitRaw": 54834,
+     "LitGrouped": 6492,
+     "ZRaw": 10551,
+     "ZWire": 5857,
+     "RefChunks": 392,
+     "RefBytes": 2204683,
+     "RefFrames": 376,
+     "Frames": 832,
+     "Writes": 217,
+     "CacheInserts": 16,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 79120,
+     "Mallocs": 869,
+     "HeapInuse": 57344,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 512,
+     "AppOut": 2266009,
+     "WireOut": 521,
+     "WireIn": 61430,
+     "LitRaw": 0,
+     "LitGrouped": 512,
+     "ZRaw": 751,
+     "ZWire": 350,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 114,
+     "Writes": 57,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 77808,
+     "Mallocs": 894,
+     "HeapInuse": 106496,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "botPackets": {
+    "r9a": {
+     "packets": 886,
+     "entityPackets": 18,
+     "entities": 1
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 3.83,
+     "maxRssKiB": 1494368
+    },
+    "gateway": {
+     "cpuSec": 0.03,
+     "maxRssKiB": 15344
+    },
+    "origin": {
+     "cpuSec": 0.03,
+     "maxRssKiB": 15520
+    },
+    "shaper": {
+     "cpuSec": 0.03,
+     "maxRssKiB": 57504
+    },
+    "bots": {
+     "cpuSec": 1,
+     "maxRssKiB": 209168
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 1.4,
+      "min": 0.3,
+      "max": 8.5
+     },
+     "last10s": {
+      "avg": 1.6,
+      "min": 0.3,
+      "max": 8.5
+     },
+     "last1m": {
+      "avg": 2,
+      "min": 0.3,
+      "max": 50.6
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 54.5,
+    "load1": 4.220703125
+   },
+   "diskFreeDeltaGiB": 0,
+   "events": []
+  },
+  {
+   "step": "A4_reconnect_vd8",
+   "durationMs": 13623,
+   "info": {
+    "login": {
+     "name": "r9a",
+     "ok": true,
+     "loginMs": 141
+    },
+    "chunks": {
+     "name": "r9a",
+     "count": 401,
+     "lastMs": 6600,
+     "timedOut": false
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 37517,
+    "up": 636,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 2287167,
+     "AppOut": 658,
+     "WireOut": 37517,
+     "WireIn": 636,
+     "LitRaw": 34034,
+     "LitGrouped": 1654,
+     "ZRaw": 5268,
+     "ZWire": 2986,
+     "RefChunks": 420,
+     "RefBytes": 2251479,
+     "RefFrames": 388,
+     "Frames": 597,
+     "Writes": 151,
+     "CacheInserts": 8,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 134944,
+     "Mallocs": 834,
+     "HeapInuse": 90112,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 658,
+     "AppOut": 2287154,
+     "WireOut": 636,
+     "WireIn": 37517,
+     "LitRaw": 0,
+     "LitGrouped": 658,
+     "ZRaw": 918,
+     "ZWire": 432,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 136,
+     "Writes": 68,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 71768,
+     "Mallocs": 802,
+     "HeapInuse": 65536,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "botPackets": {
+    "r9a": {
+     "packets": 498,
+     "entityPackets": 4,
+     "entities": 0
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 1.56,
+     "maxRssKiB": 1496384
+    },
+    "gateway": {
+     "cpuSec": 0.03,
+     "maxRssKiB": 15456
+    },
+    "origin": {
+     "cpuSec": 0.03,
+     "maxRssKiB": 15600
+    },
+    "shaper": {
+     "cpuSec": 0.03,
+     "maxRssKiB": 57552
+    },
+    "bots": {
+     "cpuSec": 1.22,
+     "maxRssKiB": 237008
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.9,
+      "min": 0.3,
+      "max": 2.9
+     },
+     "last10s": {
+      "avg": 1.1,
+      "min": 0.3,
+      "max": 2.9
+     },
+     "last1m": {
+      "avg": 1.7,
+      "min": 0.3,
+      "max": 50.6
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 55.11,
+    "load1": 4.64501953125
+   },
+   "diskFreeDeltaGiB": -0.001,
+   "events": [
+    {
+     "t": 1796408626270,
+     "name": "r9a",
+     "type": "end",
+     "reason": "disconnect.quitting",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "step": "A5_view_distance_4",
+   "durationMs": 9335,
+   "info": {
+    "name": "r9a",
+    "count": 157,
+    "lastMs": 2305,
+    "timedOut": false
+   },
+   "error": null,
+   "wire": {
+    "down": 578679,
+    "up": 275,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 581044,
+     "AppOut": 412,
+     "WireOut": 578679,
+     "WireIn": 275,
+     "LitRaw": 575997,
+     "LitGrouped": 5047,
+     "ZRaw": 5379,
+     "ZWire": 1574,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 406,
+     "Writes": 175,
+     "CacheInserts": 157,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 735128,
+     "Mallocs": 539,
+     "HeapInuse": 827392,
+     "Sys": 4263952,
+     "PauseNs": 0
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 412,
+     "AppOut": 581044,
+     "WireOut": 275,
+     "WireIn": 578679,
+     "LitRaw": 0,
+     "LitGrouped": 412,
+     "ZRaw": 518,
+     "ZWire": 185,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 60,
+     "Writes": 30,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 1118432,
+     "Mallocs": 721,
+     "HeapInuse": 1269760,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "botPackets": {
+    "r9a": {
+     "packets": 593,
+     "entityPackets": 0,
+     "entities": 0
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 1.74,
+     "maxRssKiB": 1496336
+    },
+    "gateway": {
+     "cpuSec": 0.01,
+     "maxRssKiB": 16800
+    },
+    "origin": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 16448
+    },
+    "shaper": {
+     "cpuSec": 0.01,
+     "maxRssKiB": 57808
+    },
+    "bots": {
+     "cpuSec": 0.44,
+     "maxRssKiB": 242464
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 1.6,
+      "min": 0.5,
+      "max": 6
+     },
+     "last10s": {
+      "avg": 1.6,
+      "min": 0.4,
+      "max": 10.2
+     },
+     "last1m": {
+      "avg": 1.5,
+      "min": 0.3,
+      "max": 21.3
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 60.85,
+    "load1": 4.5517578125
+   },
+   "diskFreeDeltaGiB": 0,
+   "events": []
+  },
+  {
+   "step": "A5_view_distance_8",
+   "durationMs": 10238,
+   "info": {
+    "name": "r9a",
+    "count": 244,
+    "lastMs": 3245,
+    "timedOut": false
+   },
+   "error": null,
+   "wire": {
+    "down": 1005298,
+    "up": 326,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 1004481,
+     "AppOut": 407,
+     "WireOut": 1005298,
+     "WireIn": 326,
+     "LitRaw": 1003667,
+     "LitGrouped": 814,
+     "ZRaw": 955,
+     "ZWire": 526,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 330,
+     "Writes": 92,
+     "CacheInserts": 244,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 1105624,
+     "Mallocs": 674,
+     "HeapInuse": 1064960,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 407,
+     "AppOut": 1004481,
+     "WireOut": 326,
+     "WireIn": 1005298,
+     "LitRaw": 0,
+     "LitGrouped": 407,
+     "ZRaw": 553,
+     "ZWire": 218,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 72,
+     "Writes": 36,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 1100456,
+     "Mallocs": 605,
+     "HeapInuse": 1146880,
+     "Sys": 4194304,
+     "PauseNs": 0
+    }
+   },
+   "botPackets": {
+    "r9a": {
+     "packets": 290,
+     "entityPackets": 0,
+     "entities": 0
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 2.41,
+     "maxRssKiB": 1504336
+    },
+    "gateway": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 17904
+    },
+    "origin": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 17504
+    },
+    "shaper": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 56976
+    },
+    "bots": {
+     "cpuSec": 0.7,
+     "maxRssKiB": 242656
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.8,
+      "min": 0.3,
+      "max": 2.1
+     },
+     "last10s": {
+      "avg": 0.8,
+      "min": 0.3,
+      "max": 2.8
+     },
+     "last1m": {
+      "avg": 1.4,
+      "min": 0.3,
+      "max": 21.3
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 61.64,
+    "load1": 4.8798828125
+   },
+   "diskFreeDeltaGiB": 0,
+   "events": []
+  },
+  {
+   "step": "A5_view_distance_12",
+   "durationMs": 10157,
+   "info": {
+    "name": "r9a",
+    "count": 236,
+    "lastMs": 3132,
+    "timedOut": false
+   },
+   "error": null,
+   "wire": {
+    "down": 1051834,
+    "up": 311,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 1051067,
+     "AppOut": 407,
+     "WireOut": 1051834,
+     "WireIn": 311,
+     "LitRaw": 1050299,
+     "LitGrouped": 768,
+     "ZRaw": 894,
+     "ZWire": 465,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 320,
+     "Writes": 93,
+     "CacheInserts": 236,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 1,
+     "TotalAlloc": 1151856,
+     "Mallocs": 669,
+     "HeapInuse": 909312,
+     "Sys": 0,
+     "PauseNs": 39250
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 407,
+     "AppOut": 1051067,
+     "WireOut": 311,
+     "WireIn": 1051834,
+     "LitRaw": 0,
+     "LitGrouped": 407,
+     "ZRaw": 540,
+     "ZWire": 206,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 70,
+     "Writes": 35,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 1,
+     "TotalAlloc": 1146248,
+     "Mallocs": 590,
+     "HeapInuse": 524288,
+     "Sys": 278528,
+     "PauseNs": 80791
+    }
+   },
+   "botPackets": {
+    "r9a": {
+     "packets": 280,
+     "entityPackets": 0,
+     "entities": 0
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 0.52,
+     "maxRssKiB": 1504384
+    },
+    "gateway": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 19056
+    },
+    "origin": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 18672
+    },
+    "shaper": {
+     "cpuSec": 0.01,
+     "maxRssKiB": 57600
+    },
+    "bots": {
+     "cpuSec": 0.75,
+     "maxRssKiB": 238048
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.8,
+      "min": 0.3,
+      "max": 2.1
+     },
+     "last10s": {
+      "avg": 0.8,
+      "min": 0.3,
+      "max": 2.1
+     },
+     "last1m": {
+      "avg": 1.2,
+      "min": 0.1,
+      "max": 17.2
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 64.22,
+    "load1": 4.7578125
+   },
+   "diskFreeDeltaGiB": 0,
+   "events": []
+  },
+  {
+   "step": "A6_second_bot_same_area",
+   "durationMs": 16529,
+   "info": {
+    "login": {
+     "name": "r9b",
+     "ok": true,
+     "loginMs": 255
+    },
+    "chunks": {
+     "name": "r9b",
+     "count": 637,
+     "lastMs": 9596,
+     "timedOut": false
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 136773,
+    "up": 1084,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 2665225,
+     "AppOut": 1428,
+     "WireOut": 136773,
+     "WireIn": 1084,
+     "LitRaw": 128349,
+     "LitGrouped": 4879,
+     "ZRaw": 10684,
+     "ZWire": 7386,
+     "RefChunks": 629,
+     "RefBytes": 2531997,
+     "RefFrames": 604,
+     "Frames": 1079,
+     "Writes": 279,
+     "CacheInserts": 41,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 246952,
+     "Mallocs": 1314,
+     "HeapInuse": 278528,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 1428,
+     "AppOut": 2665225,
+     "WireOut": 1084,
+     "WireIn": 136773,
+     "LitRaw": 0,
+     "LitGrouped": 1428,
+     "ZRaw": 1868,
+     "ZWire": 733,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 234,
+     "Writes": 117,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 183216,
+     "Mallocs": 1392,
+     "HeapInuse": 204800,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "botPackets": {
+    "r9a": {
+     "packets": 79,
+     "entityPackets": 10,
+     "entities": 1
+    },
+    "r9b": {
+     "packets": 788,
+     "entityPackets": 11,
+     "entities": 2
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 1.24,
+     "maxRssKiB": 1504464
+    },
+    "gateway": {
+     "cpuSec": 0.05,
+     "maxRssKiB": 19136
+    },
+    "origin": {
+     "cpuSec": 0.05,
+     "maxRssKiB": 18816
+    },
+    "shaper": {
+     "cpuSec": 0.03,
+     "maxRssKiB": 58112
+    },
+    "bots": {
+     "cpuSec": 2.11,
+     "maxRssKiB": 277104
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.7,
+      "min": 0.2,
+      "max": 1.9
+     },
+     "last10s": {
+      "avg": 1.1,
+      "min": 0.2,
+      "max": 51.3
+     },
+     "last1m": {
+      "avg": 1.1,
+      "min": 0.1,
+      "max": 51.3
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 60.27,
+    "load1": 4.4541015625
+   },
+   "diskFreeDeltaGiB": 0,
+   "events": []
+  },
+  {
+   "step": "B_players_1",
+   "durationMs": 24744,
+   "info": {
+    "logins": [
+     {
+      "name": "r9p1_0",
+      "ok": true,
+      "loginMs": 192
+     }
+    ],
+    "chunks": [
+     {
+      "name": "r9p1_0",
+      "count": 265,
+      "lastMs": 5236,
+      "timedOut": false
+     }
+    ],
+    "chat": {
+     "name": "r9p1_0",
+     "rtts": [
+      7,
+      1,
+      3,
+      2,
+      1
+     ],
+     "timeouts": 0,
+     "samples": [
+      {
+       "t": 1796408711066,
+       "rtt": 7
+      },
+      {
+       "t": 1796408711574,
+       "rtt": 1
+      },
+      {
+       "t": 1796408712076,
+       "rtt": 3
+      },
+      {
+       "t": 1796408712579,
+       "rtt": 2
+      },
+      {
+       "t": 1796408713084,
+       "rtt": 1
+      }
+     ]
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 1382966,
+    "up": 5969,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 1667522,
+     "AppOut": 8804,
+     "WireOut": 1382966,
+     "WireIn": 5969,
+     "LitRaw": 1371519,
+     "LitGrouped": 28469,
+     "ZRaw": 30259,
+     "ZWire": 8935,
+     "RefChunks": 79,
+     "RefBytes": 267534,
+     "RefFrames": 56,
+     "Frames": 1219,
+     "Writes": 462,
+     "CacheInserts": 299,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 1716696,
+     "Mallocs": 1972,
+     "HeapInuse": 1720320,
+     "Sys": 4194304,
+     "PauseNs": 0
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 8804,
+     "AppOut": 1667522,
+     "WireOut": 5969,
+     "WireIn": 1382966,
+     "LitRaw": 0,
+     "LitGrouped": 8804,
+     "ZRaw": 9980,
+     "ZWire": 4874,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 736,
+     "Writes": 365,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 1707448,
+     "Mallocs": 1947,
+     "HeapInuse": 1679360,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "botPackets": {
+    "r9p1_0": {
+     "packets": 1910,
+     "entityPackets": 1296,
+     "entities": 6
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 4.66,
+     "maxRssKiB": 1505280
+    },
+    "gateway": {
+     "cpuSec": 0.1,
+     "maxRssKiB": 20464
+    },
+    "origin": {
+     "cpuSec": 0.11,
+     "maxRssKiB": 20480
+    },
+    "shaper": {
+     "cpuSec": 0.09,
+     "maxRssKiB": 58512
+    },
+    "bots": {
+     "cpuSec": 1.38,
+     "maxRssKiB": 285808
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 1,
+      "min": 0.3,
+      "max": 2.7
+     },
+     "last10s": {
+      "avg": 1.1,
+      "min": 0.3,
+      "max": 2.7
+     },
+     "last1m": {
+      "avg": 1.2,
+      "min": 0.1,
+      "max": 53.1
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 55.74,
+    "load1": 3.9873046875
+   },
+   "diskFreeDeltaGiB": -0.003,
+   "events": []
+  },
+  {
+   "step": "B_players_2",
+   "durationMs": 24789,
+   "info": {
+    "logins": [
+     {
+      "name": "r9p2_0",
+      "ok": true,
+      "loginMs": 163
+     },
+     {
+      "name": "r9p2_1",
+      "ok": true,
+      "loginMs": 160
+     }
+    ],
+    "chunks": [
+     {
+      "name": "r9p2_0",
+      "count": 265,
+      "lastMs": 5269,
+      "timedOut": false
+     },
+     {
+      "name": "r9p2_1",
+      "count": 265,
+      "lastMs": 5164,
+      "timedOut": false
+     }
+    ],
+    "chat": {
+     "name": "r9p2_0",
+     "rtts": [
+      4,
+      1,
+      2,
+      3,
+      3
+     ],
+     "timeouts": 0,
+     "samples": [
+      {
+       "t": 1796408736981,
+       "rtt": 4
+      },
+      {
+       "t": 1796408737485,
+       "rtt": 1
+      },
+      {
+       "t": 1796408737989,
+       "rtt": 2
+      },
+      {
+       "t": 1796408738494,
+       "rtt": 3
+      },
+      {
+       "t": 1796408738999,
+       "rtt": 3
+      }
+     ]
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 34389,
+    "up": 10931,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 2,
+     "AppIn": 3074265,
+     "AppOut": 17915,
+     "WireOut": 34389,
+     "WireIn": 10931,
+     "LitRaw": 5890,
+     "LitGrouped": 94280,
+     "ZRaw": 102817,
+     "ZWire": 25234,
+     "RefChunks": 682,
+     "RefBytes": 2974095,
+     "RefFrames": 564,
+     "Frames": 2689,
+     "Writes": 975,
+     "CacheInserts": 9,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 233880,
+     "Mallocs": 3373,
+     "HeapInuse": 262144,
+     "Sys": 262144,
+     "PauseNs": 0
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 2,
+     "AppIn": 17915,
+     "AppOut": 3074265,
+     "WireOut": 10931,
+     "WireIn": 34389,
+     "LitRaw": 0,
+     "LitGrouped": 17915,
+     "ZRaw": 20218,
+     "ZWire": 8804,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 1446,
+     "Writes": 709,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 183248,
+     "Mallocs": 3311,
+     "HeapInuse": 204800,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "botPackets": {
+    "r9p2_0": {
+     "packets": 2265,
+     "entityPackets": 1448,
+     "entities": 7
+    },
+    "r9p2_1": {
+     "packets": 2315,
+     "entityPackets": 1426,
+     "entities": 7
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 2.04,
+     "maxRssKiB": 1505296
+    },
+    "gateway": {
+     "cpuSec": 0.18,
+     "maxRssKiB": 20816
+    },
+    "origin": {
+     "cpuSec": 0.19,
+     "maxRssKiB": 20864
+    },
+    "shaper": {
+     "cpuSec": 0.13,
+     "maxRssKiB": 58608
+    },
+    "bots": {
+     "cpuSec": 2.51,
+     "maxRssKiB": 308368
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 1.3,
+      "min": 0.4,
+      "max": 14.6
+     },
+     "last10s": {
+      "avg": 1.4,
+      "min": 0.4,
+      "max": 14.6
+     },
+     "last1m": {
+      "avg": 1.4,
+      "min": 0.2,
+      "max": 53.1
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 58.76,
+    "load1": 4.75634765625
+   },
+   "diskFreeDeltaGiB": -0.001,
+   "events": []
+  },
+  {
+   "step": "B_players_4",
+   "durationMs": 24805,
+   "info": {
+    "logins": [
+     {
+      "name": "r9p4_0",
+      "ok": true,
+      "loginMs": 199
+     },
+     {
+      "name": "r9p4_1",
+      "ok": true,
+      "loginMs": 196
+     },
+     {
+      "name": "r9p4_2",
+      "ok": true,
+      "loginMs": 195
+     },
+     {
+      "name": "r9p4_3",
+      "ok": true,
+      "loginMs": 194
+     }
+    ],
+    "chunks": [
+     {
+      "name": "r9p4_0",
+      "count": 265,
+      "lastMs": 5158,
+      "timedOut": false
+     },
+     {
+      "name": "r9p4_1",
+      "count": 265,
+      "lastMs": 5253,
+      "timedOut": false
+     },
+     {
+      "name": "r9p4_2",
+      "count": 265,
+      "lastMs": 5252,
+      "timedOut": false
+     },
+     {
+      "name": "r9p4_3",
+      "count": 265,
+      "lastMs": 5207,
+      "timedOut": false
+     }
+    ],
+    "chat": {
+     "name": "r9p4_0",
+     "rtts": [
+      2,
+      3,
+      2,
+      4,
+      2
+     ],
+     "timeouts": 0,
+     "samples": [
+      {
+       "t": 1796408762916,
+       "rtt": 2
+      },
+      {
+       "t": 1796408763419,
+       "rtt": 3
+      },
+      {
+       "t": 1796408763923,
+       "rtt": 2
+      },
+      {
+       "t": 1796408764427,
+       "rtt": 4
+      },
+      {
+       "t": 1796408764933,
+       "rtt": 2
+      }
+     ]
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 99138,
+    "up": 19720,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 4,
+     "AppIn": 6959976,
+     "AppOut": 34313,
+     "WireOut": 99138,
+     "WireIn": 19720,
+     "LitRaw": 24783,
+     "LitGrouped": 401223,
+     "ZRaw": 422233,
+     "ZWire": 66749,
+     "RefChunks": 1511,
+     "RefBytes": 6533970,
+     "RefFrames": 1269,
+     "Frames": 6348,
+     "Writes": 2132,
+     "CacheInserts": 19,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 557344,
+     "Mallocs": 7366,
+     "HeapInuse": 516096,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 4,
+     "AppIn": 34313,
+     "AppOut": 6959976,
+     "WireOut": 19720,
+     "WireIn": 99138,
+     "LitRaw": 0,
+     "LitGrouped": 34313,
+     "ZRaw": 38742,
+     "ZWire": 15622,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 2773,
+     "Writes": 1366,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 605880,
+     "Mallocs": 7048,
+     "HeapInuse": 630784,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "botPackets": {
+    "r9p4_0": {
+     "packets": 5459,
+     "entityPackets": 4103,
+     "entities": 14
+    },
+    "r9p4_1": {
+     "packets": 5431,
+     "entityPackets": 4095,
+     "entities": 14
+    },
+    "r9p4_2": {
+     "packets": 5472,
+     "entityPackets": 4116,
+     "entities": 14
+    },
+    "r9p4_3": {
+     "packets": 5464,
+     "entityPackets": 4113,
+     "entities": 14
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 2.49,
+     "maxRssKiB": 1505520
+    },
+    "gateway": {
+     "cpuSec": 0.28,
+     "maxRssKiB": 21632
+    },
+    "origin": {
+     "cpuSec": 0.3,
+     "maxRssKiB": 21424
+    },
+    "shaper": {
+     "cpuSec": 0.17,
+     "maxRssKiB": 61296
+    },
+    "bots": {
+     "cpuSec": 4.1,
+     "maxRssKiB": 351936
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 1.5,
+      "min": 0.5,
+      "max": 3.1
+     },
+     "last10s": {
+      "avg": 1.7,
+      "min": 0.5,
+      "max": 3.8
+     },
+     "last1m": {
+      "avg": 1.5,
+      "min": 0.3,
+      "max": 23.5
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 57.25,
+    "load1": 4.78076171875
+   },
+   "diskFreeDeltaGiB": 0,
+   "events": []
+  },
+  {
+   "step": "B_players_8",
+   "durationMs": 24933,
+   "info": {
+    "logins": [
+     {
+      "name": "r9p8_0",
+      "ok": true,
+      "loginMs": 267
+     },
+     {
+      "name": "r9p8_1",
+      "ok": true,
+      "loginMs": 263
+     },
+     {
+      "name": "r9p8_2",
+      "ok": true,
+      "loginMs": 262
+     },
+     {
+      "name": "r9p8_3",
+      "ok": true,
+      "loginMs": 260
+     },
+     {
+      "name": "r9p8_4",
+      "ok": true,
+      "loginMs": 260
+     },
+     {
+      "name": "r9p8_5",
+      "ok": true,
+      "loginMs": 259
+     },
+     {
+      "name": "r9p8_6",
+      "ok": true,
+      "loginMs": 258
+     },
+     {
+      "name": "r9p8_7",
+      "ok": true,
+      "loginMs": 258
+     }
+    ],
+    "chunks": [
+     {
+      "name": "r9p8_0",
+      "count": 265,
+      "lastMs": 5321,
+      "timedOut": false
+     },
+     {
+      "name": "r9p8_1",
+      "count": 265,
+      "lastMs": 5320,
+      "timedOut": false
+     },
+     {
+      "name": "r9p8_2",
+      "count": 265,
+      "lastMs": 5322,
+      "timedOut": false
+     },
+     {
+      "name": "r9p8_3",
+      "count": 265,
+      "lastMs": 5319,
+      "timedOut": false
+     },
+     {
+      "name": "r9p8_4",
+      "count": 265,
+      "lastMs": 5325,
+      "timedOut": false
+     },
+     {
+      "name": "r9p8_5",
+      "count": 265,
+      "lastMs": 5328,
+      "timedOut": false
+     },
+     {
+      "name": "r9p8_6",
+      "count": 265,
+      "lastMs": 5365,
+      "timedOut": false
+     },
+     {
+      "name": "r9p8_7",
+      "count": 265,
+      "lastMs": 5365,
+      "timedOut": false
+     }
+    ],
+    "chat": {
+     "name": "r9p8_0",
+     "rtts": [
+      3,
+      1,
+      4,
+      3,
+      2
+     ],
+     "timeouts": 0,
+     "samples": [
+      {
+       "t": 1796408788974,
+       "rtt": 3
+      },
+      {
+       "t": 1796408789480,
+       "rtt": 1
+      },
+      {
+       "t": 1796408789983,
+       "rtt": 4
+      },
+      {
+       "t": 1796408790489,
+       "rtt": 3
+      },
+      {
+       "t": 1796408790993,
+       "rtt": 2
+      }
+     ]
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 183532,
+    "up": 37370,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 8,
+     "AppIn": 13974709,
+     "AppOut": 69501,
+     "WireOut": 183532,
+     "WireIn": 37370,
+     "LitRaw": 29118,
+     "LitGrouped": 1445736,
+     "ZRaw": 1494879,
+     "ZWire": 136712,
+     "RefChunks": 2941,
+     "RefBytes": 12499855,
+     "RefFrames": 2564,
+     "Frames": 15288,
+     "Writes": 4973,
+     "CacheInserts": 35,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 1,
+     "TotalAlloc": 1030160,
+     "Mallocs": 16526,
+     "HeapInuse": 13688832,
+     "Sys": 16384,
+     "PauseNs": 162375
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 8,
+     "AppIn": 69501,
+     "AppOut": 13974709,
+     "WireOut": 37370,
+     "WireIn": 183532,
+     "LitRaw": 0,
+     "LitGrouped": 69501,
+     "ZRaw": 78318,
+     "ZWire": 29228,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 5525,
+     "Writes": 2714,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 1,
+     "TotalAlloc": 1890016,
+     "Mallocs": 15516,
+     "HeapInuse": 172032,
+     "Sys": 4194304,
+     "PauseNs": 300125
+    }
+   },
+   "botPackets": {
+    "r9p8_0": {
+     "packets": 8057,
+     "entityPackets": 5524,
+     "entities": 16
+    },
+    "r9p8_1": {
+     "packets": 8229,
+     "entityPackets": 5584,
+     "entities": 16
+    },
+    "r9p8_2": {
+     "packets": 8043,
+     "entityPackets": 5520,
+     "entities": 16
+    },
+    "r9p8_3": {
+     "packets": 7934,
+     "entityPackets": 5516,
+     "entities": 16
+    },
+    "r9p8_4": {
+     "packets": 8163,
+     "entityPackets": 5540,
+     "entities": 16
+    },
+    "r9p8_5": {
+     "packets": 8186,
+     "entityPackets": 5558,
+     "entities": 16
+    },
+    "r9p8_6": {
+     "packets": 8058,
+     "entityPackets": 5520,
+     "entities": 16
+    },
+    "r9p8_7": {
+     "packets": 7863,
+     "entityPackets": 5515,
+     "entities": 16
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 3.74,
+     "maxRssKiB": 1506896
+    },
+    "gateway": {
+     "cpuSec": 0.5,
+     "maxRssKiB": 23200
+    },
+    "origin": {
+     "cpuSec": 0.53,
+     "maxRssKiB": 22608
+    },
+    "shaper": {
+     "cpuSec": 0.27,
+     "maxRssKiB": 61888
+    },
+    "bots": {
+     "cpuSec": 4.53,
+     "maxRssKiB": 563184
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 1.8,
+      "min": 0.7,
+      "max": 4.2
+     },
+     "last10s": {
+      "avg": 2,
+      "min": 0.7,
+      "max": 9
+     },
+     "last1m": {
+      "avg": 1.9,
+      "min": 0.4,
+      "max": 45.2
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 63.31,
+    "load1": 4.95458984375
+   },
+   "diskFreeDeltaGiB": 0,
+   "events": []
+  },
+  {
+   "step": "C_high_frequency",
+   "durationMs": 17984,
+   "info": {
+    "blocks": {
+     "name": "r9c1",
+     "place": [
+      3,
+      1,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      1,
+      2,
+      1
+     ],
+     "break": [
+      2,
+      2,
+      3,
+      3,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "failures": 1,
+     "why": [
+      "place not confirmed"
+     ]
+    },
+    "inventory": {
+     "name": "r9c2",
+     "times": [
+      2,
+      1,
+      1,
+      2,
+      2,
+      4,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      4,
+      3,
+      2,
+      1,
+      2,
+      7,
+      2
+     ],
+     "failures": 0
+    },
+    "chat": {
+     "name": "r9c3",
+     "rtts": [
+      3,
+      2,
+      2,
+      3,
+      3,
+      8,
+      2,
+      9,
+      3,
+      6,
+      2,
+      4,
+      6,
+      1,
+      2
+     ],
+     "timeouts": 0,
+     "samples": [
+      {
+       "t": 1796408804937,
+       "rtt": 3
+      },
+      {
+       "t": 1796408805641,
+       "rtt": 2
+      },
+      {
+       "t": 1796408806345,
+       "rtt": 2
+      },
+      {
+       "t": 1796408807049,
+       "rtt": 3
+      },
+      {
+       "t": 1796408807754,
+       "rtt": 3
+      },
+      {
+       "t": 1796408808457,
+       "rtt": 8
+      },
+      {
+       "t": 1796408809167,
+       "rtt": 2
+      },
+      {
+       "t": 1796408809872,
+       "rtt": 9
+      },
+      {
+       "t": 1796408810582,
+       "rtt": 3
+      },
+      {
+       "t": 1796408811287,
+       "rtt": 6
+      },
+      {
+       "t": 1796408811995,
+       "rtt": 2
+      },
+      {
+       "t": 1796408812699,
+       "rtt": 4
+      },
+      {
+       "t": 1796408813405,
+       "rtt": 6
+      },
+      {
+       "t": 1796408814111,
+       "rtt": 1
+      },
+      {
+       "t": 1796408814813,
+       "rtt": 2
+      }
+     ]
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 394342,
+    "up": 12639,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 4343707,
+     "AppOut": 14006,
+     "WireOut": 394342,
+     "WireIn": 12639,
+     "LitRaw": 78979,
+     "LitGrouped": 3355395,
+     "ZRaw": 3364716,
+     "ZWire": 310537,
+     "RefChunks": 239,
+     "RefBytes": 909333,
+     "RefFrames": 212,
+     "Frames": 3405,
+     "Writes": 1098,
+     "CacheInserts": 51,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 185456,
+     "Mallocs": 3510,
+     "HeapInuse": 139264,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 14006,
+     "AppOut": 4343707,
+     "WireOut": 12639,
+     "WireIn": 394342,
+     "LitRaw": 0,
+     "LitGrouped": 14006,
+     "ZRaw": 15958,
+     "ZWire": 10845,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 1204,
+     "Writes": 598,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 3725088,
+     "Mallocs": 4240,
+     "HeapInuse": 3710976,
+     "Sys": 4194304,
+     "PauseNs": 0
+    }
+   },
+   "botPackets": {
+    "r9c1": {
+     "packets": 72322,
+     "entityPackets": 71921,
+     "entities": 8
+    },
+    "r9c2": {
+     "packets": 72390,
+     "entityPackets": 71909,
+     "entities": 8
+    },
+    "r9c3": {
+     "packets": 72340,
+     "entityPackets": 71929,
+     "entities": 8
+    },
+    "r9c4": {
+     "packets": 72498,
+     "entityPackets": 71720,
+     "entities": 8
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 4.21,
+     "maxRssKiB": 1515040
+    },
+    "gateway": {
+     "cpuSec": 0.19,
+     "maxRssKiB": 29024
+    },
+    "origin": {
+     "cpuSec": 0.28,
+     "maxRssKiB": 23088
+    },
+    "shaper": {
+     "cpuSec": 0.11,
+     "maxRssKiB": 62432
+    },
+    "bots": {
+     "cpuSec": 2.15,
+     "maxRssKiB": 594080
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 2.5,
+      "min": 1,
+      "max": 5.5
+     },
+     "last10s": {
+      "avg": 2.5,
+      "min": 1,
+      "max": 5.5
+     },
+     "last1m": {
+      "avg": 2.5,
+      "min": 0.5,
+      "max": 45.2
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 65.66,
+    "load1": 4.3662109375
+   },
+   "diskFreeDeltaGiB": -0.001,
+   "events": []
+  }
+ ],
+ "run": 9,
+ "prefix": "r9",
+ "startedAt": "2026-12-04T18:23:02.569Z",
+ "port": 25587,
+ "expectBots": 4,
+ "fcnProblems": {
+  "gatewayWarnErr": 0,
+  "originWarnErr": 0
+ },
+ "configs": {
+  "gwCfg": "gateway:\n  listen: \"127.0.0.1:25587\"\n  origin_addr: \"127.0.0.1:17720\"\n  mode: \"v4\"\n  chunk_size: 4096\n  cache_bytes: 67108864\n  cache_resume: false\n",
+  "orCfg": "origin:\n  listen: \"127.0.0.1:17710\"\n  target_addr: \"127.0.0.1:25610\"\n  chunk_size: 4096\n  cache_bytes: 67108864\n  cache_resume: false\n"
+ }
+}

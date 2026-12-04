@@ -1,0 +1,588 @@
+{
+ "plan": "rates",
+ "rep": 2,
+ "mode": "v4",
+ "rate": 625000,
+ "label": "rates 625000 rep2 v4",
+ "fcn": true,
+ "steps": [
+  {
+   "step": "D1_join_load_vd8",
+   "durationMs": 15923,
+   "info": {
+    "login": {
+     "name": "r28a",
+     "ok": true,
+     "loginMs": 397
+    },
+    "chunks": {
+     "name": "r28a",
+     "count": 401,
+     "lastMs": 6982,
+     "timedOut": false
+    },
+    "chat": {
+     "name": "r28a",
+     "rtts": [
+      2,
+      4,
+      7,
+      8,
+      2,
+      2,
+      38,
+      2,
+      3,
+      2
+     ],
+     "timeouts": 0,
+     "samples": [
+      {
+       "t": 1796414632954,
+       "rtt": 2
+      },
+      {
+       "t": 1796414633956,
+       "rtt": 4
+      },
+      {
+       "t": 1796414634960,
+       "rtt": 7
+      },
+      {
+       "t": 1796414635968,
+       "rtt": 8
+      },
+      {
+       "t": 1796414636977,
+       "rtt": 2
+      },
+      {
+       "t": 1796414637980,
+       "rtt": 2
+      },
+      {
+       "t": 1796414638983,
+       "rtt": 38
+      },
+      {
+       "t": 1796414640022,
+       "rtt": 2
+      },
+      {
+       "t": 1796414641024,
+       "rtt": 3
+      },
+      {
+       "t": 1796414642028,
+       "rtt": 2
+      }
+     ]
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 2288620,
+    "up": 1104,
+    "conns": 1,
+    "maxQueueMs": 36.294399999999996
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 2288710,
+     "AppOut": 1248,
+     "WireOut": 2288555,
+     "WireIn": 1064,
+     "LitRaw": 2285104,
+     "LitGrouped": 3606,
+     "ZRaw": 3794,
+     "ZWire": 1582,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 539,
+     "Writes": 166,
+     "CacheInserts": 428,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 1,
+     "TotalAlloc": 4077640,
+     "Mallocs": 1661,
+     "HeapInuse": 4366336,
+     "Sys": 5046272,
+     "PauseNs": 69166
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 1248,
+     "AppOut": 2288710,
+     "WireOut": 1064,
+     "WireIn": 2288555,
+     "LitRaw": 0,
+     "LitGrouped": 1248,
+     "ZRaw": 1571,
+     "ZWire": 806,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 172,
+     "Writes": 86,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 1,
+     "TotalAlloc": 3877888,
+     "Mallocs": 1390,
+     "HeapInuse": 4235264,
+     "Sys": 4784128,
+     "PauseNs": 58083
+    }
+   },
+   "botPackets": {
+    "r28a": {
+     "packets": 512,
+     "entityPackets": 4,
+     "entities": 1
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 1.29,
+     "maxRssKiB": 1422800
+    },
+    "gateway": {
+     "cpuSec": 0.12,
+     "maxRssKiB": 11632
+    },
+    "origin": {
+     "cpuSec": 0.03,
+     "maxRssKiB": 11760
+    },
+    "shaper": {
+     "cpuSec": 0.13,
+     "maxRssKiB": 53712
+    },
+    "bots": {
+     "cpuSec": 1.63,
+     "maxRssKiB": 223424
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.9,
+      "min": 0.3,
+      "max": 3.5
+     },
+     "last10s": {
+      "avg": 0.9,
+      "min": 0.3,
+      "max": 3.6
+     },
+     "last1m": {
+      "avg": 1,
+      "min": 0.3,
+      "max": 46.4
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 60.73,
+    "load1": 3.763671875
+   },
+   "diskFreeDeltaGiB": 0,
+   "events": []
+  },
+  {
+   "step": "D2_reconnect_vd8",
+   "durationMs": 15576,
+   "info": {
+    "login": {
+     "name": "r28a",
+     "ok": true,
+     "loginMs": 130
+    },
+    "chunks": {
+     "name": "r28a",
+     "count": 401,
+     "lastMs": 6589,
+     "timedOut": false
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 23816,
+    "up": 687,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 2287951,
+     "AppOut": 765,
+     "WireOut": 23816,
+     "WireIn": 687,
+     "LitRaw": 19225,
+     "LitGrouped": 1679,
+     "ZRaw": 5219,
+     "ZWire": 4100,
+     "RefChunks": 425,
+     "RefBytes": 2267047,
+     "RefFrames": 390,
+     "Frames": 599,
+     "Writes": 158,
+     "CacheInserts": 3,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 118032,
+     "Mallocs": 850,
+     "HeapInuse": 131072,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 1,
+     "AppIn": 765,
+     "AppOut": 2287951,
+     "WireOut": 687,
+     "WireIn": 23816,
+     "LitRaw": 0,
+     "LitGrouped": 765,
+     "ZRaw": 1049,
+     "ZWire": 465,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 148,
+     "Writes": 74,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 54416,
+     "Mallocs": 818,
+     "HeapInuse": 114688,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "botPackets": {
+    "r28a": {
+     "packets": 499,
+     "entityPackets": 0,
+     "entities": 0
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 2.64,
+     "maxRssKiB": 1508240
+    },
+    "gateway": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 11856
+    },
+    "origin": {
+     "cpuSec": 0.03,
+     "maxRssKiB": 11936
+    },
+    "shaper": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 53728
+    },
+    "bots": {
+     "cpuSec": 1.03,
+     "maxRssKiB": 237296
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.9,
+      "min": 0.4,
+      "max": 1.9
+     },
+     "last10s": {
+      "avg": 1,
+      "min": 0.4,
+      "max": 3.1
+     },
+     "last1m": {
+      "avg": 1,
+      "min": 0.3,
+      "max": 16.2
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 72.37,
+    "load1": 3.744140625
+   },
+   "diskFreeDeltaGiB": -0.001,
+   "events": [
+    {
+     "t": 1796414649605,
+     "name": "r28a",
+     "type": "end",
+     "reason": "disconnect.quitting",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "step": "D3_interactive",
+   "durationMs": 11019,
+   "info": {
+    "blocks": {
+     "name": "r28a",
+     "place": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "break": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "failures": 0,
+     "why": []
+    },
+    "inventory": {
+     "name": "r28a",
+     "times": [
+      2,
+      2,
+      4,
+      2,
+      3,
+      3,
+      3,
+      2,
+      4,
+      1
+     ],
+     "failures": 0
+    },
+    "chat": {
+     "name": "r28a",
+     "rtts": [
+      1,
+      2,
+      2,
+      3,
+      2,
+      4,
+      1,
+      3,
+      1,
+      2
+     ],
+     "timeouts": 0,
+     "samples": [
+      {
+       "t": 1796414670858,
+       "rtt": 1
+      },
+      {
+       "t": 1796414671362,
+       "rtt": 2
+      },
+      {
+       "t": 1796414671867,
+       "rtt": 2
+      },
+      {
+       "t": 1796414672370,
+       "rtt": 3
+      },
+      {
+       "t": 1796414672874,
+       "rtt": 2
+      },
+      {
+       "t": 1796414673378,
+       "rtt": 4
+      },
+      {
+       "t": 1796414673883,
+       "rtt": 1
+      },
+      {
+       "t": 1796414674384,
+       "rtt": 3
+      },
+      {
+       "t": 1796414674887,
+       "rtt": 1
+      },
+      {
+       "t": 1796414675390,
+       "rtt": 2
+      }
+     ]
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 2184,
+    "up": 889,
+    "conns": 0,
+    "maxQueueMs": 0
+   },
+   "origin": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 6290,
+     "AppOut": 1736,
+     "WireOut": 2184,
+     "WireIn": 889,
+     "LitRaw": 295,
+     "LitGrouped": 3340,
+     "ZRaw": 3629,
+     "ZWire": 1647,
+     "RefChunks": 9,
+     "RefBytes": 2655,
+     "RefFrames": 9,
+     "Frames": 159,
+     "Writes": 80,
+     "CacheInserts": 1,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 11016,
+     "Mallocs": 266,
+     "HeapInuse": 0,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "gateway": {
+    "tunnel": {
+     "Streams": 0,
+     "AppIn": 1736,
+     "AppOut": 6290,
+     "WireOut": 889,
+     "WireIn": 2184,
+     "LitRaw": 0,
+     "LitGrouped": 1736,
+     "ZRaw": 1988,
+     "ZWire": 655,
+     "RefChunks": 0,
+     "RefBytes": 0,
+     "RefFrames": 0,
+     "Frames": 160,
+     "Writes": 78,
+     "CacheInserts": 0,
+     "CacheEvicts": 0
+    },
+    "runtime": {
+     "NumGC": 0,
+     "TotalAlloc": 7008,
+     "Mallocs": 261,
+     "HeapInuse": 16384,
+     "Sys": 0,
+     "PauseNs": 0
+    }
+   },
+   "botPackets": {
+    "r28a": {
+     "packets": 152,
+     "entityPackets": 50,
+     "entities": 0
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 0.48,
+     "maxRssKiB": 1488112
+    },
+    "gateway": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 11904
+    },
+    "origin": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 12032
+    },
+    "shaper": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 52512
+    },
+    "bots": {
+     "cpuSec": 0.14,
+     "maxRssKiB": 240576
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.9,
+      "min": 0.3,
+      "max": 2.9
+     },
+     "last10s": {
+      "avg": 1,
+      "min": 0.3,
+      "max": 5.1
+     },
+     "last1m": {
+      "avg": 1,
+      "min": 0.3,
+      "max": 16.2
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 69.25,
+    "load1": 3.548828125
+   },
+   "diskFreeDeltaGiB": -0.001,
+   "events": []
+  }
+ ],
+ "run": 28,
+ "prefix": "r28",
+ "startedAt": "2026-12-04T20:03:51.075Z",
+ "port": 25587,
+ "expectBots": 1,
+ "fcnProblems": {
+  "gatewayWarnErr": 0,
+  "originWarnErr": 0
+ },
+ "configs": {
+  "gwCfg": "gateway:\n  listen: \"127.0.0.1:25587\"\n  origin_addr: \"127.0.0.1:17720\"\n  mode: \"v4\"\n  chunk_size: 4096\n  cache_bytes: 67108864\n  cache_resume: false\n",
+  "orCfg": "origin:\n  listen: \"127.0.0.1:17710\"\n  target_addr: \"127.0.0.1:25610\"\n  chunk_size: 4096\n  cache_bytes: 67108864\n  cache_resume: false\n"
+ }
+}

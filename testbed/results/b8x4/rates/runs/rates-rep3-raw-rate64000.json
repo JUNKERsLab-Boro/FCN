@@ -1,0 +1,533 @@
+{
+ "plan": "rates",
+ "rep": 3,
+ "mode": "raw",
+ "rate": 64000,
+ "label": "rates 64000 rep3 raw",
+ "fcn": false,
+ "steps": [
+  {
+   "step": "D1_join_load_vd8",
+   "durationMs": 67918,
+   "info": {
+    "login": {
+     "name": "r67a",
+     "ok": true,
+     "loginMs": 665
+    },
+    "chunks": {
+     "name": "r67a",
+     "count": 401,
+     "lastMs": 36232,
+     "timedOut": false
+    },
+    "chat": {
+     "name": "r67a",
+     "rtts": [
+      1,
+      2229,
+      3,
+      2,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      2,
+      2,
+      2
+     ],
+     "timeouts": 2,
+     "samples": [
+      {
+       "t": 1796417800821,
+       "rtt": 1
+      },
+      {
+       "t": 1796417801823,
+       "rtt": 2229
+      },
+      {
+       "t": 1796417805052,
+       "rtt": null
+      },
+      {
+       "t": 1796417821055,
+       "rtt": null
+      },
+      {
+       "t": 1796417837058,
+       "rtt": 3
+      },
+      {
+       "t": 1796417838062,
+       "rtt": 2
+      },
+      {
+       "t": 1796417839065,
+       "rtt": 1
+      },
+      {
+       "t": 1796417840068,
+       "rtt": 2
+      },
+      {
+       "t": 1796417841071,
+       "rtt": 2
+      },
+      {
+       "t": 1796417842074,
+       "rtt": 2
+      },
+      {
+       "t": 1796417843076,
+       "rtt": 2
+      },
+      {
+       "t": 1796417844080,
+       "rtt": 2
+      },
+      {
+       "t": 1796417845084,
+       "rtt": 2
+      },
+      {
+       "t": 1796417846086,
+       "rtt": 2
+      },
+      {
+       "t": 1796417847088,
+       "rtt": 2
+      },
+      {
+       "t": 1796417848091,
+       "rtt": 2
+      },
+      {
+       "t": 1796417849094,
+       "rtt": 2
+      },
+      {
+       "t": 1796417850096,
+       "rtt": 2
+      },
+      {
+       "t": 1796417851099,
+       "rtt": 2
+      },
+      {
+       "t": 1796417852102,
+       "rtt": 2
+      },
+      {
+       "t": 1796417853105,
+       "rtt": 1
+      },
+      {
+       "t": 1796417854108,
+       "rtt": 2
+      },
+      {
+       "t": 1796417855110,
+       "rtt": 2
+      },
+      {
+       "t": 1796417856114,
+       "rtt": 2
+      },
+      {
+       "t": 1796417857118,
+       "rtt": 2
+      },
+      {
+       "t": 1796417858121,
+       "rtt": 2
+      },
+      {
+       "t": 1796417859126,
+       "rtt": 2
+      },
+      {
+       "t": 1796417860130,
+       "rtt": 2
+      },
+      {
+       "t": 1796417861135,
+       "rtt": 1
+      },
+      {
+       "t": 1796417862139,
+       "rtt": 2
+      },
+      {
+       "t": 1796417863143,
+       "rtt": 2
+      },
+      {
+       "t": 1796417864147,
+       "rtt": 2
+      }
+     ]
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 2297144,
+    "up": 4409,
+    "conns": 1,
+    "maxQueueMs": 1151.046875,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "origin": null,
+   "gateway": null,
+   "botPackets": {
+    "r67a": {
+     "packets": 636,
+     "entityPackets": 3,
+     "entities": 1
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 2.31,
+     "maxRssKiB": 1109280
+    },
+    "gateway": {
+     "cpuSec": 0,
+     "maxRssKiB": 12048
+    },
+    "origin": {
+     "cpuSec": 0,
+     "maxRssKiB": 9968
+    },
+    "shaper": {
+     "cpuSec": 1.17,
+     "maxRssKiB": 58160
+    },
+    "bots": {
+     "cpuSec": 4.02,
+     "maxRssKiB": 207376
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.6,
+      "min": 0.2,
+      "max": 1.2
+     },
+     "last10s": {
+      "avg": 0.6,
+      "min": 0.1,
+      "max": 1.6
+     },
+     "last1m": {
+      "avg": 0.6,
+      "min": 0.1,
+      "max": 1.9
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 78.32,
+    "load1": 2.53857421875
+   },
+   "diskFreeDeltaGiB": -0.005,
+   "events": []
+  },
+  {
+   "step": "D2_reconnect_vd8",
+   "durationMs": 44971,
+   "info": {
+    "login": {
+     "name": "r67a",
+     "ok": true,
+     "loginMs": 489
+    },
+    "chunks": {
+     "name": "r67a",
+     "count": 401,
+     "lastMs": 35983,
+     "timedOut": false
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 2294026,
+    "up": 1868,
+    "conns": 1,
+    "maxQueueMs": 68.15625,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "origin": null,
+   "gateway": null,
+   "botPackets": {
+    "r67a": {
+     "packets": 559,
+     "entityPackets": 1,
+     "entities": 0
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 1.51,
+     "maxRssKiB": 1110176
+    },
+    "gateway": {
+     "cpuSec": 0,
+     "maxRssKiB": 12048
+    },
+    "origin": {
+     "cpuSec": 0,
+     "maxRssKiB": 9968
+    },
+    "shaper": {
+     "cpuSec": 1.03,
+     "maxRssKiB": 60544
+    },
+    "bots": {
+     "cpuSec": 2.91,
+     "maxRssKiB": 217136
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.7,
+      "min": 0.2,
+      "max": 1.2
+     },
+     "last10s": {
+      "avg": 0.6,
+      "min": 0.2,
+      "max": 1.7
+     },
+     "last1m": {
+      "avg": 0.7,
+      "min": 0.1,
+      "max": 10.2
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 79.5,
+    "load1": 2.7900390625
+   },
+   "diskFreeDeltaGiB": -0.004,
+   "events": [
+    {
+     "t": 1796417869191,
+     "name": "r67a",
+     "type": "end",
+     "reason": "disconnect.quitting",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "step": "D3_interactive",
+   "durationMs": 11019,
+   "info": {
+    "blocks": {
+     "name": "r67a",
+     "place": [
+      3,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "break": [
+      2,
+      2,
+      0,
+      1,
+      2,
+      1,
+      2,
+      1
+     ],
+     "failures": 0,
+     "why": []
+    },
+    "inventory": {
+     "name": "r67a",
+     "times": [
+      1,
+      2,
+      2,
+      1,
+      3,
+      1,
+      1,
+      3,
+      3,
+      3
+     ],
+     "failures": 0
+    },
+    "chat": {
+     "name": "r67a",
+     "rtts": [
+      1,
+      1,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      1,
+      1
+     ],
+     "timeouts": 0,
+     "samples": [
+      {
+       "t": 1796417919840,
+       "rtt": 1
+      },
+      {
+       "t": 1796417920343,
+       "rtt": 1
+      },
+      {
+       "t": 1796417920846,
+       "rtt": 2
+      },
+      {
+       "t": 1796417921350,
+       "rtt": 2
+      },
+      {
+       "t": 1796417921854,
+       "rtt": 1
+      },
+      {
+       "t": 1796417922357,
+       "rtt": 1
+      },
+      {
+       "t": 1796417922859,
+       "rtt": 2
+      },
+      {
+       "t": 1796417923363,
+       "rtt": 2
+      },
+      {
+       "t": 1796417923867,
+       "rtt": 1
+      },
+      {
+       "t": 1796417924370,
+       "rtt": 1
+      }
+     ]
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 6276,
+    "up": 1752,
+    "conns": 0,
+    "maxQueueMs": 0,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "origin": null,
+   "gateway": null,
+   "botPackets": {
+    "r67a": {
+     "packets": 154,
+     "entityPackets": 50,
+     "entities": 0
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 0.36,
+     "maxRssKiB": 1105488
+    },
+    "gateway": {
+     "cpuSec": 0,
+     "maxRssKiB": 12048
+    },
+    "origin": {
+     "cpuSec": 0,
+     "maxRssKiB": 9968
+    },
+    "shaper": {
+     "cpuSec": 0.01,
+     "maxRssKiB": 60544
+    },
+    "bots": {
+     "cpuSec": 0.14,
+     "maxRssKiB": 217248
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.6,
+      "min": 0.2,
+      "max": 1.8
+     },
+     "last10s": {
+      "avg": 0.7,
+      "min": 0.2,
+      "max": 3.7
+     },
+     "last1m": {
+      "avg": 0.7,
+      "min": 0.2,
+      "max": 10.2
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 83.93,
+    "load1": 2.67529296875
+   },
+   "diskFreeDeltaGiB": 0,
+   "events": []
+  }
+ ],
+ "run": 67,
+ "prefix": "r67",
+ "startedAt": "2026-12-04T20:56:38.779Z",
+ "port": 25620,
+ "expectBots": 1,
+ "configs": null
+}

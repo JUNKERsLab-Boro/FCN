@@ -1,0 +1,286 @@
+{
+ "id": "smokeD2",
+ "plan": "smokeD",
+ "reps": 1,
+ "modes": [
+  "v3"
+ ],
+ "rates": [
+  64000
+ ],
+ "maxBots": 8,
+ "command": "/opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/run.mjs --plan smokeD --modes v3 --rates 64000 --id smokeD2",
+ "seed": "20261205",
+ "world": "b8x4-world",
+ "ports": {
+  "paper": 25610,
+  "gateway": 25587,
+  "origin": 17710,
+  "shaperRaw": 25620,
+  "shaperTunnel": 17720
+ },
+ "limits": {
+  "startFreeGiB": 15,
+  "stopFreeGiB": 10,
+  "haltFreeGiB": 3,
+  "maxDiskDropGiB": 3,
+  "maxWorldGiB": 2,
+  "maxSwapGrowMiB": 1024,
+  "minIdlePct": 10,
+  "idleSamples": 5,
+  "maxLoad1": 14,
+  "minTps": 15,
+  "tpsSamples": 3,
+  "paperHeap": "2G",
+  "paperCpus": 4,
+  "goProcs": 2
+ },
+ "processes": [
+  {
+   "name": "paper",
+   "pid": 82422,
+   "ports": [
+    25610
+   ],
+   "cmd": "nice -n 10 taskpolicy -d utility /opt/homebrew/opt/openjdk@21/bin/java -Xms1G -Xmx2G -XX:ActiveProcessorCount=4 -XX:+UseG1GC -jar paper.jar --nogui",
+   "startedAt": "2026-12-04T17:44:04.732Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 82833,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 0",
+   "startedAt": "2026-12-04T17:44:16.859Z"
+  },
+  {
+   "name": "bots",
+   "pid": 82840,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T17:44:16.962Z"
+  },
+  {
+   "name": "origin",
+   "pid": 84612,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.2H3wsj/tmp/b8x4-run-2/origin.yaml",
+   "startedAt": "2026-12-04T17:45:11.903Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 84619,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.2H3wsj/tmp/b8x4-run-2/gateway.yaml",
+   "startedAt": "2026-12-04T17:45:11.904Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 84626,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 64000",
+   "startedAt": "2026-12-04T17:45:11.905Z"
+  },
+  {
+   "name": "bots",
+   "pid": 84633,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T17:45:12.008Z"
+  }
+ ],
+ "startedAt": "2026-12-04T17:44:04.731Z",
+ "endedAt": "2026-12-04T17:47:22.277Z",
+ "host": {
+  "cpus": 8,
+  "cpuModel": "Apple M1",
+  "memGiB": 16,
+  "os": "Darwin 25.6.0",
+  "node": "v26.5.0"
+ },
+ "safetyStop": null,
+ "safetyBaseline": {
+  "t": 1796406244729,
+  "freeGiB": 17.109405517578125,
+  "pressure": 1,
+  "swapUsedMiB": 0,
+  "load1": 3.87060546875
+ },
+ "safetySamples": [
+  {
+   "t": 1796406246735,
+   "freeGiB": 17.10934066772461,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.87060546875,
+   "idle": 41.99
+  },
+  {
+   "t": 1796406256738,
+   "freeGiB": 17.10598373413086,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.11767578125,
+   "idle": 44.93
+  },
+  {
+   "t": 1796406266744,
+   "freeGiB": 17.105621337890625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.93896484375,
+   "idle": 62.3
+  },
+  {
+   "t": 1796406276750,
+   "freeGiB": 17.109580993652344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.71435546875,
+   "idle": 73.21
+  },
+  {
+   "t": 1796406286760,
+   "freeGiB": 17.109695434570312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7578125,
+   "idle": 76.7
+  },
+  {
+   "t": 1796406296766,
+   "freeGiB": 17.109657287597656,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.63427734375,
+   "idle": 68.83
+  },
+  {
+   "t": 1796406306768,
+   "freeGiB": 17.107730865478516,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.54248046875,
+   "idle": 57.43
+  },
+  {
+   "t": 1796406316772,
+   "freeGiB": 17.107967376708984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.619140625,
+   "idle": 69.67
+  },
+  {
+   "t": 1796406326775,
+   "freeGiB": 17.10971450805664,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.603515625,
+   "idle": 54.42
+  },
+  {
+   "t": 1796406336833,
+   "freeGiB": 17.109424591064453,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.65771484375,
+   "idle": 66.59
+  },
+  {
+   "t": 1796406346827,
+   "freeGiB": 17.108829498291016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7900390625,
+   "idle": 63.8
+  },
+  {
+   "t": 1796406356833,
+   "freeGiB": 17.106712341308594,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.96923828125,
+   "idle": 49.37
+  },
+  {
+   "t": 1796406366835,
+   "freeGiB": 17.09870147705078,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.89990234375,
+   "idle": 70.7
+  },
+  {
+   "t": 1796406376846,
+   "freeGiB": 17.098400115966797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.6875,
+   "idle": 60.93
+  },
+  {
+   "t": 1796406386850,
+   "freeGiB": 17.097240447998047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.72216796875,
+   "idle": 78.61
+  },
+  {
+   "t": 1796406396855,
+   "freeGiB": 17.09708023071289,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.54345703125,
+   "idle": 61.65
+  },
+  {
+   "t": 1796406406859,
+   "freeGiB": 17.097164154052734,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.77294921875,
+   "idle": 72.12
+  },
+  {
+   "t": 1796406416862,
+   "freeGiB": 17.098987579345703,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.97412109375,
+   "idle": 71.42
+  },
+  {
+   "t": 1796406426867,
+   "freeGiB": 17.09833526611328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.8173828125,
+   "idle": 66.2
+  },
+  {
+   "t": 1796406436874,
+   "freeGiB": 17.10665512084961,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.91845703125,
+   "idle": 67.76
+  }
+ ],
+ "worldGiB": {
+  "before": 0.077,
+  "after": 0.077
+ },
+ "freeGiB": {
+  "start": 17.11,
+  "end": 17.11
+ }
+}

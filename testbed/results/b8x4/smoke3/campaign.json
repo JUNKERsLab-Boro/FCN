@@ -1,0 +1,290 @@
+{
+ "id": "smoke3",
+ "plan": "smoke",
+ "reps": 1,
+ "modes": [
+  "v4"
+ ],
+ "rates": [
+  12500000,
+  1250000,
+  625000,
+  125000,
+  64000
+ ],
+ "maxBots": 8,
+ "command": "/opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/run.mjs --plan smoke --modes v4 --id smoke3",
+ "seed": "20261205",
+ "world": "b8x4-world",
+ "ports": {
+  "paper": 25610,
+  "gateway": 25587,
+  "origin": 17710,
+  "shaperRaw": 25620,
+  "shaperTunnel": 17720
+ },
+ "limits": {
+  "startFreeGiB": 15,
+  "stopFreeGiB": 10,
+  "haltFreeGiB": 3,
+  "maxDiskDropGiB": 3,
+  "maxWorldGiB": 2,
+  "maxSwapGrowMiB": 1024,
+  "minIdlePct": 10,
+  "idleSamples": 5,
+  "maxLoad1": 14,
+  "minTps": 15,
+  "tpsSamples": 3,
+  "paperHeap": "2G",
+  "paperCpus": 4,
+  "goProcs": 2
+ },
+ "processes": [
+  {
+   "name": "paper",
+   "pid": 67988,
+   "ports": [
+    25610
+   ],
+   "cmd": "nice -n 10 taskpolicy -d utility /opt/homebrew/opt/openjdk@21/bin/java -Xms1G -Xmx2G -XX:ActiveProcessorCount=4 -XX:+UseG1GC -jar paper.jar --nogui",
+   "startedAt": "2026-12-04T17:36:30.454Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 68297,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 0",
+   "startedAt": "2026-12-04T17:36:39.611Z"
+  },
+  {
+   "name": "bots",
+   "pid": 68304,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T17:36:39.713Z"
+  },
+  {
+   "name": "origin",
+   "pid": 70094,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.CrThVR/tmp/b8x4-run-2/origin.yaml",
+   "startedAt": "2026-12-04T17:37:34.934Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 70101,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.CrThVR/tmp/b8x4-run-2/gateway.yaml",
+   "startedAt": "2026-12-04T17:37:34.935Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 70108,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 0",
+   "startedAt": "2026-12-04T17:37:34.936Z"
+  },
+  {
+   "name": "bots",
+   "pid": 70120,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-04T17:37:35.040Z"
+  }
+ ],
+ "startedAt": "2026-12-04T17:36:30.453Z",
+ "endedAt": "2026-12-04T17:39:52.901Z",
+ "host": {
+  "cpus": 8,
+  "cpuModel": "Apple M1",
+  "memGiB": 16,
+  "os": "Darwin 25.6.0",
+  "node": "v26.5.0"
+ },
+ "safetyStop": null,
+ "safetyBaseline": {
+  "t": 1796405790450,
+  "freeGiB": 17.164161682128906,
+  "pressure": 1,
+  "swapUsedMiB": 0,
+  "load1": 4.0068359375
+ },
+ "safetySamples": [
+  {
+   "t": 1796405792458,
+   "freeGiB": 17.163803100585938,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.0068359375,
+   "idle": 38.31
+  },
+  {
+   "t": 1796405802460,
+   "freeGiB": 17.161972045898438,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.6201171875,
+   "idle": 48.48
+  },
+  {
+   "t": 1796405812474,
+   "freeGiB": 17.160907745361328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.69091796875,
+   "idle": 50.11
+  },
+  {
+   "t": 1796405822482,
+   "freeGiB": 17.159923553466797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.12548828125,
+   "idle": 50.58
+  },
+  {
+   "t": 1796405832479,
+   "freeGiB": 17.159774780273438,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.33935546875,
+   "idle": 47.27
+  },
+  {
+   "t": 1796405842483,
+   "freeGiB": 17.159725189208984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.64892578125,
+   "idle": 68.64
+  },
+  {
+   "t": 1796405852484,
+   "freeGiB": 17.159061431884766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.32763671875,
+   "idle": 61.93
+  },
+  {
+   "t": 1796405862491,
+   "freeGiB": 17.157455444335938,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.8310546875,
+   "idle": 60.36
+  },
+  {
+   "t": 1796405872497,
+   "freeGiB": 17.15762710571289,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.6162109375,
+   "idle": 63.2
+  },
+  {
+   "t": 1796405882501,
+   "freeGiB": 17.144493103027344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.2197265625,
+   "idle": 57.44
+  },
+  {
+   "t": 1796405892512,
+   "freeGiB": 17.144126892089844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.0986328125,
+   "idle": 61.56
+  },
+  {
+   "t": 1796405902513,
+   "freeGiB": 17.14397430419922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.99658203125,
+   "idle": 69.89
+  },
+  {
+   "t": 1796405912519,
+   "freeGiB": 17.147647857666016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.7626953125,
+   "idle": 74.51
+  },
+  {
+   "t": 1796405922526,
+   "freeGiB": 17.147655487060547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.57763671875,
+   "idle": 74.44
+  },
+  {
+   "t": 1796405932523,
+   "freeGiB": 17.147140502929688,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.18115234375,
+   "idle": 70.42
+  },
+  {
+   "t": 1796405942535,
+   "freeGiB": 17.14678955078125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.92529296875,
+   "idle": 70.3
+  },
+  {
+   "t": 1796405952534,
+   "freeGiB": 17.147335052490234,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.93017578125,
+   "idle": 66.43
+  },
+  {
+   "t": 1796405962540,
+   "freeGiB": 17.147045135498047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.86669921875,
+   "idle": 48.32
+  },
+  {
+   "t": 1796405972548,
+   "freeGiB": 17.14483642578125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.107421875,
+   "idle": 51.33
+  },
+  {
+   "t": 1796405982548,
+   "freeGiB": 17.145099639892578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.484375,
+   "idle": 56.86
+  }
+ ],
+ "worldGiB": {
+  "before": 0.077,
+  "after": 0.077
+ },
+ "freeGiB": {
+  "start": 17.16,
+  "end": 17.14
+ }
+}
