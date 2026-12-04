@@ -55,6 +55,11 @@ func main() {
 			fmt.Fprintln(os.Stderr, "fcnctl bench:", err)
 			os.Exit(1)
 		}
+	case "replay":
+		if err := replay(os.Args[2:]); err != nil {
+			fmt.Fprintln(os.Stderr, "fcnctl replay:", err)
+			os.Exit(1)
+		}
 	case "latency":
 		if err := latency(os.Args[2:]); err != nil {
 			fmt.Fprintln(os.Stderr, "fcnctl latency:", err)
@@ -71,7 +76,8 @@ func usage() {
 
 commands:
   bench     compare raw relaying, FCN v2 and FCN v3 on repeated data (loopback)
-  latency   echo round-trip time of small messages through each mode (loopback)`)
+  latency   echo round-trip time of small messages through each mode (loopback)
+  replay    send a recorded Minecraft stream through v3 and v4 tunnels (loopback)`)
 }
 
 func bench(args []string) error {
