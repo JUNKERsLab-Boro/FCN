@@ -9,19 +9,34 @@ gateway:
   listen: "0.0.0.0:25565"
   # Origin tunnel address, reached over WireGuard (placeholder).
   origin_addr: "10.200.0.2:7700"
-  # raw = plain relay without FCN (baseline), fcn = chunk cache enabled.
-  mode: "fcn"
-  # Bytes per chunk. Gateway decides; origin follows the handshake.
-  chunk_size: 16384
-  # Capacity of each direction's cache, in bytes (64 MiB).
+  # v3 = one multiplexed tunnel with mirrored cache and compression (recommended).
+  # fcn / raw = legacy v2 relay (one tunnel connection per client).
+  mode: "v3"
+  # v3: average chunk size of gateway->origin data (power of two, 256..16384).
+  chunk_size: 4096
+  # Mirror cache per direction, in bytes (64 MiB). The origin may lower it.
   cache_bytes: 67108864
-  # Max unacknowledged cache references in flight.
-  window: 1024
+  # Deflate level for literal bytes this end sends (0 = off, 9 = default).
+  compress_level: 9
+  # Bytes each stream may have in flight toward the gateway (256 KiB minimum).
+  stream_window: 262144
+  # Concurrent client connections per tunnel.
+  max_streams: 256
+  # Optional shared secret (file with at least 16 characters). Keep it out of git.
+  # auth_key_file: "/etc/fcn/auth_key"
 
 origin:
   # Tunnel listen address on the home side, reachable over WireGuard (placeholder).
   listen: "10.200.0.2:7700"
   # Local Minecraft server.
   target_addr: "127.0.0.1:25565"
-  # Capacity of each direction's cache, in bytes (64 MiB).
+  # Maximum mirror cache per direction the gateway may use, in bytes.
   cache_bytes: 67108864
+  # v3: average chunk size of origin->gateway data.
+  chunk_size: 4096
+  compress_level: 9
+  stream_window: 262144
+  max_streams: 256
+  # auth_key_file: "/etc/fcn/auth_key"
+  # Set to true once every gateway runs v3.
+  disable_v2: false

@@ -6,8 +6,10 @@ import (
 	"io"
 	"net"
 	"testing"
+	"time"
 
 	"fcn/internal/fcn"
+	"fcn/internal/v3"
 )
 
 // startEcho starts a TCP server that echoes everything it receives.
@@ -100,5 +102,63 @@ func TestBadHandshakeRejected(t *testing.T) {
 	go a.Write(bad)
 	if _, _, err := readHandshake(b); err == nil {
 		t.Fatal("expected bad magic to be rejected")
+	}
+}
+
+// The origin serves v3 tunnels on the same port as v2.
+func TestOriginServesV3(t *testing.T) {
+	echo := startEcho(t)
+	oln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer oln.Close()
+	go (&Origin{TargetAddr: echo, CacheBytes: 8 << 20}).Serve(oln)
+
+	gln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer gln.Close()
+	gw := &v3.Gateway{OriginAddr: oln.Addr().String(), Want: v3.WantFromConfig(8<<20, 0, 0)}
+	defer gw.Close()
+	go gw.Serve(gln)
+
+	c, err := net.Dial("tcp", gln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	msg := bytes.Repeat([]byte("v3 through relay origin "), 1000)
+	go func() {
+		c.Write(msg)
+		c.(*net.TCPConn).CloseWrite()
+	}()
+	c.SetReadDeadline(time.Now().Add(10 * time.Second))
+	got, err := io.ReadAll(c)
+	if err != nil || !bytes.Equal(got, msg) {
+		t.Fatalf("echo mismatch: %d bytes, %v", len(got), err)
+	}
+}
+
+// With v2 disabled, a v2 gateway is turned away.
+func TestOriginDisableV2(t *testing.T) {
+	echo := startEcho(t)
+	oln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer oln.Close()
+	go (&Origin{TargetAddr: echo, CacheBytes: 8 << 20, DisableV2: true}).Serve(oln)
+	tun, err := net.Dial("tcp", oln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tun.Close()
+	writeHandshake(tun, ModeRaw, fcn.Config{ChunkSize: 1024})
+	tun.Write([]byte("hello"))
+	tun.SetReadDeadline(time.Now().Add(5 * time.Second))
+	if n, _ := tun.Read(make([]byte, 16)); n != 0 {
+		t.Fatal("v2 tunnel was served with v2 disabled")
 	}
 }

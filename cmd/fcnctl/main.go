@@ -21,6 +21,7 @@ import (
 
 	"fcn/internal/fcn"
 	"fcn/internal/relay"
+	"fcn/internal/v3"
 )
 
 type benchOpts struct {
@@ -30,6 +31,7 @@ type benchOpts struct {
 	chunking   fcn.Chunking
 	cacheBytes int64
 	window     int
+	compress   int
 }
 
 type result struct {
@@ -39,6 +41,7 @@ type result struct {
 	elapsed     time.Duration
 	session     fcn.Report
 	integrityOK bool
+	v3          *v3.Stats
 }
 
 func main() {
@@ -52,6 +55,11 @@ func main() {
 			fmt.Fprintln(os.Stderr, "fcnctl bench:", err)
 			os.Exit(1)
 		}
+	case "latency":
+		if err := latency(os.Args[2:]); err != nil {
+			fmt.Fprintln(os.Stderr, "fcnctl latency:", err)
+			os.Exit(1)
+		}
 	default:
 		usage()
 		os.Exit(2)
@@ -62,7 +70,8 @@ func usage() {
 	fmt.Fprintln(os.Stderr, `usage: fcnctl <command>
 
 commands:
-  bench   compare raw relaying with FCN on repeated data (loopback)`)
+  bench     compare raw relaying, FCN v2 and FCN v3 on repeated data (loopback)
+  latency   echo round-trip time of small messages through each mode (loopback)`)
 }
 
 func bench(args []string) error {
@@ -72,8 +81,9 @@ func bench(args []string) error {
 	chunk := fs.Int("chunk", 16<<10, "chunk size in bytes")
 	cacheMiB := fs.Int64("cache-mib", 64, "cache capacity per direction in MiB")
 	window := fs.Int("window", 1024, "max unacknowledged references")
-	mode := fs.String("mode", "both", "raw | fcn | both")
-	chunking := fs.String("chunking", "fixed", "fixed | cdc (cdc: -chunk is the average size)")
+	mode := fs.String("mode", "all", "raw | fcn | v3 | both (raw+fcn) | all")
+	chunking := fs.String("chunking", "fixed", "v2: fixed | cdc (cdc: -chunk is the average size); v3 always uses CDC with -chunk as average")
+	compress := fs.Int("compress", 9, "v3 deflate level for literals (0 = off)")
 	mutate := fs.Int("mutate", 0, "if >0, flip one byte in every N bytes of each repetition (simulates partially changed data)")
 	fs.Parse(args)
 
@@ -84,7 +94,7 @@ func bench(args []string) error {
 	if err != nil {
 		return err
 	}
-	opts := benchOpts{size: *size, repeat: *repeat, chunkSize: *chunk, chunking: ck, cacheBytes: *cacheMiB << 20, window: *window}
+	opts := benchOpts{size: *size, repeat: *repeat, chunkSize: *chunk, chunking: ck, cacheBytes: *cacheMiB << 20, window: *window, compress: *compress}
 	block := make([]byte, opts.size)
 	if _, err := rand.Read(block); err != nil {
 		return err
@@ -105,10 +115,12 @@ func bench(args []string) error {
 	switch *mode {
 	case "both":
 		modes = []string{"raw", "fcn"}
-	case "raw", "fcn":
+	case "all":
+		modes = []string{"raw", "fcn", "v3"}
+	case "raw", "fcn", "v3":
 		modes = []string{*mode}
 	default:
-		return fmt.Errorf("-mode must be raw, fcn or both")
+		return fmt.Errorf("-mode must be raw, fcn, v3, both or all")
 	}
 
 	var results []result
@@ -130,6 +142,9 @@ func bench(args []string) error {
 }
 
 func runOnce(modeName string, stream []byte, o benchOpts) (result, error) {
+	if modeName == "v3" {
+		return runV3Once(stream, o)
+	}
 	mode, err := relay.ParseMode(modeName)
 	if err != nil {
 		return result{}, err
@@ -208,6 +223,101 @@ func runOnce(modeName string, stream []byte, o benchOpts) (result, error) {
 	}, nil
 }
 
+// v3Pair runs a v3 gateway and origin on loopback in front of target and
+// returns the gateway address and both tunnels once the first client is
+// connected.
+type v3Pair struct {
+	gwAddr  string
+	gw      *v3.Gateway
+	origins chan *v3.Tunnel
+	closers []func()
+}
+
+func startV3(target string, o benchOpts) (*v3Pair, error) {
+	p := &v3Pair{origins: make(chan *v3.Tunnel, 1)}
+	originLn, err := listen()
+	if err != nil {
+		return nil, err
+	}
+	avg := o.chunkSize
+	if avg == 0 {
+		avg = v3.DefaultChunkAvg
+	}
+	cfg := v3.Config{ChunkAvg: avg, CompressLevel: o.compress}
+	origin := &relay.Origin{TargetAddr: target, CacheBytes: o.cacheBytes, V3: cfg,
+		V3Limits:   v3.LimitsFromConfig(o.cacheBytes, 0, 0),
+		OnV3Tunnel: func(t *v3.Tunnel) { p.origins <- t }}
+	go origin.Serve(originLn)
+	gwLn, err := listen()
+	if err != nil {
+		originLn.Close()
+		return nil, err
+	}
+	p.gw = &v3.Gateway{OriginAddr: originLn.Addr().String(), Config: cfg, Want: v3.WantFromConfig(o.cacheBytes, 0, 0)}
+	go p.gw.Serve(gwLn)
+	p.gwAddr = gwLn.Addr().String()
+	p.closers = []func(){func() { gwLn.Close() }, func() { originLn.Close() }, p.gw.Close}
+	return p, nil
+}
+
+func (p *v3Pair) close() {
+	for _, c := range p.closers {
+		c()
+	}
+}
+
+func runV3Once(stream []byte, o benchOpts) (result, error) {
+	expected := sha256.Sum256(stream)
+	sink, err := listen()
+	if err != nil {
+		return result{}, err
+	}
+	defer sink.Close()
+	go serveSink(sink)
+	p, err := startV3(sink.Addr().String(), o)
+	if err != nil {
+		return result{}, err
+	}
+	defer p.close()
+
+	conn, err := net.Dial("tcp", p.gwAddr)
+	if err != nil {
+		return result{}, err
+	}
+	defer conn.Close()
+	start := time.Now()
+	if _, err := io.Copy(conn, bytes.NewReader(stream)); err != nil {
+		return result{}, err
+	}
+	conn.(*net.TCPConn).CloseWrite()
+	var got [sha256.Size]byte
+	if _, err := io.ReadFull(conn, got[:]); err != nil {
+		return result{}, fmt.Errorf("read digest: %w", err)
+	}
+	elapsed := time.Since(start)
+	gwT, err := p.gw.Tunnel()
+	if err != nil {
+		return result{}, err
+	}
+	var orT *v3.Tunnel
+	select {
+	case orT = <-p.origins:
+	case <-time.After(10 * time.Second):
+		return result{}, fmt.Errorf("origin tunnel not reported")
+	}
+	gs, ors := gwT.Stats(), orT.Stats()
+	chunks := gs.RefChunks
+	return result{
+		mode:        "v3",
+		payload:     len(stream),
+		wire:        gs.WireOut + ors.WireOut,
+		elapsed:     elapsed,
+		session:     fcn.Report{Chunks: chunks, CacheHits: gs.RefChunks},
+		integrityOK: got == expected,
+		v3:          &gs,
+	}, nil
+}
+
 func listen() (net.Listener, error) {
 	return net.Listen("tcp", "127.0.0.1:0")
 }
@@ -246,7 +356,9 @@ func printResults(results []result, o benchOpts) {
 			red = fmt.Sprintf("%.1f%%", 100*(1-float64(r.wire)/float64(rawWire)))
 		}
 		hitRate := "-"
-		if r.session.Chunks > 0 {
+		if r.v3 != nil {
+			hitRate = fmt.Sprintf("%.1f%%B", 100*float64(r.v3.RefBytes)/float64(r.payload))
+		} else if r.session.Chunks > 0 {
 			hitRate = fmt.Sprintf("%.1f%%", 100*float64(r.session.CacheHits)/float64(r.session.Chunks))
 		}
 		integ := "OK"
@@ -258,6 +370,12 @@ func printResults(results []result, o benchOpts) {
 			r.session.NacksSent, r.elapsed.Round(time.Millisecond), integ)
 	}
 	w.Flush()
+	for _, r := range results {
+		if r.v3 != nil {
+			fmt.Printf("\nv3 gateway: %s\n", r.v3.Describe())
+		}
+	}
 	fmt.Println("\nnote: tunnel bytes count both directions over the tunnel connections (framing and control included).")
+	fmt.Println("note: v3 hit rate is the share of payload bytes sent as cache references (%B).")
 	fmt.Println("note: reduction is relative to raw mode on the same data; the loopback tunnel stands in for the WireGuard link.")
 }

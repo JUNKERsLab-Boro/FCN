@@ -1,0 +1,27 @@
+# FCN configuration. Each binary reads its own section:
+#   fcn-gateway -> gateway:   (VPS)
+#   fcn-origin  -> origin:    (home)
+#
+# Addresses below are placeholders. Replace them with your WireGuard addresses.
+
+gateway:
+  # Public address that Minecraft clients connect to (on the VPS).
+  listen: "0.0.0.0:25565"
+  # Origin tunnel address, reached over WireGuard (placeholder).
+  origin_addr: "10.200.0.2:7700"
+  # raw = plain relay without FCN (baseline), fcn = chunk cache enabled.
+  mode: "fcn"
+  # Bytes per chunk. Gateway decides; origin follows the handshake.
+  chunk_size: 16384
+  # Capacity of each direction's cache, in bytes (64 MiB).
+  cache_bytes: 67108864
+  # Max unacknowledged cache references in flight.
+  window: 1024
+
+origin:
+  # Tunnel listen address on the home side, reachable over WireGuard (placeholder).
+  listen: "10.200.0.2:7700"
+  # Local Minecraft server.
+  target_addr: "127.0.0.1:25565"
+  # Capacity of each direction's cache, in bytes (64 MiB).
+  cache_bytes: 67108864

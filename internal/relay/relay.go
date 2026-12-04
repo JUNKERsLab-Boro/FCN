@@ -1,9 +1,12 @@
-// Package relay runs the gateway (VPS side) and origin (home side) of a
-// tunnel. Each accepted client connection gets its own tunnel connection, and
-// the tunnel carries either raw bytes or FCN frames.
+// Package relay runs the legacy (v2) gateway and the origin (home side) of a
+// tunnel. In v2 each accepted client connection gets its own tunnel
+// connection carrying raw bytes or FCN v2 frames. The origin also accepts
+// FCN v3 tunnels (package v3) on the same port and tells them apart by the
+// first four bytes.
 package relay
 
 import (
+	"bufio"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -15,6 +18,7 @@ import (
 	"time"
 
 	"fcn/internal/fcn"
+	"fcn/internal/v3"
 )
 
 const (
@@ -203,11 +207,19 @@ func (g *Gateway) log(msg string, args ...any) {
 }
 
 // Origin accepts tunnel connections from the gateway and dials the target.
+// It serves v2 (one tunnel connection per client) and v3 (one multiplexed
+// tunnel) on the same listener.
 type Origin struct {
 	TargetAddr string
 	CacheBytes int64
 	Logger     *slog.Logger
 	OnReport   func(Report)
+
+	V3         v3.Config // v3 sender settings of this end
+	V3Limits   v3.Params // v3 maxima; zero means defaults from CacheBytes
+	AuthKey    []byte    // v3: required gateway key, empty = no authentication
+	DisableV2  bool      // reject legacy v2 tunnels
+	OnV3Tunnel func(*v3.Tunnel)
 }
 
 // Serve accepts tunnel connections on ln until it is closed.
@@ -222,7 +234,32 @@ func (o *Origin) Serve(ln net.Listener) error {
 }
 
 func (o *Origin) handle(raw net.Conn) {
-	tun := &countConn{Conn: raw}
+	br := bufio.NewReaderSize(raw, 64<<10)
+	raw.SetReadDeadline(time.Now().Add(10 * time.Second))
+	magic, err := br.Peek(len(handshakeMagic))
+	raw.SetReadDeadline(time.Time{})
+	if err != nil {
+		o.log("tunnel closed before handshake", "err", err)
+		raw.Close()
+		return
+	}
+	switch string(magic) {
+	case v3.Magic:
+		br.Discard(len(v3.Magic))
+		o.serveV3(raw, br)
+		return
+	case handshakeMagic:
+		if o.DisableV2 {
+			o.log("rejected v2 tunnel (v2 disabled)", "peer", raw.RemoteAddr().String())
+			raw.Close()
+			return
+		}
+	default:
+		o.log("rejected tunnel with unknown magic", "magic", fmt.Sprintf("%q", magic), "peer", raw.RemoteAddr().String())
+		raw.Close()
+		return
+	}
+	tun := &countConn{Conn: v3.Replay(raw, br)}
 	defer tun.Close()
 	mode, hs, err := readHandshake(tun)
 	if err != nil {
@@ -241,6 +278,41 @@ func (o *Origin) handle(raw net.Conn) {
 		Side: "origin", Mode: ModeName(mode), Session: rep,
 		TunnelWritten: tun.written.Load(), Duration: time.Since(start), Err: err,
 	})
+}
+
+func (o *Origin) serveV3(raw net.Conn, br *bufio.Reader) {
+	limits := o.V3Limits
+	if limits.MaxStreams == 0 {
+		limits = v3.LimitsFromConfig(o.CacheBytes, limits.OriginWindow, 0)
+	}
+	cfg := o.V3
+	cfg.Logger = o.Logger
+	dial := func() (net.Conn, error) {
+		c, err := net.DialTimeout("tcp", o.TargetAddr, 10*time.Second)
+		if err == nil {
+			if tc, ok := c.(*net.TCPConn); ok {
+				tc.SetNoDelay(true)
+			}
+		}
+		return c, err
+	}
+	t, err := v3.AcceptTunnel(raw, br, cfg, limits, o.AuthKey, dial)
+	if err != nil {
+		o.log("v3 handshake failed", "peer", raw.RemoteAddr().String(), "err", err)
+		return
+	}
+	p := t.Params()
+	if o.Logger != nil {
+		o.Logger.Info("fcn3 tunnel up", "peer", raw.RemoteAddr().String(), "cache_up", p.CacheUp,
+			"cache_down", p.CacheDown, "max_streams", p.MaxStreams)
+	}
+	if o.OnV3Tunnel != nil {
+		o.OnV3Tunnel(t)
+	}
+	<-t.Done()
+	if o.Logger != nil {
+		o.Logger.Info("fcn3 tunnel down", "err", t.Err(), "stats", t.Stats().Describe())
+	}
 }
 
 func (o *Origin) emit(r Report) {

@@ -1,5 +1,8 @@
 // Command fcn-gateway runs on the VPS. It accepts Minecraft client connections
 // and relays them to fcn-origin over the WireGuard tunnel.
+//
+// mode v3 carries every client over one multiplexed FCN v3 tunnel. Modes
+// fcn and raw are the legacy v2 relays (one tunnel connection per client).
 package main
 
 import (
@@ -8,10 +11,12 @@ import (
 	"log/slog"
 	"net"
 	"os"
+	"time"
 
 	"fcn/internal/config"
 	"fcn/internal/fcn"
 	"fcn/internal/relay"
+	"fcn/internal/v3"
 )
 
 func main() {
@@ -32,6 +37,15 @@ func run(path string) error {
 	if err := g.Validate(); err != nil {
 		return err
 	}
+	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	ln, err := net.Listen("tcp", g.Listen)
+	if err != nil {
+		return err
+	}
+	logger.Info("fcn-gateway listening", "listen", ln.Addr().String(), "origin", g.OriginAddr, "mode", g.Mode)
+	if g.Mode == "v3" {
+		return runV3(g, ln, logger)
+	}
 	mode, err := relay.ParseMode(g.Mode)
 	if err != nil {
 		return err
@@ -40,17 +54,40 @@ func run(path string) error {
 	if err != nil {
 		return err
 	}
-	ln, err := net.Listen("tcp", g.Listen)
-	if err != nil {
-		return err
-	}
-	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
-	logger.Info("fcn-gateway listening", "listen", ln.Addr().String(), "origin", g.OriginAddr, "mode", g.Mode)
 	gw := &relay.Gateway{
 		OriginAddr: g.OriginAddr,
 		Mode:       mode,
 		FCN:        fcn.Config{ChunkSize: g.ChunkSize, Chunking: chunking, CacheBytes: g.CacheBytes, Window: g.Window},
 		Logger:     logger,
 	}
+	return gw.Serve(ln)
+}
+
+func runV3(g config.Gateway, ln net.Listener, logger *slog.Logger) error {
+	key, err := g.AuthKey()
+	if err != nil {
+		return err
+	}
+	cache := g.CacheBytes
+	if cache == 0 {
+		cache = 64 << 20
+	}
+	gw := &v3.Gateway{
+		OriginAddr: g.OriginAddr,
+		Config:     v3.Config{ChunkAvg: g.ChunkSize, CompressLevel: g.Compress()},
+		Want:       v3.WantFromConfig(cache, g.StreamWindow, g.MaxStreams),
+		AuthKey:    key,
+		Logger:     logger,
+	}
+	if err := gw.Config.Validate(); err != nil {
+		return err
+	}
+	go func() {
+		for range time.Tick(time.Minute) {
+			if t, err := gw.Tunnel(); err == nil {
+				logger.Info("fcn3 stats", "live_streams", t.NumStreams(), "stats", t.Stats().Describe())
+			}
+		}
+	}()
 	return gw.Serve(ln)
 }
