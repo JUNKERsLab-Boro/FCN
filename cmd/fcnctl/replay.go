@@ -26,6 +26,8 @@ import (
 	"os"
 	"runtime"
 	"runtime/pprof"
+	"sort"
+	"sync"
 	"syscall"
 	"text/tabwriter"
 	"time"
@@ -36,6 +38,7 @@ import (
 
 type replayResult struct {
 	mode     string
+	probe    []time.Duration // interactive RTTs measured during the replay
 	payload  int
 	wire     uint64
 	refBytes uint64
@@ -60,6 +63,7 @@ func replay(args []string) error {
 	writeSize := fs.Int("write", 0, "target write size (0 = one write per packet batch of up to 8 KiB)")
 	level := fs.Int("level", v4.DefaultCompress, "deflate level (v4)")
 	memProfile := fs.String("memprofile", "", "write an allocation profile to this file")
+	rate := fs.Float64("rate", 0, "limit the origin->gateway tunnel to this many bytes/s (125000 = 1 Mbps); also measures interactive RTT")
 	cpuProfile := fs.String("cpuprofile", "", "write a CPU profile of the replay runs to this file")
 	fs.Parse(args)
 	if *memProfile != "" {
@@ -101,6 +105,7 @@ func replay(args []string) error {
 	fmt.Printf("dump %s: %d sessions, %d bytes%s\n", *dump, len(sessions), total,
 		map[bool]string{true: " (rewritten without Minecraft compression)", false: ""}[*uncompressed])
 
+	replayRate = *rate
 	var results []replayResult
 	for _, m := range bytes.Split([]byte(*modes), []byte(",")) {
 		r, err := replayOnce(string(m), sessions, *chunk, *writeSize, *level)
@@ -126,6 +131,23 @@ func replay(args []string) error {
 	}
 	tw.Flush()
 	fmt.Println("CPU and allocations cover both tunnel ends plus the loopback test client and server.")
+	if *rate > 0 {
+		fmt.Printf("\norigin->gateway limited to %.0f bytes/s; an echo probe sent 30 bytes every 100 ms during the replay:\n", *rate)
+		for _, r := range results {
+			if r.mode == "raw" {
+				continue
+			}
+			sort.Slice(r.probe, func(i, j int) bool { return r.probe[i] < r.probe[j] })
+			q := func(f float64) time.Duration {
+				if len(r.probe) == 0 {
+					return 0
+				}
+				return r.probe[int(f*float64(len(r.probe)-1))].Round(time.Millisecond)
+			}
+			fmt.Printf("  %-5s replay took %v; probe RTT median %v, p90 %v, max %v (%d probes)\n",
+				r.mode, r.elapsed.Round(time.Second), q(0.5), q(0.9), q(1), len(r.probe))
+		}
+	}
 	return nil
 }
 
@@ -253,10 +275,17 @@ func replayOnce(mode string, sessions [][]byte, chunk, writeSize, level int) (re
 			if err != nil {
 				return
 			}
-			s := <-next
 			go func() {
 				defer c.Close()
-				writePackets(c, s, writeSize)
+				var cmd [1]byte
+				if _, err := io.ReadFull(c, cmd[:]); err != nil {
+					return
+				}
+				if cmd[0] == 'E' { // interactive probe: echo
+					io.Copy(c, c)
+					return
+				}
+				writePackets(c, <-next, writeSize)
 				c.(*net.TCPConn).CloseWrite()
 				io.Copy(io.Discard, c)
 			}()
@@ -286,11 +315,19 @@ func replayOnce(mode string, sessions [][]byte, chunk, writeSize, level int) (re
 	cpu0 := cpuTime()
 	start := time.Now()
 	r := replayResult{mode: mode, ok: true}
+	stopProbe := make(chan struct{})
+	probeDone := make(chan []time.Duration, 1)
+	if replayRate > 0 && mode != "raw" {
+		go func() { probeDone <- probe(ends.gatewayAddr(), stopProbe) }()
+	} else {
+		probeDone <- nil
+	}
 	for _, s := range sessions {
 		c, err := net.Dial("tcp", ends.gatewayAddr())
 		if err != nil {
 			return r, err
 		}
+		c.Write([]byte{'S'})
 		h := sha256.New()
 		c.SetReadDeadline(time.Now().Add(2 * time.Minute))
 		n, err := io.Copy(h, c)
@@ -304,6 +341,8 @@ func replayOnce(mode string, sessions [][]byte, chunk, writeSize, level int) (re
 		}
 	}
 	r.elapsed = time.Since(start)
+	close(stopProbe)
+	r.probe = <-probeDone
 	// Let the origin finish its accounting for the last stream.
 	time.Sleep(100 * time.Millisecond)
 	r.cpu = cpuTime() - cpu0
@@ -318,6 +357,78 @@ func replayOnce(mode string, sessions [][]byte, chunk, writeSize, level int) (re
 		return r, errors.New("stream content changed in transit")
 	}
 	return r, nil
+}
+
+// replayRate, if > 0, limits the origin's tunnel writes (bytes/s).
+var replayRate float64
+
+// probe measures echo round trips of small messages until stop is closed.
+func probe(addr string, stop chan struct{}) []time.Duration {
+	c, err := net.Dial("tcp", addr)
+	if err != nil {
+		return nil
+	}
+	defer c.Close()
+	c.(*net.TCPConn).SetNoDelay(true)
+	c.Write([]byte{'E'})
+	msg := make([]byte, 30)
+	msg[0] = 29 // a Minecraft-framed packet
+	buf := make([]byte, len(msg))
+	var rtt []time.Duration
+	for i := 0; ; i++ {
+		select {
+		case <-stop:
+			return rtt
+		case <-time.After(100 * time.Millisecond):
+		}
+		msg[1] = byte(i)
+		start := time.Now()
+		c.Write(msg)
+		c.SetReadDeadline(time.Now().Add(30 * time.Second))
+		if _, err := io.ReadFull(c, buf); err != nil {
+			return rtt
+		}
+		rtt = append(rtt, time.Since(start))
+	}
+}
+
+// throttled limits writes to rate bytes per second, like a slow uplink
+// whose sender blocks once the link is busy.
+type throttled struct {
+	net.Conn
+	rate float64
+	mu   sync.Mutex
+	next time.Time
+}
+
+func (c *throttled) Write(p []byte) (int, error) {
+	total := 0
+	for len(p) > 0 {
+		n := min(len(p), 1024)
+		c.mu.Lock()
+		now := time.Now()
+		if c.next.Before(now) {
+			c.next = now
+		}
+		c.next = c.next.Add(time.Duration(float64(n) / c.rate * float64(time.Second)))
+		wait := time.Until(c.next)
+		c.mu.Unlock()
+		time.Sleep(wait)
+		w, err := c.Conn.Write(p[:n])
+		total += w
+		if err != nil {
+			return total, err
+		}
+		p = p[n:]
+	}
+	return total, nil
+}
+
+func throttle(c net.Conn) net.Conn {
+	if replayRate > 0 {
+		return &throttled{Conn: c, rate: replayRate}
+	}
+	return c
 }
 
 func sha256Of(b []byte) []byte { h := sha256.Sum256(b); return h[:] }
@@ -365,7 +476,7 @@ func startV3Replay(dial func() (net.Conn, error), chunk int) (*v3Ends, error) {
 		if _, err := io.ReadFull(br, magic); err != nil {
 			return
 		}
-		t, err := v3.AcceptTunnel(c, br, cfg, v3.LimitsFromConfig(64<<20, 0, 0), nil, dial)
+		t, err := v3.AcceptTunnel(throttle(c), br, cfg, v3.LimitsFromConfig(64<<20, 0, 0), nil, dial)
 		if err == nil {
 			e.origin <- t
 		}
@@ -418,7 +529,7 @@ func startV4Replay(dial func() (net.Conn, error), chunk, level int, cdc bool) (*
 		if _, err := io.ReadFull(br, magic); err != nil {
 			return
 		}
-		t, err := v4.AcceptTunnel(c, br, cfg, v4.LimitsFromConfig(64<<20, 0, 0), nil, dial)
+		t, err := v4.AcceptTunnel(throttle(c), br, cfg, v4.LimitsFromConfig(64<<20, 0, 0), nil, dial)
 		if err == nil {
 			e.origin <- t
 		}
