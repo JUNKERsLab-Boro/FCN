@@ -123,8 +123,16 @@ func (s *sender) pump(src io.Reader) error {
 	base := make([]byte, 0, 64<<10)
 	var pend []byte
 	var firstAt, lastAt time.Time
+	var timer *time.Timer
+	defer func() {
+		if timer != nil {
+			timer.Stop()
+		}
+	}()
 	for {
 		var flush <-chan time.Time
+		// One timer is reused for every wait instead of allocating a new one
+		// per input piece (time.After). It is stopped and drained before reuse.
 		if len(pend) > 0 {
 			// Short pieces (interactive) get the short cap so they go out as RAW
 			// quickly. Pieces that would be cached get a longer cap: a flush
@@ -137,7 +145,19 @@ func (s *sender) pump(src io.Reader) error {
 			if capAt := firstAt.Add(capWait); capAt.Before(deadline) {
 				deadline = capAt
 			}
-			flush = time.After(max(time.Until(deadline), 0))
+			d := max(time.Until(deadline), 0)
+			if timer == nil {
+				timer = time.NewTimer(d)
+			} else {
+				if !timer.Stop() {
+					select {
+					case <-timer.C:
+					default:
+					}
+				}
+				timer.Reset(d)
+			}
+			flush = timer.C
 		}
 		select {
 		case p := <-ch:
