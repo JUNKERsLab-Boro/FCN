@@ -144,8 +144,8 @@ func replay(args []string) error {
 				}
 				return r.probe[int(f*float64(len(r.probe)-1))].Round(time.Millisecond)
 			}
-			fmt.Printf("  %-5s replay took %v; probe RTT median %v, p90 %v, max %v (%d probes)\n",
-				r.mode, r.elapsed.Round(time.Second), q(0.5), q(0.9), q(1), len(r.probe))
+			fmt.Printf("  %-5s replay took %v; probe RTT median %v, p90 %v, p99 %v, max %v (%d probes)\n",
+				r.mode, r.elapsed.Round(time.Second), q(0.5), q(0.9), q(0.99), q(1), len(r.probe))
 		}
 	}
 	return nil

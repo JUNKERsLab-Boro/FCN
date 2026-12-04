@@ -620,11 +620,13 @@ func (t *Tunnel) pace(n int, d time.Duration) {
 		// rate is known, stay within a few queueDelays of it: a quick flush
 		// of a batch of references (a few bytes on the wire for many
 		// payload bytes) says nothing about how long the next batch of
-		// literals will hold the link. The estimate creeps up meanwhile so
-		// a link that got faster is not held back for long.
+		// literals will hold the link. Only a sizeable batch that went out
+		// quickly raises the estimate, so a faster link is still found.
 		b := min(t.cfg.BatchBytes, t.budget*2)
 		if t.rate > 0 {
-			t.rate *= 1.05
+			if n >= t.budget/2 {
+				t.rate *= 1.05 // a sizeable batch went out quickly
+			}
 			b = min(b, max(minBatch, int(t.rate*4*queueDelay.Seconds())))
 		}
 		t.budget = b
