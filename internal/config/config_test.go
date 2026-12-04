@@ -32,12 +32,18 @@ func TestV3Validation(t *testing.T) {
 		{Listen: "a", OriginAddr: "b", Mode: "v3", ChunkSize: 65536},
 		{Listen: "a", OriginAddr: "b", Mode: "v3", V3: V3{StreamWindow: 1000}},
 		{Listen: "a", OriginAddr: "b", Mode: "v3", V3: V3{CompressLevel: intp(10)}},
-		{Listen: "a", OriginAddr: "b", Mode: "v4"},
+		{Listen: "a", OriginAddr: "b", Mode: "v5"},
+		{Listen: "a", OriginAddr: "b", Mode: "v4", V3: V3{Framing: "packets"}},
+		{Listen: "a", OriginAddr: "b", Mode: "v4", V3: V3{MinChunk: -1}},
 	}
 	for i, g := range bad {
 		if err := g.Validate(); err == nil {
 			t.Errorf("case %d accepted: %+v", i, g)
 		}
+	}
+	v4 := Gateway{Listen: "a", OriginAddr: "b", Mode: "v4", V3: V3{Framing: "cdc", MinChunk: 256}}
+	if err := v4.Validate(); err != nil || v4.CompressV4() != 7 || !v4.Resume() {
+		t.Fatalf("v4 defaults: %v", err)
 	}
 	off := Gateway{Listen: "a", OriginAddr: "b", Mode: "v3", V3: V3{CompressLevel: intp(0)}}
 	if err := off.Validate(); err != nil || off.Compress() != 0 {

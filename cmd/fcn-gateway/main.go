@@ -1,8 +1,9 @@
 // Command fcn-gateway runs on the VPS. It accepts Minecraft client connections
 // and relays them to fcn-origin over the WireGuard tunnel.
 //
-// mode v3 carries every client over one multiplexed FCN v3 tunnel. Modes
-// fcn and raw are the legacy v2 relays (one tunnel connection per client).
+// Modes v4 (recommended) and v3 carry every client over one multiplexed
+// tunnel. Modes fcn and raw are the legacy v2 relays (one tunnel connection
+// per client).
 package main
 
 import (
@@ -17,6 +18,7 @@ import (
 	"fcn/internal/fcn"
 	"fcn/internal/relay"
 	"fcn/internal/v3"
+	"fcn/internal/v4"
 )
 
 func main() {
@@ -43,7 +45,10 @@ func run(path string) error {
 		return err
 	}
 	logger.Info("fcn-gateway listening", "listen", ln.Addr().String(), "origin", g.OriginAddr, "mode", g.Mode)
-	if g.Mode == "v3" {
+	switch g.Mode {
+	case "v4":
+		return runV4(g, ln, logger)
+	case "v3":
 		return runV3(g, ln, logger)
 	}
 	mode, err := relay.ParseMode(g.Mode)
@@ -86,6 +91,44 @@ func runV3(g config.Gateway, ln net.Listener, logger *slog.Logger) error {
 		for range time.Tick(time.Minute) {
 			if t, err := gw.Tunnel(); err == nil {
 				logger.Info("fcn3 stats", "live_streams", t.NumStreams(), "stats", t.Stats().Describe())
+			}
+		}
+	}()
+	return gw.Serve(ln)
+}
+
+func v4Config(v config.V3, chunk int) v4.Config {
+	c := v4.Config{ChunkAvg: chunk, CompressLevel: v.CompressV4(), MinChunk: v.MinChunk}
+	if v.Framing == "cdc" {
+		c.Framing = v4.FramingCDC
+	}
+	return c
+}
+
+func runV4(g config.Gateway, ln net.Listener, logger *slog.Logger) error {
+	key, err := g.AuthKey()
+	if err != nil {
+		return err
+	}
+	cache := g.CacheBytes
+	if cache == 0 {
+		cache = 64 << 20
+	}
+	gw := &v4.Gateway{
+		OriginAddr: g.OriginAddr,
+		Config:     v4Config(g.V3, g.ChunkSize),
+		Want:       v4.WantFromConfig(cache, g.StreamWindow, g.MaxStreams),
+		AuthKey:    key,
+		Logger:     logger,
+		NoResume:   !g.Resume(),
+	}
+	if err := gw.Config.Validate(); err != nil {
+		return err
+	}
+	go func() {
+		for range time.Tick(time.Minute) {
+			if t := gw.Current(); t != nil {
+				logger.Info("fcn4 stats", "live_streams", t.NumStreams(), "stats", t.Stats().Describe())
 			}
 		}
 	}()

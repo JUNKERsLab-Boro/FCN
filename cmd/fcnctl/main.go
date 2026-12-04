@@ -22,6 +22,7 @@ import (
 	"fcn/internal/fcn"
 	"fcn/internal/relay"
 	"fcn/internal/v3"
+	"fcn/internal/v4"
 )
 
 type benchOpts struct {
@@ -42,6 +43,7 @@ type result struct {
 	session     fcn.Report
 	integrityOK bool
 	v3          *v3.Stats
+	v4          *v4.Stats
 }
 
 func main() {
@@ -75,7 +77,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, `usage: fcnctl <command>
 
 commands:
-  bench     compare raw relaying, FCN v2 and FCN v3 on repeated data (loopback)
+  bench     compare raw relaying, FCN v2, v3 and v4 on repeated data (loopback)
   latency   echo round-trip time of small messages through each mode (loopback)
   replay    send a recorded Minecraft stream through v3 and v4 tunnels (loopback)`)
 }
@@ -87,9 +89,9 @@ func bench(args []string) error {
 	chunk := fs.Int("chunk", 16<<10, "chunk size in bytes")
 	cacheMiB := fs.Int64("cache-mib", 64, "cache capacity per direction in MiB")
 	window := fs.Int("window", 1024, "max unacknowledged references")
-	mode := fs.String("mode", "all", "raw | fcn | v3 | both (raw+fcn) | all")
+	mode := fs.String("mode", "all", "raw | fcn | v3 | v4 | both (raw+fcn) | all")
 	chunking := fs.String("chunking", "fixed", "v2: fixed | cdc (cdc: -chunk is the average size); v3 always uses CDC with -chunk as average")
-	compress := fs.Int("compress", 9, "v3 deflate level for literals (0 = off)")
+	compress := fs.Int("compress", 9, "deflate level (0 = off; 9 here means each version's default: v3 9, v4 7)")
 	mutate := fs.Int("mutate", 0, "if >0, flip one byte in every N bytes of each repetition (simulates partially changed data)")
 	fs.Parse(args)
 
@@ -122,11 +124,11 @@ func bench(args []string) error {
 	case "both":
 		modes = []string{"raw", "fcn"}
 	case "all":
-		modes = []string{"raw", "fcn", "v3"}
-	case "raw", "fcn", "v3":
+		modes = []string{"raw", "fcn", "v3", "v4"}
+	case "raw", "fcn", "v3", "v4":
 		modes = []string{*mode}
 	default:
-		return fmt.Errorf("-mode must be raw, fcn, v3, both or all")
+		return fmt.Errorf("-mode must be raw, fcn, v3, v4, both or all")
 	}
 
 	var results []result
@@ -148,8 +150,11 @@ func bench(args []string) error {
 }
 
 func runOnce(modeName string, stream []byte, o benchOpts) (result, error) {
-	if modeName == "v3" {
+	switch modeName {
+	case "v3":
 		return runV3Once(stream, o)
+	case "v4":
+		return runV4Once(stream, o)
 	}
 	mode, err := relay.ParseMode(modeName)
 	if err != nil {
@@ -364,6 +369,8 @@ func printResults(results []result, o benchOpts) {
 		hitRate := "-"
 		if r.v3 != nil {
 			hitRate = fmt.Sprintf("%.1f%%B", 100*float64(r.v3.RefBytes)/float64(r.payload))
+		} else if r.v4 != nil {
+			hitRate = fmt.Sprintf("%.1f%%B", 100*float64(r.v4.RefBytes)/float64(r.payload))
 		} else if r.session.Chunks > 0 {
 			hitRate = fmt.Sprintf("%.1f%%", 100*float64(r.session.CacheHits)/float64(r.session.Chunks))
 		}
@@ -380,8 +387,11 @@ func printResults(results []result, o benchOpts) {
 		if r.v3 != nil {
 			fmt.Printf("\nv3 gateway: %s\n", r.v3.Describe())
 		}
+		if r.v4 != nil {
+			fmt.Printf("\nv4 gateway: %s\n", r.v4.Describe())
+		}
 	}
 	fmt.Println("\nnote: tunnel bytes count both directions over the tunnel connections (framing and control included).")
-	fmt.Println("note: v3 hit rate is the share of payload bytes sent as cache references (%B).")
+	fmt.Println("note: v3/v4 hit rate is the share of payload bytes sent as cache references (%B).")
 	fmt.Println("note: reduction is relative to raw mode on the same data; the loopback tunnel stands in for the WireGuard link.")
 }

@@ -1,6 +1,6 @@
 // Command fcn-origin runs at home. It accepts tunnel connections from
-// fcn-gateway and relays them to the local Minecraft server. It serves FCN v3
-// tunnels and legacy v2 tunnels on the same port.
+// fcn-gateway and relays them to the local Minecraft server. It serves FCN v4
+// and v3 tunnels and legacy v2 tunnels on the same port.
 package main
 
 import (
@@ -13,6 +13,7 @@ import (
 	"fcn/internal/config"
 	"fcn/internal/relay"
 	"fcn/internal/v3"
+	"fcn/internal/v4"
 )
 
 func main() {
@@ -45,13 +46,20 @@ func run(path string) error {
 	if err := cfg.Validate(); err != nil {
 		return err
 	}
+	cfg4 := v4.Config{ChunkAvg: o.ChunkSize, CompressLevel: o.CompressV4(), MinChunk: o.MinChunk}
+	if o.Framing == "cdc" {
+		cfg4.Framing = v4.FramingCDC
+	}
+	if err := cfg4.Validate(); err != nil {
+		return err
+	}
 	ln, err := net.Listen("tcp", o.Listen)
 	if err != nil {
 		return err
 	}
 	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	logger.Info("fcn-origin listening", "listen", ln.Addr().String(), "target", o.TargetAddr,
-		"v2", !o.DisableV2, "auth", key != nil)
+		"v2", !o.DisableV2, "v3", !o.DisableV3, "auth", key != nil, "cache_resume", o.Resume())
 	org := &relay.Origin{
 		TargetAddr: o.TargetAddr,
 		CacheBytes: o.CacheBytes, // v2 sessions keep their meaning (0 stays 0)
@@ -60,6 +68,10 @@ func run(path string) error {
 		V3Limits:   v3.LimitsFromConfig(cache, o.StreamWindow, o.MaxStreams),
 		AuthKey:    key,
 		DisableV2:  o.DisableV2,
+		DisableV3:  o.DisableV3,
+		V4:         cfg4,
+		V4Limits:   v4.LimitsFromConfig(cache, o.StreamWindow, o.MaxStreams),
+		V4NoResume: !o.Resume(),
 	}
 	return org.Serve(ln)
 }

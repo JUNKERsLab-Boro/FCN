@@ -1,7 +1,7 @@
 // Package relay runs the legacy (v2) gateway and the origin (home side) of a
 // tunnel. In v2 each accepted client connection gets its own tunnel
 // connection carrying raw bytes or FCN v2 frames. The origin also accepts
-// FCN v3 tunnels (package v3) on the same port and tells them apart by the
+// FCN v3 and v4 tunnels (packages v3, v4) on the same port and tells them apart by the
 // first four bytes.
 package relay
 
@@ -19,6 +19,7 @@ import (
 
 	"fcn/internal/fcn"
 	"fcn/internal/v3"
+	"fcn/internal/v4"
 )
 
 const (
@@ -217,9 +218,17 @@ type Origin struct {
 
 	V3         v3.Config // v3 sender settings of this end
 	V3Limits   v3.Params // v3 maxima; zero means defaults from CacheBytes
-	AuthKey    []byte    // v3: required gateway key, empty = no authentication
+	AuthKey    []byte    // v3 and v4: required gateway key, empty = no authentication
 	DisableV2  bool      // reject legacy v2 tunnels
+	DisableV3  bool      // reject v3 tunnels
 	OnV3Tunnel func(*v3.Tunnel)
+
+	V4         v4.Config // v4 sender settings of this end
+	V4Limits   v4.Params // v4 maxima; zero means defaults from CacheBytes
+	V4NoResume bool      // do not keep v4 caches for the next tunnel
+	OnV4Tunnel func(*v4.Tunnel)
+
+	v4Cache v4.CacheStore // kept v4 mirrors (one origin, one store)
 }
 
 // Serve accepts tunnel connections on ln until it is closed.
@@ -244,7 +253,16 @@ func (o *Origin) handle(raw net.Conn) {
 		return
 	}
 	switch string(magic) {
+	case v4.Magic:
+		br.Discard(len(v4.Magic))
+		o.serveV4(raw, br)
+		return
 	case v3.Magic:
+		if o.DisableV3 {
+			o.log("rejected v3 tunnel (v3 disabled)", "peer", raw.RemoteAddr().String())
+			raw.Close()
+			return
+		}
 		br.Discard(len(v3.Magic))
 		o.serveV3(raw, br)
 		return
@@ -312,6 +330,45 @@ func (o *Origin) serveV3(raw net.Conn, br *bufio.Reader) {
 	<-t.Done()
 	if o.Logger != nil {
 		o.Logger.Info("fcn3 tunnel down", "err", t.Err(), "stats", t.Stats().Describe())
+	}
+}
+
+func (o *Origin) dialTarget() (net.Conn, error) {
+	c, err := net.DialTimeout("tcp", o.TargetAddr, 10*time.Second)
+	if err == nil {
+		if tc, ok := c.(*net.TCPConn); ok {
+			tc.SetNoDelay(true)
+		}
+	}
+	return c, err
+}
+
+func (o *Origin) serveV4(raw net.Conn, br *bufio.Reader) {
+	limits := o.V4Limits
+	if limits.MaxStreams == 0 {
+		limits = v4.LimitsFromConfig(o.CacheBytes, limits.OriginWindow, 0)
+	}
+	cfg := o.V4
+	cfg.Logger = o.Logger
+	if !o.V4NoResume {
+		cfg.Cache = &o.v4Cache
+	}
+	t, err := v4.AcceptTunnel(raw, br, cfg, limits, o.AuthKey, o.dialTarget)
+	if err != nil {
+		o.log("v4 handshake failed", "peer", raw.RemoteAddr().String(), "err", err)
+		return
+	}
+	p := t.Params()
+	if o.Logger != nil {
+		o.Logger.Info("fcn4 tunnel up", "peer", raw.RemoteAddr().String(), "cache_up", p.CacheUp,
+			"cache_down", p.CacheDown, "max_streams", p.MaxStreams, "cache_resumed", t.Resumed())
+	}
+	if o.OnV4Tunnel != nil {
+		o.OnV4Tunnel(t)
+	}
+	<-t.Done()
+	if o.Logger != nil {
+		o.Logger.Info("fcn4 tunnel down", "err", t.Err(), "stats", t.Stats().Describe())
 	}
 }
 

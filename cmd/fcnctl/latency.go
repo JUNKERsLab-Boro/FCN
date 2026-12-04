@@ -13,6 +13,7 @@ import (
 
 	"fcn/internal/fcn"
 	"fcn/internal/relay"
+	"fcn/internal/v4"
 )
 
 // latency sends small messages one at a time through each mode to an echo
@@ -23,11 +24,11 @@ func latency(args []string) error {
 	count := fs.Int("n", 500, "messages")
 	size := fs.Int("size", 40, "bytes per message")
 	interval := fs.Duration("interval", 5*time.Millisecond, "pause between messages")
-	mode := fs.String("mode", "all", "raw | fcn | v3 | all")
+	mode := fs.String("mode", "all", "raw | fcn | v3 | v4 | all")
 	fs.Parse(args)
 	modes := []string{*mode}
 	if *mode == "all" {
-		modes = []string{"raw", "fcn", "v3"}
+		modes = []string{"raw", "fcn", "v3", "v4"}
 	}
 
 	tw := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', tabwriter.AlignRight)
@@ -102,6 +103,22 @@ func latencyOnce(mode string, count, size int, interval time.Duration) (latResul
 			}
 			return gw.Stats().WireOut + orWire()
 		}
+	case "v4":
+		p, err := startV4(echo.Addr().String(), benchOpts{cacheBytes: 64 << 20, compress: v4.DefaultCompress})
+		if err != nil {
+			return latResult{}, err
+		}
+		defer p.close()
+		gwAddr = p.gwAddr
+		var orWire func() uint64
+		wire = func() uint64 {
+			gw, _ := p.gw.Tunnel()
+			if orWire == nil {
+				t := <-p.origins
+				orWire = func() uint64 { return t.Stats().WireOut }
+			}
+			return gw.Stats().WireOut + orWire()
+		}
 	case "raw", "fcn":
 		m, _ := relay.ParseMode(mode)
 		originLn, err := listen()
@@ -143,6 +160,9 @@ func latencyOnce(mode string, count, size int, interval time.Duration) (latResul
 	rng := rand.New(rand.NewSource(1))
 	msg := make([]byte, size)
 	rng.Read(msg)
+	if size-1 < 0x80 {
+		msg[0] = byte(size - 1) // framed like a Minecraft packet: VarInt length + body
+	}
 	buf := make([]byte, size)
 	var r latResult
 	for i := 0; i < count; i++ {
@@ -161,7 +181,7 @@ func latencyOnce(mode string, count, size int, interval time.Duration) (latResul
 		r.rtt = append(r.rtt, time.Since(start))
 		time.Sleep(interval)
 	}
-	if mode == "v3" {
+	if mode == "v3" || mode == "v4" {
 		r.wire = wire()
 		conn.Close()
 	} else {

@@ -129,6 +129,16 @@ func (g *Gateway) Tunnel() (*Tunnel, error) {
 	return t, nil
 }
 
+// Current returns the live tunnel, or nil. Unlike Tunnel it never dials.
+func (g *Gateway) Current() *Tunnel {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.cur != nil && !g.cur.isClosed() {
+		return g.cur
+	}
+	return nil
+}
+
 // Serve accepts clients on ln until it is closed.
 func (g *Gateway) Serve(ln net.Listener) error {
 	for {

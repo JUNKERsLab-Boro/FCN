@@ -10,6 +10,7 @@ import (
 
 	"fcn/internal/fcn"
 	"fcn/internal/v3"
+	"fcn/internal/v4"
 )
 
 // startEcho starts a TCP server that echoes everything it receives.
@@ -161,4 +162,68 @@ func TestOriginDisableV2(t *testing.T) {
 	if n, _ := tun.Read(make([]byte, 16)); n != 0 {
 		t.Fatal("v2 tunnel was served with v2 disabled")
 	}
+}
+
+// One origin serves v4 and v3 gateways side by side on the same port.
+func TestOriginServesV4AndV3(t *testing.T) {
+	echo := startEcho(t)
+	oln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer oln.Close()
+	go (&Origin{TargetAddr: echo, CacheBytes: 8 << 20}).Serve(oln)
+
+	g4ln, _ := net.Listen("tcp", "127.0.0.1:0")
+	defer g4ln.Close()
+	g4 := &v4.Gateway{OriginAddr: oln.Addr().String(), Want: v4.WantFromConfig(8<<20, 0, 0),
+		Config: v4.Config{CompressLevel: v4.DefaultCompress}}
+	defer g4.Close()
+	go g4.Serve(g4ln)
+	g3ln, _ := net.Listen("tcp", "127.0.0.1:0")
+	defer g3ln.Close()
+	g3 := &v3.Gateway{OriginAddr: oln.Addr().String(), Want: v3.WantFromConfig(8<<20, 0, 0)}
+	defer g3.Close()
+	go g3.Serve(g3ln)
+
+	for _, addr := range []string{g4ln.Addr().String(), g3ln.Addr().String()} {
+		c, err := net.Dial("tcp", addr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		msg := bytes.Repeat([]byte("through relay origin "), 2000)
+		go func() {
+			c.Write(msg)
+			c.(*net.TCPConn).CloseWrite()
+		}()
+		c.SetReadDeadline(time.Now().Add(10 * time.Second))
+		got, err := io.ReadAll(c)
+		c.Close()
+		if err != nil || !bytes.Equal(got, msg) {
+			t.Fatalf("%s: echo mismatch: %d bytes, %v", addr, len(got), err)
+		}
+	}
+	if tun := g4.Current(); tun == nil {
+		t.Fatal("v4 gateway has no tunnel")
+	}
+}
+
+// With v3 disabled, a v3 gateway is turned away and v4 still works.
+func TestOriginDisableV3(t *testing.T) {
+	echo := startEcho(t)
+	oln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer oln.Close()
+	go (&Origin{TargetAddr: echo, CacheBytes: 8 << 20, DisableV3: true}).Serve(oln)
+	_, err = v3.DialTunnel(oln.Addr().String(), v3.Config{}, v3.WantFromConfig(8<<20, 0, 0), nil)
+	if err == nil {
+		t.Fatal("v3 tunnel accepted with v3 disabled")
+	}
+	t4, err := v4.DialTunnel(oln.Addr().String(), v4.Config{}, v4.WantFromConfig(8<<20, 0, 0), nil)
+	if err != nil {
+		t.Fatalf("v4 refused: %v", err)
+	}
+	t4.Close()
 }

@@ -21,8 +21,8 @@ type File struct {
 type Gateway struct {
 	Listen     string `yaml:"listen"`      // public address Minecraft clients connect to
 	OriginAddr string `yaml:"origin_addr"` // origin tunnel address, reached over WireGuard
-	Mode       string `yaml:"mode"`        // v3 | fcn (legacy v2) | raw (legacy v2, no cache)
-	ChunkSize  int    `yaml:"chunk_size"`  // v2: chunk bytes or CDC average; v3: CDC average of gateway->origin
+	Mode       string `yaml:"mode"`        // v4 | v3 | fcn (legacy v2) | raw (legacy v2, no cache)
+	ChunkSize  int    `yaml:"chunk_size"`  // v2: chunk bytes or CDC average; v3/v4: CDC average of gateway->origin
 	Chunking   string `yaml:"chunking"`    // v2 only: fixed | cdc
 	CacheBytes int64  `yaml:"cache_bytes"` // per-direction cache capacity
 	Window     int    `yaml:"window"`      // v2 only: max unacknowledged references
@@ -30,12 +30,17 @@ type Gateway struct {
 	V3 `yaml:",inline"`
 }
 
-// V3 holds the v3 settings shared by both sections. Zero means default.
+// V3 holds the v3/v4 settings shared by both sections. Zero means default.
 type V3 struct {
-	CompressLevel *int   `yaml:"compress_level"` // 0 = off, 1..9 (default 9)
+	CompressLevel *int   `yaml:"compress_level"` // 0 = off, 1..9 (default 9 for v3, 7 for v4)
 	StreamWindow  int    `yaml:"stream_window"`  // bytes each stream may have in flight toward this end (default 256 KiB)
 	MaxStreams    int    `yaml:"max_streams"`    // concurrent connections per tunnel (default 256)
 	AuthKeyFile   string `yaml:"auth_key_file"`  // file holding a shared secret; both ends must match
+
+	// v4 only.
+	Framing     string `yaml:"framing"`      // auto (Minecraft packets, CDC fallback; default) | cdc
+	MinChunk    int    `yaml:"min_chunk"`    // auto framing: packets at least this long are cached (default 128)
+	CacheResume *bool  `yaml:"cache_resume"` // keep caches for the next tunnel (default true)
 }
 
 // Origin runs at home, next to the Minecraft server.
@@ -45,17 +50,30 @@ type Origin struct {
 	CacheBytes int64  `yaml:"cache_bytes"` // per-direction cache capacity (v3: the maximum the gateway may ask for)
 	ChunkSize  int    `yaml:"chunk_size"`  // v3: CDC average of origin->gateway (default 4096)
 	DisableV2  bool   `yaml:"disable_v2"`  // reject legacy v2 gateways
+	DisableV3  bool   `yaml:"disable_v3"`  // reject v3 gateways
 
 	V3 `yaml:",inline"`
 }
 
-// Compress returns the deflate level (default 9).
+// Compress returns the v3 deflate level (default 9).
 func (v V3) Compress() int {
 	if v.CompressLevel == nil {
 		return 9
 	}
 	return *v.CompressLevel
 }
+
+// CompressV4 returns the v4 deflate level (default 7: the cheapest Go
+// level that uses history for tiny inputs).
+func (v V3) CompressV4() int {
+	if v.CompressLevel == nil {
+		return 7
+	}
+	return *v.CompressLevel
+}
+
+// Resume reports whether v4 caches are kept across tunnels (default true).
+func (v V3) Resume() bool { return v.CacheResume == nil || *v.CacheResume }
 
 // AuthKey reads the shared secret, or returns nil if none is configured.
 func (v V3) AuthKey() ([]byte, error) {
@@ -83,6 +101,12 @@ func (v V3) validate(section string) error {
 	if v.MaxStreams < 0 || v.MaxStreams > 65536 {
 		return fmt.Errorf("%s.max_streams must be 0..65536", section)
 	}
+	if v.Framing != "" && v.Framing != "auto" && v.Framing != "cdc" {
+		return fmt.Errorf("%s.framing must be auto or cdc, got %q", section, v.Framing)
+	}
+	if v.MinChunk < 0 || v.MinChunk > 65536 {
+		return fmt.Errorf("%s.min_chunk must be 0..65536", section)
+	}
 	return nil
 }
 
@@ -91,7 +115,7 @@ func validV3Avg(section string, n int) error {
 		return nil
 	}
 	if n < 256 || n > 16384 || n&(n-1) != 0 {
-		return fmt.Errorf("%s.chunk_size for v3 must be a power of two in 256..16384, got %d", section, n)
+		return fmt.Errorf("%s.chunk_size for v3/v4 must be a power of two in 256..16384, got %d", section, n)
 	}
 	return nil
 }
@@ -117,7 +141,7 @@ func (g Gateway) Validate() error {
 		return errors.New("gateway.listen and gateway.origin_addr are required")
 	}
 	switch g.Mode {
-	case "v3":
+	case "v3", "v4":
 		if g.CacheBytes < 0 {
 			return errors.New("gateway.cache_bytes must not be negative")
 		}
@@ -140,7 +164,7 @@ func (g Gateway) Validate() error {
 			return fmt.Errorf("gateway.chunking must be fixed or cdc, got %q", g.Chunking)
 		}
 	default:
-		return fmt.Errorf("gateway.mode must be v3, fcn or raw, got %q", g.Mode)
+		return fmt.Errorf("gateway.mode must be v4, v3, fcn or raw, got %q", g.Mode)
 	}
 	return nil
 }
