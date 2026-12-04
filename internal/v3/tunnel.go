@@ -394,7 +394,16 @@ func (t *Tunnel) freeLocked(s *stream) {
 	if s.app != nil {
 		go s.app.Close()
 	}
-	t.log.Debug("fcn3 stream closed", "stream", s.id, "sent", s.sent, "recv", s.recv, "age", time.Since(s.opened))
+	side := "gateway"
+	if t.role == roleOrigin {
+		side = "origin"
+	}
+	// One line per finished connection, like the v2 session report. The
+	// tunnel is shared, so wire bytes are cumulative for the whole tunnel.
+	t.log.Info("session", "side", side, "mode", "v3", "stream", s.id,
+		"payload_sent", s.sent, "payload_recv", s.recv,
+		"wire_total", t.wireOut.Load(), "ref_bytes_total", t.refBytes.Load(),
+		"duration", time.Since(s.opened))
 }
 
 // ---- writer ----
