@@ -32,6 +32,7 @@ type harnessOpts struct {
 	limits       Params
 	gwKey, orKey []byte
 	dial         func() (net.Conn, error)
+	wrapOrigin   func(net.Conn) net.Conn // e.g. a rate limit on the origin's writes
 }
 
 func listen(t testing.TB) net.Listener {
@@ -67,7 +68,11 @@ func newHarness(t testing.TB, o harnessOpts) *harness {
 					c.Close()
 					return
 				}
-				tun, err := AcceptTunnel(c, br, o.orCfg, o.limits, o.orKey, o.dial)
+				var conn net.Conn = c
+				if o.wrapOrigin != nil {
+					conn = o.wrapOrigin(c)
+				}
+				tun, err := AcceptTunnel(conn, br, o.orCfg, o.limits, o.orKey, o.dial)
 				if err != nil {
 					return
 				}

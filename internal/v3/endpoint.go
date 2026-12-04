@@ -22,7 +22,7 @@ func DialTunnel(addr string, cfg Config, want Params, authKey []byte) (*Tunnel, 
 	if err != nil {
 		return nil, err
 	}
-	setKeepAlive(conn)
+	tuneTunnel(conn)
 	br := bufio.NewReaderSize(conn, 64<<10)
 	bw := bufio.NewWriterSize(conn, 4<<10)
 	p, err := clientHandshake(conn, br, bw, want, authKey)
@@ -48,7 +48,7 @@ func AcceptTunnel(conn net.Conn, br *bufio.Reader, cfg Config, limits Params, au
 		conn.Close()
 		return nil, err
 	}
-	setKeepAlive(conn)
+	tuneTunnel(conn)
 	bw := bufio.NewWriterSize(conn, 4<<10)
 	p, err := serverHandshake(conn, br, bw, limits, authKey)
 	if err != nil {
@@ -63,14 +63,6 @@ func AcceptTunnel(conn net.Conn, br *bufio.Reader, cfg Config, limits Params, au
 	t.dial = dial
 	t.start()
 	return t, nil
-}
-
-func setKeepAlive(c net.Conn) {
-	if tc, ok := c.(*net.TCPConn); ok {
-		tc.SetKeepAlive(true)
-		tc.SetKeepAlivePeriod(30 * time.Second)
-		tc.SetNoDelay(true)
-	}
 }
 
 // Gateway accepts client connections and carries them over one shared

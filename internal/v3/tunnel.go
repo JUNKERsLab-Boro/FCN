@@ -155,6 +155,8 @@ type Tunnel struct {
 	defl       *deflater
 	arena      []byte
 	run        refRun
+	rate       float64 // estimated tunnel write rate, bytes/s (0 = unknown)
+	budget     int     // payload bytes per batch
 
 	// Reader goroutine only.
 	recvMirror *mirror
@@ -249,6 +251,7 @@ func newTunnel(r role, conn net.Conn, br *bufio.Reader, bw *bufio.Writer, cfg Co
 	t.bw = bufio.NewWriterSize(countWriter{deadlineWriter{conn, cfg.WriteTimeout}, &t.wireOut}, 64<<10)
 	_ = bw // handshake writer is fully flushed; the tunnel writes through t.bw
 	t.fw = frameWriter{w: t.bw}
+	t.budget = cfg.BatchBytes
 	t.wcond = sync.NewCond(&t.mu)
 	t.lastRecv.Store(time.Now().UnixNano())
 	return t, nil
@@ -444,13 +447,13 @@ func (t *Tunnel) writeLoop() {
 		if err == nil {
 			err = t.flushRun()
 		}
-		if err == nil {
-			t.mu.Lock()
-			more := t.workLocked()
-			t.mu.Unlock()
-			if !more {
-				err = t.bw.Flush()
-			}
+		// Flush every batch. On a slow link the bytes buffered here are a
+		// queue that a later interactive frame would wait behind, so the
+		// batch size is matched to the measured link rate (see pace).
+		if n := t.bw.Buffered(); err == nil && n > 0 {
+			start := time.Now()
+			err = t.bw.Flush()
+			t.pace(n, time.Since(start))
 		}
 		if err != nil {
 			t.fail(fmt.Errorf("fcn3: tunnel write: %w", err))
@@ -480,13 +483,38 @@ func (t *Tunnel) writeCtrl(ctrl []ctrlFrame) error {
 	return nil
 }
 
+// Pacing: queueDelay is how long one batch may take on the wire. A flush that
+// returns quickly means the link is not the bottleneck right now.
+const (
+	queueDelay  = 10 * time.Millisecond
+	minBatch    = 2 << 10
+	blockedTime = 200 * time.Microsecond
+)
+
+// pace updates the link rate estimate from a flush of n bytes that took d,
+// and sets the next batch budget to about queueDelay worth of bytes.
+func (t *Tunnel) pace(n int, d time.Duration) {
+	if d < blockedTime {
+		// Not blocked: grow toward the configured maximum.
+		t.budget = min(t.cfg.BatchBytes, t.budget*2)
+		return
+	}
+	r := float64(n) / d.Seconds()
+	if t.rate == 0 {
+		t.rate = r
+	} else {
+		t.rate = 0.7*t.rate + 0.3*r
+	}
+	t.budget = max(minBatch, min(t.cfg.BatchBytes, int(t.rate*queueDelay.Seconds())))
+}
+
 // collectLocked takes the next units to send. Streams with little pending
 // data (interactive traffic) go first; the rest share the batch round-robin,
 // one unit per stream per turn.
 func (t *Tunnel) collectLocked(units []unit) []unit {
 	t.compactOrderLocked()
 	defer t.compactOrderLocked()
-	budget := t.cfg.BatchBytes
+	budget := t.budget
 	for _, s := range t.order {
 		if s.pendingLocked() <= interactiveBytes {
 			for budget > 0 {
