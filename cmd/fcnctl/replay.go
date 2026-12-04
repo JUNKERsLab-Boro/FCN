@@ -62,6 +62,9 @@ func replay(args []string) error {
 	memProfile := fs.String("memprofile", "", "write an allocation profile to this file")
 	cpuProfile := fs.String("cpuprofile", "", "write a CPU profile of the replay runs to this file")
 	fs.Parse(args)
+	if *memProfile != "" {
+		runtime.MemProfileRate = 1
+	}
 	if *cpuProfile != "" {
 		f, err := os.Create(*cpuProfile)
 		if err != nil {

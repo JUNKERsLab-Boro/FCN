@@ -62,7 +62,7 @@ func protoErr(format string, a ...any) error {
 // pending group. It is used only by the tunnel's writer goroutine.
 type frameWriter struct {
 	w   io.Writer
-	tmp [1 + 4*binary.MaxVarintLen64 + 4]byte
+	tmp [1 + 4*binary.MaxVarintLen64 + pingLen]byte
 }
 
 // groupBuf collects the frames of the next group.
@@ -74,13 +74,18 @@ func (g *groupBuf) Write(p []byte) (int, error) {
 }
 
 func (fw *frameWriter) head(kind, flags byte, fields ...uint64) error {
+	_, err := fw.w.Write(fw.headBuf(kind, flags, fields...))
+	return err
+}
+
+// headBuf encodes a frame head into fw.tmp.
+func (fw *frameWriter) headBuf(kind, flags byte, fields ...uint64) []byte {
 	b := fw.tmp[:0]
 	b = append(b, kind<<4|flags&0x0f)
 	for _, f := range fields {
 		b = binary.AppendUvarint(b, f)
 	}
-	_, err := fw.w.Write(b)
-	return err
+	return b
 }
 
 func (fw *frameWriter) lit(sid uint64, flags byte, p []byte) error {
@@ -100,20 +105,14 @@ func (fw *frameWriter) group(rawLen int, comp []byte) error {
 }
 
 func (fw *frameWriter) ref(sid, dist, count uint64, check uint32) error {
-	if err := fw.head(kRef, 0, sid, dist, count); err != nil {
-		return err
-	}
-	var c [4]byte
-	binary.BigEndian.PutUint32(c[:], check)
-	_, err := fw.w.Write(c[:])
+	b := binary.BigEndian.AppendUint32(fw.headBuf(kRef, 0, sid, dist, count), check)
+	_, err := fw.w.Write(b)
 	return err
 }
 
 func (fw *frameWriter) ping(kind byte, data [pingLen]byte) error {
-	if err := fw.head(kind, 0); err != nil {
-		return err
-	}
-	_, err := fw.w.Write(data[:])
+	b := append(fw.headBuf(kind, 0), data[:]...)
+	_, err := fw.w.Write(b)
 	return err
 }
 
@@ -204,17 +203,14 @@ func readFrame(r frameSource, scratch *[]byte) (frame, error) {
 		return f, err // io.EOF here is a clean end at a frame boundary
 	}
 	f.kind, f.flags = h>>4, h&0x0f
-	uv := func() uint64 {
-		if err != nil {
-			return 0
-		}
-		var v uint64
-		v, err = binary.ReadUvarint(r)
-		return v
-	}
+	// The fields are read without closures or io.ReadFull into f, so f
+	// stays on the stack (one heap allocation less per frame).
+	fr := fieldReader{r: r}
+	uv := fr.uv
 	switch f.kind {
 	case kLit:
 		f.sid, f.a = uv(), uv()
+		err = fr.err
 		// An empty literal is allowed only to end a chunk whose bytes were
 		// all sent already.
 		if err == nil && ((f.a == 0 && f.flags != flagChunkEnd) || f.a > maxLiteral) {
@@ -226,6 +222,7 @@ func readFrame(r frameSource, scratch *[]byte) (frame, error) {
 	case kGroup:
 		var clen uint64
 		f.a, clen = uv(), uv()
+		err = fr.err
 		if err == nil && (f.a == 0 || f.a > maxGroupRaw || clen == 0 || clen > maxCompLen) {
 			return f, protoErr("group lengths %d/%d", f.a, clen)
 		}
@@ -242,24 +239,24 @@ func readFrame(r frameSource, scratch *[]byte) (frame, error) {
 		}
 	case kRef:
 		f.sid, f.a, f.b = uv(), uv(), uv()
+		err = fr.err
 		if err == nil && (f.a == 0 || f.b == 0 || f.b > maxRefCount) {
 			return f, protoErr("reference distance %d count %d", f.a, f.b)
 		}
-		if err == nil {
-			var c [4]byte
-			_, err = io.ReadFull(r, c[:])
-			f.check = binary.BigEndian.Uint32(c[:])
-		}
+		f.check = uint32(fr.be(4))
 	case kOpen, kFin:
 		f.sid = uv()
 	case kRst, kStop, kWindow:
 		f.sid, f.a = uv(), uv()
 	case kPing, kPong:
-		_, err = io.ReadFull(r, f.ping[:])
+		binary.BigEndian.PutUint64(f.ping[:], fr.be(8))
 	case kGoAway:
 		f.a = uv()
 	default:
 		return f, protoErr("unknown frame kind %#x", f.kind)
+	}
+	if err == nil {
+		err = fr.err
 	}
 	if f.kind != kLit && f.flags != 0 {
 		return f, protoErr("flags %#x on frame kind %#x", f.flags, f.kind)
@@ -274,4 +271,30 @@ func readFrame(r frameSource, scratch *[]byte) (frame, error) {
 		return f, err
 	}
 	return f, nil
+}
+
+// fieldReader reads frame fields and remembers the first error.
+type fieldReader struct {
+	r   frameSource
+	err error
+}
+
+func (fr *fieldReader) uv() uint64 {
+	if fr.err != nil {
+		return 0
+	}
+	v, err := binary.ReadUvarint(fr.r)
+	fr.err = err
+	return v
+}
+
+// be reads an n-byte big-endian value.
+func (fr *fieldReader) be(n int) uint64 {
+	var v uint64
+	for i := 0; i < n && fr.err == nil; i++ {
+		var b byte
+		b, fr.err = fr.r.ReadByte()
+		v = v<<8 | uint64(b)
+	}
+	return v
 }

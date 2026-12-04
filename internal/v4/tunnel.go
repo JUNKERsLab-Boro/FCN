@@ -201,7 +201,8 @@ type Tunnel struct {
 	// Reader goroutine only.
 	recvMirror *mirror
 	infl       *inflater
-	gscratch   []byte // compressed group payload
+	gscratch   []byte      // compressed group payload
+	gsrc       sliceSource // frames of the group being handled
 
 	mu         sync.Mutex
 	wcond      *sync.Cond
@@ -899,9 +900,11 @@ func (t *Tunnel) handle(f *frame) error {
 		if err != nil {
 			return err
 		}
-		src := &sliceSource{b: data}
+		src := &t.gsrc // reused: the reader handles one group at a time
+		*src = sliceSource{b: data}
+		var g frame // one per group, not per frame (&g escapes: handle recurses)
 		for src.off < len(src.b) {
-			g, err := readFrame(src, nil)
+			g, err = readFrame(src, nil)
 			if err != nil {
 				return protoErr("frame in group: %v", err)
 			}
