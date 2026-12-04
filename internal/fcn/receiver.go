@@ -11,6 +11,11 @@ import (
 
 const ackEvery = 32
 
+// maxPendingBytes bounds the payload the receiver holds for in-order delivery.
+// A peer that keeps sending past a missing sequence number cannot grow memory
+// without limit; the session fails instead (review R-07).
+const maxPendingBytes = 64 << 20
+
 type slot struct {
 	data  []byte
 	ready bool
@@ -23,12 +28,13 @@ type receiver struct {
 	ob    *outbox
 	dst   io.Writer
 
-	next     uint64
-	pending  map[uint64]*slot
-	nacked   map[uint64]bool
-	finSeen  bool
-	finSeq   uint64
-	sinceAck int
+	next         uint64
+	pendingBytes int
+	pending      map[uint64]*slot
+	nacked       map[uint64]bool
+	finSeen      bool
+	finSeq       uint64
+	sinceAck     int
 
 	nacks     atomic.Uint64
 	delivered atomic.Uint64
@@ -66,9 +72,9 @@ func (r *receiver) handle(f frame) error {
 		if f.seq < r.next {
 			return nil
 		}
-		s := r.slot(f.seq)
-		s.data = f.payload
-		s.ready = true
+		if err := r.accept(f.seq, f.payload); err != nil {
+			return err
+		}
 
 	case typeRaw:
 		// Literal bytes that the sender did not cache: no hash to check and
@@ -76,9 +82,9 @@ func (r *receiver) handle(f frame) error {
 		if f.seq < r.next {
 			return nil
 		}
-		s := r.slot(f.seq)
-		s.data = f.payload
-		s.ready = true
+		if err := r.accept(f.seq, f.payload); err != nil {
+			return err
+		}
 
 	case typeRef:
 		if f.seq < r.next {
@@ -89,8 +95,12 @@ func (r *receiver) handle(f frame) error {
 			return nil
 		}
 		if data, ok := r.cache.Get(f.hash); ok {
+			if r.pendingBytes+len(data) > maxPendingBytes {
+				return errPendingLimit
+			}
 			s.data = data
 			s.ready = true
+			r.pendingBytes += len(data)
 		} else if !r.nacked[f.seq] {
 			r.nacked[f.seq] = true
 			r.nacks.Add(1)
@@ -117,6 +127,7 @@ func (r *receiver) flush() error {
 			return err
 		}
 		r.delivered.Add(uint64(len(s.data)))
+		r.pendingBytes -= len(s.data)
 		delete(r.pending, r.next)
 		delete(r.nacked, r.next)
 		r.next++
@@ -141,4 +152,24 @@ func (r *receiver) flush() error {
 
 func (r *receiver) isFinished() bool {
 	return r.finished.Load()
+}
+
+var errPendingLimit = fmt.Errorf("fcn: receive buffer limit of %d bytes exceeded", maxPendingBytes)
+
+// accept stores a literal chunk for seq, enforcing the buffer limit.
+func (r *receiver) accept(seq uint64, data []byte) error {
+	if seq < r.next {
+		return nil
+	}
+	s := r.slot(seq)
+	if s.ready {
+		return nil
+	}
+	if r.pendingBytes+len(data) > maxPendingBytes {
+		return errPendingLimit
+	}
+	s.data = data
+	s.ready = true
+	r.pendingBytes += len(data)
+	return nil
 }

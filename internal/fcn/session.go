@@ -19,7 +19,11 @@ const (
 	// outboxBytes bounds the payload queued per direction. Together with the
 	// two caches (CacheBytes each) and the window, it sets the per-session
 	// memory ceiling.
-	outboxBytes    = 8 << 20
+	outboxBytes = 8 << 20
+	// writeTimeout bounds one tunnel write. A peer that stops reading would
+	// otherwise block the writer goroutine forever (review R-06). A write
+	// that takes longer than this on a live link is treated as a dead peer.
+	writeTimeout   = 2 * time.Minute
 	peerCloseGrace = 5 * time.Second
 )
 
@@ -74,7 +78,8 @@ func RunSession(app, tun net.Conn, cfg Config) (Report, error) {
 	writerDone := make(chan struct{})
 	go func() {
 		defer close(writerDone)
-		if err := ob.run(bufio.NewWriterSize(tun, 64<<10)); err != nil {
+		dw := deadlineWriter{conn: tun, timeout: writeTimeout}
+		if err := ob.run(bufio.NewWriterSize(dw, 64<<10)); err != nil {
 			errs <- err
 		}
 	}()
@@ -168,4 +173,17 @@ func report(snd *sender, rcv *receiver) Report {
 		PayloadSent: st.payloadBytes,
 		PayloadRecv: rcv.delivered.Load(),
 	}
+}
+
+// deadlineWriter sets a write deadline before each write to the tunnel.
+type deadlineWriter struct {
+	conn    net.Conn
+	timeout time.Duration
+}
+
+func (d deadlineWriter) Write(p []byte) (int, error) {
+	if err := d.conn.SetWriteDeadline(time.Now().Add(d.timeout)); err != nil {
+		return 0, err
+	}
+	return d.conn.Write(p)
 }
