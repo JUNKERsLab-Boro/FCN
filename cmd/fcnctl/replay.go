@@ -17,6 +17,8 @@ import (
 	"bufio"
 	"bytes"
 	"compress/zlib"
+	"crypto/aes"
+	"crypto/rand"
 	"crypto/sha256"
 	"errors"
 	"flag"
@@ -59,6 +61,7 @@ func replay(args []string) error {
 	modes := fs.String("mode", "raw,v3,v4", "comma-separated: raw (direct, harness cost only), v3, v4, v4cdc")
 	repeat := fs.Int("repeat", 1, "replay the sessions this many times in a row (the cache persists)")
 	uncompressed := fs.Bool("uncompressed", false, "rewrite the sessions as if Minecraft compression were off")
+	encrypt := fs.Bool("encrypt", false, "encrypt every session with its own random key, AES-128-CFB8 as online-mode Minecraft does")
 	chunk := fs.Int("chunk", 4096, "average chunk size")
 	writeSize := fs.Int("write", 0, "target write size (0 = one write per packet batch of up to 8 KiB)")
 	level := fs.Int("level", v4.DefaultCompress, "deflate level (v4)")
@@ -98,12 +101,25 @@ func replay(args []string) error {
 	for i := 1; i < *repeat; i++ {
 		sessions = append(sessions, base...)
 	}
+	if *encrypt {
+		if *writeSize == 0 {
+			*writeSize = fixedWrites
+		}
+		// Each login negotiates a new shared secret, so a repeated session
+		// is encrypted with a different key, as on a real reconnect.
+		for i, s := range sessions {
+			if sessions[i], err = encryptCFB8(s); err != nil {
+				return err
+			}
+		}
+	}
 	total := 0
 	for _, s := range sessions {
 		total += len(s)
 	}
-	fmt.Printf("dump %s: %d sessions, %d bytes%s\n", *dump, len(sessions), total,
-		map[bool]string{true: " (rewritten without Minecraft compression)", false: ""}[*uncompressed])
+	fmt.Printf("dump %s: %d sessions, %d bytes%s%s\n", *dump, len(sessions), total,
+		map[bool]string{true: " (rewritten without Minecraft compression)", false: ""}[*uncompressed],
+		map[bool]string{true: " (encrypted, AES-128-CFB8 per session)", false: ""}[*encrypt])
 
 	replayRate = *rate
 	var results []replayResult
@@ -228,7 +244,19 @@ func decompressSession(b []byte) ([]byte, error) {
 // writePackets writes s in pieces that end at packet boundaries (up to
 // limit bytes each, or single packets when larger), as a server flushing
 // its packet queue does.
+// fixedWrites: 8 KiB writes regardless of content (encrypted sessions have
+// no readable framing).
+const fixedWrites = -2
+
 func writePackets(c net.Conn, s []byte, limit int) error {
+	if limit == fixedWrites {
+		for o := 0; o < len(s); o += 8 << 10 {
+			if _, err := c.Write(s[o:min(o+8<<10, len(s))]); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	if limit < 0 {
 		_, err := c.Write(s)
 		return err
@@ -239,6 +267,15 @@ func writePackets(c net.Conn, s []byte, limit int) error {
 	start := 0
 	for o := 0; o < len(s); {
 		l, n := mcVarint(s[o:])
+		if n == 0 || l < 0 {
+			// not Minecraft framing (encrypted): fixed-size writes
+			for ; start < len(s); start += limit {
+				if _, err := c.Write(s[start:min(start+limit, len(s))]); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
 		next := o + n + l
 		if next-start > limit && o > start {
 			if _, err := c.Write(s[start:o]); err != nil {
@@ -551,3 +588,29 @@ func (e *v4Ends) originStats() (uint64, uint64, uint64, uint64, uint64, uint64) 
 	return s.WireOut, s.RefBytes, s.LitRaw, s.ZRaw, s.ZWire, s.CacheInserts
 }
 func (e *v4Ends) close() { e.gwLn.Close(); e.orLn.Close(); e.gw.Close() }
+
+// encryptCFB8 returns p encrypted with AES-128 in CFB8 mode, key and IV
+// equal to a fresh random 16-byte secret (Minecraft uses the shared secret
+// as both).
+func encryptCFB8(p []byte) ([]byte, error) {
+	key := make([]byte, 16)
+	if _, err := rand.Read(key); err != nil {
+		return nil, err
+	}
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		return nil, err
+	}
+	reg := make([]byte, 16)
+	copy(reg, key)
+	ks := make([]byte, 16)
+	out := make([]byte, len(p))
+	for i, b := range p {
+		block.Encrypt(ks, reg)
+		c := b ^ ks[0]
+		out[i] = c
+		copy(reg, reg[1:])
+		reg[15] = c
+	}
+	return out, nil
+}
