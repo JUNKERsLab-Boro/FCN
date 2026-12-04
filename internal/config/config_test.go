@@ -1,0 +1,66 @@
+package config
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestSampleConfigIsValid(t *testing.T) {
+	f, err := Load("../../config.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Gateway.Validate(); err != nil {
+		t.Fatalf("gateway: %v", err)
+	}
+	if err := f.Origin.Validate(); err != nil {
+		t.Fatalf("origin: %v", err)
+	}
+	if f.Gateway.Mode != "v3" || f.Gateway.Compress() != 9 || f.Origin.ChunkSize != 4096 {
+		t.Fatalf("unexpected sample values: %+v", f)
+	}
+}
+
+func TestV3Validation(t *testing.T) {
+	ok := Gateway{Listen: "a", OriginAddr: "b", Mode: "v3", ChunkSize: 4096}
+	if err := ok.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	bad := []Gateway{
+		{Listen: "a", OriginAddr: "b", Mode: "v3", ChunkSize: 3000},
+		{Listen: "a", OriginAddr: "b", Mode: "v3", ChunkSize: 65536},
+		{Listen: "a", OriginAddr: "b", Mode: "v3", V3: V3{StreamWindow: 1000}},
+		{Listen: "a", OriginAddr: "b", Mode: "v3", V3: V3{CompressLevel: intp(10)}},
+		{Listen: "a", OriginAddr: "b", Mode: "v4"},
+	}
+	for i, g := range bad {
+		if err := g.Validate(); err == nil {
+			t.Errorf("case %d accepted: %+v", i, g)
+		}
+	}
+	off := Gateway{Listen: "a", OriginAddr: "b", Mode: "v3", V3: V3{CompressLevel: intp(0)}}
+	if err := off.Validate(); err != nil || off.Compress() != 0 {
+		t.Fatalf("compress_level 0 must mean off: %v", err)
+	}
+}
+
+func TestAuthKeyFile(t *testing.T) {
+	dir := t.TempDir()
+	short := filepath.Join(dir, "short")
+	os.WriteFile(short, []byte("tiny\n"), 0o600)
+	if _, err := (V3{AuthKeyFile: short}).AuthKey(); err == nil {
+		t.Fatal("short key accepted")
+	}
+	good := filepath.Join(dir, "good")
+	os.WriteFile(good, []byte("  a-long-enough-secret-value \n"), 0o600)
+	k, err := (V3{AuthKeyFile: good}).AuthKey()
+	if err != nil || string(k) != "a-long-enough-secret-value" {
+		t.Fatalf("got %q, %v", k, err)
+	}
+	if k, err := (V3{}).AuthKey(); k != nil || err != nil {
+		t.Fatal("no file must mean no key")
+	}
+}
+
+func intp(v int) *int { return &v }
