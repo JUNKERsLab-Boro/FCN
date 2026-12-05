@@ -3,8 +3,11 @@
 See [README verification status](README.md#publication-and-verification-status-2026-12-05)
 and [B8X4](BENCHMARK_B8X4.md) for current evidence. Local real-Minecraft
 benchmarks, resource measurements, multi-client tests and Velocity forwarding
-checks now exist. They do not establish production safety or full encrypted,
-authenticated WAN performance. Player-specific cache isolation is unverified.
+checks now exist, plus light (single-run) measurements through Velocity in
+[DEPLOYMENT_A9R5.md](DEPLOYMENT_A9R5.md). They do not establish production
+safety or full encrypted, authenticated WAN performance. Player-specific cache
+isolation rests on the design (references only for byte-identical, CRC-checked
+data) and a two-player identity check, not on an exhaustive test.
 FCN has optional handshake authentication but no transport encryption; use
 WireGuard and restrict listeners. Caches contain plaintext traffic in RAM.
 

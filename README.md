@@ -28,12 +28,16 @@ FCN does not provide transport encryption. Keep its tunnel inside WireGuard,
 restrict backend listeners, use modern forwarding and configure FCN tunnel
 authentication. Never expose an offline-mode Paper backend directly.
 
-Current release blocker: a publication review of commit `b4fa058` ran
-`go test ./...` and failed `TestMCRepeatedPacketsAsReferences`
-(`34 cache inserts: small packets should not be cached`). A focused
-`-count=10` rerun failed twice. The cause is not diagnosed; treat the v4
-cache-efficiency behavior as unresolved. No production deployment or main
-merge is recommended until this is investigated and tests pass.
+Test blocker (diagnosed and fixed in `6109382`): `TestMCRepeatedPacketsAsReferences`
+failed in about 1 of 40-60 runs (`34 cache inserts: small packets should not
+be cached`). Its client wrote the Minecraft-framed stream in arbitrary
+1-20000 byte pieces; when enough early reads ended inside a packet, the
+splitter's alignment probe gave up on framing and fell back to CDC, as it is
+designed to for unframed or encrypted streams, and CDC cached small packets.
+The delivered stream was always intact. The test now writes whole packets,
+as Paper and Velocity do; 200 runs of each affected test, `go test -count=3
+./...` and `go test -race ./...` pass. Real deployments whose sender splits
+packets arbitrarily would see the same fallback (correct data, less caching).
 
 Evidence and remaining work:
 
@@ -44,11 +48,23 @@ Evidence and remaining work:
   through Velocity with modern forwarding, directly and through FCN v4;
   bypass connections, an incorrect forwarding secret and an unauthenticated
   client were rejected. Successful joins used an offline-mode test proxy.
+- [N7V4/A9R5 light runs](DEPLOYMENT_A9R5.md) (one run per condition, offline
+  test proxy): through Velocity + FCN v4, revisit 86 kB (96.2% cache hits)
+  and reconnect 9.9 kB vs 2.3 MB raw; first joins unchanged (2.29 MB).
+  Velocity added about 0.5-1 ms per round trip on loopback and used about
+  190-200 MiB RSS and 0.25 CPU-s per MB. A capture showed online-mode
+  Velocity switching to encryption (Encryption Request/Response; later bytes
+  unreadable). Two players logging in three times each through FCN v4 were
+  each seen by Paper with their own UUID; no upstream cache inserts. At
+  1 Mbps the queue and the ~10 s chat delay during chunk loading are the
+  same with and without Velocity.
 - **Not verified:** successful Microsoft-account authentication, encrypted
-  authenticated gameplay through the full chain, Velocity throughput/CPU/
-  added latency, the Velocity performance campaign, real VPS/WireGuard WAN
-  operation, Bedrock integration and isolation of player-specific cache data.
-  Replay savings are not measurements of that full deployment.
+  authenticated gameplay through the full chain, the repeated Velocity
+  performance campaign with 2-8 players (waiting for 15 GiB free disk), real
+  VPS/WireGuard WAN operation and Bedrock integration. Cache isolation is
+  shown by design (references only for byte-identical data, CRC-checked) and
+  by the identity check above, not by an exhaustive test. Replay savings are
+  not measurements of the full deployment.
 - Test prerequisites include Go as specified in `go.mod`; the recorded
   Velocity 4.3.1 #45 test used Java 27 (the jar requires Java 25+), while
   Paper used Java 21. The benchmark runner currently contains Homebrew
