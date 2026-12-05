@@ -1,0 +1,10823 @@
+{
+ "plan": "probe",
+ "rep": 1,
+ "mode": "vraw",
+ "rate": 125000,
+ "label": "vellight probe vraw",
+ "fcn": false,
+ "steps": [
+  {
+   "step": "P1_join_load_vd8",
+   "durationMs": 48886,
+   "info": {
+    "login": {
+     "name": "r7a",
+     "ok": true,
+     "loginMs": 564
+    },
+    "chunks": {
+     "name": "r7a",
+     "count": 401,
+     "lastMs": 18823,
+     "timedOut": false
+    },
+    "chat": {
+     "name": "r7a",
+     "rtts": [
+      4,
+      871,
+      4661,
+      9721,
+      1,
+      4,
+      2,
+      3,
+      1,
+      3,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      1,
+      3,
+      2,
+      2,
+      2,
+      3
+     ],
+     "timeouts": 0,
+     "samples": [
+      {
+       "t": 1796461144159,
+       "rtt": 4
+      },
+      {
+       "t": 1796461145163,
+       "rtt": 871
+      },
+      {
+       "t": 1796461147036,
+       "rtt": 4661
+      },
+      {
+       "t": 1796461152697,
+       "rtt": 9721
+      },
+      {
+       "t": 1796461163421,
+       "rtt": 1
+      },
+      {
+       "t": 1796461164423,
+       "rtt": 4
+      },
+      {
+       "t": 1796461165428,
+       "rtt": 2
+      },
+      {
+       "t": 1796461166432,
+       "rtt": 3
+      },
+      {
+       "t": 1796461167437,
+       "rtt": 1
+      },
+      {
+       "t": 1796461168440,
+       "rtt": 3
+      },
+      {
+       "t": 1796461169443,
+       "rtt": 2
+      },
+      {
+       "t": 1796461170446,
+       "rtt": 4
+      },
+      {
+       "t": 1796461171451,
+       "rtt": 1
+      },
+      {
+       "t": 1796461172453,
+       "rtt": 4
+      },
+      {
+       "t": 1796461173458,
+       "rtt": 2
+      },
+      {
+       "t": 1796461174461,
+       "rtt": 4
+      },
+      {
+       "t": 1796461175466,
+       "rtt": 2
+      },
+      {
+       "t": 1796461176469,
+       "rtt": 4
+      },
+      {
+       "t": 1796461177474,
+       "rtt": 2
+      },
+      {
+       "t": 1796461178477,
+       "rtt": 4
+      },
+      {
+       "t": 1796461179481,
+       "rtt": 2
+      },
+      {
+       "t": 1796461180483,
+       "rtt": 4
+      },
+      {
+       "t": 1796461181487,
+       "rtt": 2
+      },
+      {
+       "t": 1796461182490,
+       "rtt": 3
+      },
+      {
+       "t": 1796461183494,
+       "rtt": 1
+      },
+      {
+       "t": 1796461184495,
+       "rtt": 3
+      },
+      {
+       "t": 1796461185498,
+       "rtt": 2
+      },
+      {
+       "t": 1796461186501,
+       "rtt": 2
+      },
+      {
+       "t": 1796461187505,
+       "rtt": 2
+      },
+      {
+       "t": 1796461188507,
+       "rtt": 3
+      }
+     ]
+    },
+    "trace": {
+     "chunks": [
+      1796461144290,
+      1796461144388,
+      1796461144420,
+      1796461144464,
+      1796461144505,
+      1796461144542,
+      1796461144591,
+      1796461144627,
+      1796461144665,
+      1796461144709,
+      1796461144746,
+      1796461144789,
+      1796461144829,
+      1796461144871,
+      1796461144909,
+      1796461144949,
+      1796461144995,
+      1796461145042,
+      1796461145094,
+      1796461145133,
+      1796461145182,
+      1796461145224,
+      1796461145259,
+      1796461145308,
+      1796461145360,
+      1796461145403,
+      1796461145442,
+      1796461145482,
+      1796461145524,
+      1796461145583,
+      1796461145633,
+      1796461145676,
+      1796461145718,
+      1796461145762,
+      1796461145804,
+      1796461145851,
+      1796461145897,
+      1796461145937,
+      1796461145984,
+      1796461146034,
+      1796461146081,
+      1796461146119,
+      1796461146164,
+      1796461146204,
+      1796461146242,
+      1796461146283,
+      1796461146323,
+      1796461146372,
+      1796461146418,
+      1796461146458,
+      1796461146498,
+      1796461146550,
+      1796461146601,
+      1796461146647,
+      1796461146691,
+      1796461146728,
+      1796461146774,
+      1796461146819,
+      1796461146858,
+      1796461146905,
+      1796461146952,
+      1796461146988,
+      1796461147024,
+      1796461147078,
+      1796461147130,
+      1796461147175,
+      1796461147218,
+      1796461147268,
+      1796461147303,
+      1796461147340,
+      1796461147379,
+      1796461147417,
+      1796461147459,
+      1796461147495,
+      1796461147558,
+      1796461147599,
+      1796461147639,
+      1796461147688,
+      1796461147726,
+      1796461147783,
+      1796461147823,
+      1796461147876,
+      1796461147917,
+      1796461147951,
+      1796461148001,
+      1796461148072,
+      1796461148108,
+      1796461148145,
+      1796461148186,
+      1796461148237,
+      1796461148297,
+      1796461148343,
+      1796461148378,
+      1796461148418,
+      1796461148475,
+      1796461148503,
+      1796461148540,
+      1796461148588,
+      1796461148635,
+      1796461148675,
+      1796461148728,
+      1796461148772,
+      1796461148816,
+      1796461148848,
+      1796461148885,
+      1796461148931,
+      1796461148971,
+      1796461149010,
+      1796461149075,
+      1796461149123,
+      1796461149155,
+      1796461149194,
+      1796461149241,
+      1796461149280,
+      1796461149342,
+      1796461149388,
+      1796461149433,
+      1796461149462,
+      1796461149499,
+      1796461149535,
+      1796461149586,
+      1796461149634,
+      1796461149689,
+      1796461149724,
+      1796461149767,
+      1796461149808,
+      1796461149838,
+      1796461149901,
+      1796461149945,
+      1796461150002,
+      1796461150051,
+      1796461150086,
+      1796461150129,
+      1796461150191,
+      1796461150239,
+      1796461150280,
+      1796461150316,
+      1796461150358,
+      1796461150413,
+      1796461150442,
+      1796461150484,
+      1796461150519,
+      1796461150554,
+      1796461150602,
+      1796461150628,
+      1796461150669,
+      1796461150719,
+      1796461150749,
+      1796461150785,
+      1796461150814,
+      1796461150865,
+      1796461150892,
+      1796461150923,
+      1796461150968,
+      1796461151002,
+      1796461151055,
+      1796461151085,
+      1796461151146,
+      1796461151196,
+      1796461151231,
+      1796461151283,
+      1796461151322,
+      1796461151352,
+      1796461151406,
+      1796461151453,
+      1796461151486,
+      1796461151527,
+      1796461151577,
+      1796461151649,
+      1796461151697,
+      1796461151751,
+      1796461151792,
+      1796461151822,
+      1796461151858,
+      1796461151905,
+      1796461151945,
+      1796461151972,
+      1796461152034,
+      1796461152075,
+      1796461152126,
+      1796461152168,
+      1796461152215,
+      1796461152257,
+      1796461152301,
+      1796461152352,
+      1796461152396,
+      1796461152447,
+      1796461152510,
+      1796461152558,
+      1796461152583,
+      1796461152627,
+      1796461152661,
+      1796461152697,
+      1796461152729,
+      1796461152766,
+      1796461152802,
+      1796461152832,
+      1796461152867,
+      1796461152936,
+      1796461152988,
+      1796461153041,
+      1796461153078,
+      1796461153128,
+      1796461153159,
+      1796461153201,
+      1796461153255,
+      1796461153343,
+      1796461153366,
+      1796461153416,
+      1796461153489,
+      1796461153525,
+      1796461153568,
+      1796461153609,
+      1796461153642,
+      1796461153682,
+      1796461153711,
+      1796461153755,
+      1796461153811,
+      1796461153852,
+      1796461153892,
+      1796461153958,
+      1796461153999,
+      1796461154049,
+      1796461154100,
+      1796461154139,
+      1796461154186,
+      1796461154231,
+      1796461154273,
+      1796461154319,
+      1796461154354,
+      1796461154405,
+      1796461154465,
+      1796461154503,
+      1796461154564,
+      1796461154596,
+      1796461154630,
+      1796461154661,
+      1796461154712,
+      1796461154757,
+      1796461154798,
+      1796461154834,
+      1796461154872,
+      1796461154925,
+      1796461154961,
+      1796461155020,
+      1796461155062,
+      1796461155106,
+      1796461155148,
+      1796461155204,
+      1796461155241,
+      1796461155286,
+      1796461155334,
+      1796461155386,
+      1796461155452,
+      1796461155484,
+      1796461155528,
+      1796461155604,
+      1796461155659,
+      1796461155701,
+      1796461155769,
+      1796461155809,
+      1796461155852,
+      1796461155894,
+      1796461155946,
+      1796461155991,
+      1796461156039,
+      1796461156082,
+      1796461156140,
+      1796461156205,
+      1796461156229,
+      1796461156275,
+      1796461156320,
+      1796461156365,
+      1796461156411,
+      1796461156442,
+      1796461156478,
+      1796461156542,
+      1796461156596,
+      1796461156643,
+      1796461156680,
+      1796461156728,
+      1796461156758,
+      1796461156804,
+      1796461156857,
+      1796461156892,
+      1796461156954,
+      1796461157017,
+      1796461157071,
+      1796461157118,
+      1796461157155,
+      1796461157199,
+      1796461157232,
+      1796461157281,
+      1796461157329,
+      1796461157387,
+      1796461157434,
+      1796461157482,
+      1796461157523,
+      1796461157573,
+      1796461157616,
+      1796461157663,
+      1796461157728,
+      1796461157795,
+      1796461157829,
+      1796461157865,
+      1796461157895,
+      1796461157940,
+      1796461157999,
+      1796461158051,
+      1796461158090,
+      1796461158120,
+      1796461158174,
+      1796461158216,
+      1796461158260,
+      1796461158310,
+      1796461158350,
+      1796461158387,
+      1796461158426,
+      1796461158481,
+      1796461158526,
+      1796461158577,
+      1796461158610,
+      1796461158647,
+      1796461158689,
+      1796461158740,
+      1796461158799,
+      1796461158860,
+      1796461158894,
+      1796461158947,
+      1796461159021,
+      1796461159073,
+      1796461159129,
+      1796461159178,
+      1796461159205,
+      1796461159253,
+      1796461159301,
+      1796461159352,
+      1796461159385,
+      1796461159423,
+      1796461159470,
+      1796461159525,
+      1796461159559,
+      1796461159600,
+      1796461159655,
+      1796461159698,
+      1796461159746,
+      1796461159792,
+      1796461159854,
+      1796461159909,
+      1796461159957,
+      1796461160001,
+      1796461160048,
+      1796461160080,
+      1796461160130,
+      1796461160183,
+      1796461160240,
+      1796461160276,
+      1796461160313,
+      1796461160365,
+      1796461160412,
+      1796461160465,
+      1796461160510,
+      1796461160573,
+      1796461160631,
+      1796461160697,
+      1796461160736,
+      1796461160804,
+      1796461160854,
+      1796461160889,
+      1796461160937,
+      1796461160983,
+      1796461161043,
+      1796461161101,
+      1796461161134,
+      1796461161165,
+      1796461161223,
+      1796461161273,
+      1796461161328,
+      1796461161382,
+      1796461161428,
+      1796461161464,
+      1796461161519,
+      1796461161566,
+      1796461161603,
+      1796461161642,
+      1796461161672,
+      1796461161714,
+      1796461161754,
+      1796461161793,
+      1796461161852,
+      1796461161910,
+      1796461161957,
+      1796461162008,
+      1796461162058,
+      1796461162098,
+      1796461162161,
+      1796461162210,
+      1796461162264,
+      1796461162318,
+      1796461162373,
+      1796461162416
+     ],
+     "batches": []
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 2305344,
+    "up": 3622,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "origin": null,
+   "gateway": null,
+   "botPackets": {
+    "r7a": {
+     "packets": 599,
+     "entityPackets": 4,
+     "entities": 1
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 2.96,
+     "maxRssKiB": 1131952
+    },
+    "gateway": {
+     "cpuSec": 0,
+     "maxRssKiB": 15488
+    },
+    "origin": {
+     "cpuSec": 0,
+     "maxRssKiB": 15648
+    },
+    "shaper": {
+     "cpuSec": 0.61,
+     "maxRssKiB": 57248
+    },
+    "bots": {
+     "cpuSec": 2.11,
+     "maxRssKiB": 212704
+    },
+    "velocity": {
+     "cpuSec": 2.08,
+     "maxRssKiB": 193760
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.7,
+      "min": 0.2,
+      "max": 5.9
+     },
+     "last10s": {
+      "avg": 0.7,
+      "min": 0.2,
+      "max": 5.9
+     },
+     "last1m": {
+      "avg": 0.8,
+      "min": 0.2,
+      "max": 19
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 94.31,
+    "load1": 3.09912109375
+   },
+   "diskFreeDeltaGiB": -0.001,
+   "events": []
+  }
+ ],
+ "run": 7,
+ "prefix": "r7",
+ "startedAt": "2026-12-05T08:59:00.492Z",
+ "port": 25630,
+ "backendPort": 25620,
+ "velocity": true,
+ "expectBots": 1,
+ "timeline": [
+  {
+   "t": 1796461142476,
+   "net": [],
+   "shaper": {
+    "down": 0,
+    "up": 0,
+    "conns": 0,
+    "maxQueueMs": 0,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461142727,
+   "net": [],
+   "shaper": {
+    "down": 0,
+    "up": 0,
+    "conns": 0,
+    "maxQueueMs": 0,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461142979,
+   "net": [],
+   "shaper": {
+    "down": 0,
+    "up": 0,
+    "conns": 0,
+    "maxQueueMs": 0,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461143229,
+   "net": [],
+   "shaper": {
+    "down": 0,
+    "up": 0,
+    "conns": 0,
+    "maxQueueMs": 0,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461143481,
+   "net": [],
+   "shaper": {
+    "down": 0,
+    "up": 0,
+    "conns": 0,
+    "maxQueueMs": 0,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461143731,
+   "net": [
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 17,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 0,
+    "up": 0,
+    "conns": 0,
+    "maxQueueMs": 0,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461143982,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 23264,
+    "up": 135,
+    "conns": 1,
+    "maxQueueMs": 184.976,
+    "queuedDown": 4542,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461144232,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 42316,
+    "up": 357,
+    "conns": 1,
+    "maxQueueMs": 184.976,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461144483,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 64664,
+    "up": 397,
+    "conns": 1,
+    "maxQueueMs": 184.976,
+    "queuedDown": 2326,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461144733,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 95458,
+    "up": 397,
+    "conns": 1,
+    "maxQueueMs": 186.616,
+    "queuedDown": 11399,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461144985,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 126737,
+    "up": 397,
+    "conns": 1,
+    "maxQueueMs": 246.16,
+    "queuedDown": 17934,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461145235,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 10613
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 27619,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 158141,
+    "up": 447,
+    "conns": 1,
+    "maxQueueMs": 246.16,
+    "queuedDown": 8688,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461145485,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 16118
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 16118,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 144
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 189171,
+    "up": 486,
+    "conns": 1,
+    "maxQueueMs": 278.904,
+    "queuedDown": 28982,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461145736,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 20085
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 102576,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 220499,
+    "up": 486,
+    "conns": 1,
+    "maxQueueMs": 278.904,
+    "queuedDown": 19859,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461145987,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 146720,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 251993,
+    "up": 486,
+    "conns": 1,
+    "maxQueueMs": 284.904,
+    "queuedDown": 15984,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461146238,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 23854
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 249925,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 283529,
+    "up": 486,
+    "conns": 1,
+    "maxQueueMs": 543.52,
+    "queuedDown": 44463,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461146489,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 347302,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 147
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 314939,
+    "up": 514,
+    "conns": 1,
+    "maxQueueMs": 543.52,
+    "queuedDown": 13053,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461146740,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 14671
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 384045,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 346053,
+    "up": 514,
+    "conns": 1,
+    "maxQueueMs": 587.872,
+    "queuedDown": 47475,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461146990,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 20446
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 459559,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 377362,
+    "up": 514,
+    "conns": 1,
+    "maxQueueMs": 587.872,
+    "queuedDown": 16166,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461147241,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 113522
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 408679,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 408738,
+    "up": 564,
+    "conns": 1,
+    "maxQueueMs": 588.3199999999999,
+    "queuedDown": 50326,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461147491,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 146988
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 408679,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 439965,
+    "up": 592,
+    "conns": 1,
+    "maxQueueMs": 588.3199999999999,
+    "queuedDown": 19099,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461147742,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 59152
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 600976,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 471319,
+    "up": 592,
+    "conns": 1,
+    "maxQueueMs": 588.3199999999999,
+    "queuedDown": 53281,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461147993,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 163550
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 600976,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 502800,
+    "up": 592,
+    "conns": 1,
+    "maxQueueMs": 588.3199999999999,
+    "queuedDown": 21800,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461148244,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 171564
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 547344,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 147
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 534238,
+    "up": 603,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 55898,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461148496,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 171564
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 547344,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 565629,
+    "up": 631,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 24507,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461148747,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 171564
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 481808,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 597026,
+    "up": 631,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 58646,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461148998,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 171564
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 481808,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 628463,
+    "up": 631,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 27209,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461149249,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 171564
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 416272,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 659812,
+    "up": 631,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 61396,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461149499,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 171564
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 416272,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 690957,
+    "up": 659,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 30251,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461149749,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 196140
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 619282,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 722188,
+    "up": 659,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 64556,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461150000,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 196140
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 619282,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 753514,
+    "up": 659,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 33230,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461150251,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 196140
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 553746,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 145
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 784957,
+    "up": 659,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 67323,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461150502,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 194796
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 555090,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 816243,
+    "up": 687,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 36037,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461150752,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 194796
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 489554,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 847712,
+    "up": 687,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 70104,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461151003,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 194796
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 489554,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 879004,
+    "up": 687,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 38812,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461151253,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 194796
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 424018,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 910300,
+    "up": 687,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 73052,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461151504,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 194796
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 424018,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 941588,
+    "up": 726,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 41764,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461151755,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 194796
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 424018,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 972986,
+    "up": 726,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 10366,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461152006,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 228428
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 619086,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1004397,
+    "up": 726,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 44491,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461152257,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 228428
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 619086,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 150
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1036087,
+    "up": 726,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 12801,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461152507,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 228908
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 562702,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1067152,
+    "up": 754,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 47272,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461152759,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 228908
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 562702,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1098541,
+    "up": 804,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 15883,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461153011,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 228908
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 497166,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1130096,
+    "up": 804,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 49864,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461153337,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 228908
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 497166,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1168601,
+    "up": 804,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 11359,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461153588,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 228908
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 431630,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1199255,
+    "up": 832,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 46241,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461153840,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 228908
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 431630,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 145
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1230651,
+    "up": 832,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 14845,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461154091,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 261676
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 627666,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 148
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1262163,
+    "up": 832,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 48869,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461154342,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 261676
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 627666,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1293627,
+    "up": 832,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 17405,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461154594,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 261676
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 570258,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 354
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 354,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1325123,
+    "up": 860,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 51445,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461154845,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 261676
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 570258,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 146
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1356365,
+    "up": 871,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 20203,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461155097,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 261676
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 504722,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1387881,
+    "up": 871,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 54223,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461155348,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 261676
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 504722,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1419231,
+    "up": 871,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 22873,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461155598,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 261676
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 439186,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1450443,
+    "up": 899,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 57197,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461155849,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 261676
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 439186,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1481985,
+    "up": 899,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 25655,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461156100,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 28229
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 635326,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1513454,
+    "up": 899,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 59722,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461156351,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 28240
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 635326,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1544967,
+    "up": 899,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 28209,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461156603,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 20176
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 577854,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1576229,
+    "up": 927,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 62483,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461156853,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 20196
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 577854,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1607335,
+    "up": 927,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 31377,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461157104,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 20196
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 512318,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 147
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1638808,
+    "up": 927,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 65440,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461157355,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 20207
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 512318,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1670018,
+    "up": 927,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 34230,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461157605,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 20207
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 446782,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1701252,
+    "up": 955,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 68532,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461157856,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 20227
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 446782,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1732841,
+    "up": 955,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 36943,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461158107,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 401473,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1764600,
+    "up": 955,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 70720,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461158358,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 401484,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1795683,
+    "up": 966,
+    "conns": 1,
+    "maxQueueMs": 588.7520000000001,
+    "queuedDown": 39637,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461158610,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 335948,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 147
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1827199,
+    "up": 994,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 73657,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461158861,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 335968,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1858284,
+    "up": 994,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 42572,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461159112,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 335968,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1890064,
+    "up": 994,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 10792,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461159364,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 270443,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1921172,
+    "up": 994,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 45220,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461159614,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 270443,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1952388,
+    "up": 1022,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 14004,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461159865,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 204927,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 1983921,
+    "up": 1022,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 48007,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461160116,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 204927,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2015340,
+    "up": 1022,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 16588,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461160367,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 139402,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2046726,
+    "up": 1022,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 50738,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461160618,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 139425,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 157
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2078269,
+    "up": 1050,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 19195,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461160868,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 73909,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2109171,
+    "up": 1050,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 53829,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461161120,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 73909,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2140953,
+    "up": 1050,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 22047,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461161371,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 8373,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2172141,
+    "up": 1061,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 56395,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461161623,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 8384,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2203509,
+    "up": 1089,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 25027,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461161874,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2235099,
+    "up": 1089,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 58973,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461162125,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2266521,
+    "up": 1089,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 27551,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461162375,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2297950,
+    "up": 1089,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 4526,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461162626,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302487,
+    "up": 1249,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461162877,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302507,
+    "up": 1249,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461163128,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302507,
+    "up": 1249,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461163379,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302507,
+    "up": 1249,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461163630,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302592,
+    "up": 1338,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461163882,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302612,
+    "up": 1338,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461164134,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302612,
+    "up": 1338,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461164385,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302612,
+    "up": 1338,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461164635,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302697,
+    "up": 1427,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461164885,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302717,
+    "up": 1427,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461165136,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302717,
+    "up": 1427,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461165388,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302717,
+    "up": 1427,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461165638,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302802,
+    "up": 1516,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461165889,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302822,
+    "up": 1516,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461166140,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302822,
+    "up": 1516,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461166391,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302822,
+    "up": 1516,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461166642,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302907,
+    "up": 1605,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461166894,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302927,
+    "up": 1605,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461167145,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302927,
+    "up": 1605,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461167396,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2302927,
+    "up": 1605,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461167647,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303012,
+    "up": 1694,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461167898,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303032,
+    "up": 1694,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461168149,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303032,
+    "up": 1694,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461168400,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303032,
+    "up": 1694,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461168651,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303117,
+    "up": 1783,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461168901,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303137,
+    "up": 1783,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461169152,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303137,
+    "up": 1783,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461169402,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303137,
+    "up": 1783,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461169653,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303223,
+    "up": 1873,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461169904,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303243,
+    "up": 1873,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461170155,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303243,
+    "up": 1873,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461170406,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303243,
+    "up": 1873,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461170657,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303329,
+    "up": 1935,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461170908,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303349,
+    "up": 1963,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461171159,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303349,
+    "up": 1963,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461171410,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303349,
+    "up": 1963,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461171661,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303424,
+    "up": 2014,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461171912,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303455,
+    "up": 2053,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461172163,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303455,
+    "up": 2053,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461172414,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303455,
+    "up": 2053,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461172665,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303530,
+    "up": 2104,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461172916,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303561,
+    "up": 2143,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461173167,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303561,
+    "up": 2143,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461173418,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303561,
+    "up": 2143,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461173669,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303636,
+    "up": 2194,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461173920,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303667,
+    "up": 2233,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461174171,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303667,
+    "up": 2233,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461174422,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303667,
+    "up": 2233,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461174674,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303762,
+    "up": 2284,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461174925,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303773,
+    "up": 2323,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461175176,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303773,
+    "up": 2323,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461175427,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303773,
+    "up": 2323,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461175678,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303868,
+    "up": 2374,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461175929,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303879,
+    "up": 2413,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461176180,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303879,
+    "up": 2413,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461176431,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303879,
+    "up": 2413,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461176682,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303974,
+    "up": 2464,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461176932,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303985,
+    "up": 2503,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461177183,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303985,
+    "up": 2503,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461177434,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2303985,
+    "up": 2503,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461177685,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304080,
+    "up": 2554,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461177936,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304091,
+    "up": 2593,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461178188,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304091,
+    "up": 2593,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461178439,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304091,
+    "up": 2593,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461178690,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304186,
+    "up": 2644,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461178941,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304197,
+    "up": 2683,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461179192,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304197,
+    "up": 2683,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461179443,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304197,
+    "up": 2683,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461179695,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304292,
+    "up": 2734,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461179946,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304303,
+    "up": 2773,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461180197,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304303,
+    "up": 2773,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461180448,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304303,
+    "up": 2773,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461180699,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304398,
+    "up": 2824,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461180950,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304409,
+    "up": 2863,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461181201,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304409,
+    "up": 2863,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461181451,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304409,
+    "up": 2863,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461181702,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304504,
+    "up": 2914,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461181953,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304515,
+    "up": 2953,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461182204,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304515,
+    "up": 2953,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461182455,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304515,
+    "up": 2953,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461182706,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304610,
+    "up": 3004,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461182957,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304610,
+    "up": 3032,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461183208,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304621,
+    "up": 3043,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461183459,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304621,
+    "up": 3043,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461183710,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304716,
+    "up": 3094,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461183961,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304716,
+    "up": 3122,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461184212,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304727,
+    "up": 3133,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461184463,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304727,
+    "up": 3133,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461184714,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304822,
+    "up": 3184,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461184965,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304822,
+    "up": 3212,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461185217,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304833,
+    "up": 3223,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461185467,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304833,
+    "up": 3223,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461185718,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304928,
+    "up": 3274,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461185970,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304928,
+    "up": 3302,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461186221,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304939,
+    "up": 3313,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461186472,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2304939,
+    "up": 3313,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461186723,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305034,
+    "up": 3364,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461186974,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305034,
+    "up": 3392,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461187226,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305045,
+    "up": 3403,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461187476,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305045,
+    "up": 3403,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461187727,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305140,
+    "up": 3454,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461187977,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305140,
+    "up": 3454,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461188228,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305151,
+    "up": 3493,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461188479,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305151,
+    "up": 3493,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461188730,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305246,
+    "up": 3544,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461188981,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305246,
+    "up": 3544,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461189232,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305257,
+    "up": 3583,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461189483,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305257,
+    "up": 3583,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461189733,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305291,
+    "up": 3583,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461189984,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305291,
+    "up": 3583,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461190235,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305302,
+    "up": 3622,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461190486,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305302,
+    "up": 3622,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461190737,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305344,
+    "up": 3622,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461190988,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305344,
+    "up": 3622,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461191243,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305344,
+    "up": 3650,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461191493,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305355,
+    "up": 3661,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461191743,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305375,
+    "up": 3661,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461191994,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305375,
+    "up": 3661,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  },
+  {
+   "t": 1796461192245,
+   "net": [
+    {
+     "local": 25610,
+     "remote": 50476,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50476,
+     "remote": 25610,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25620,
+     "remote": 50475,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50475,
+     "remote": 25620,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 25630,
+     "remote": 50474,
+     "recvQ": 0,
+     "sendQ": 0
+    },
+    {
+     "local": 50474,
+     "remote": 25630,
+     "recvQ": 0,
+     "sendQ": 0
+    }
+   ],
+   "shaper": {
+    "down": 2305389,
+    "up": 3689,
+    "conns": 1,
+    "maxQueueMs": 589.256,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "originAppIn": null,
+   "originWireOut": null,
+   "gatewayAppOut": null
+  }
+ ],
+ "velocityProblems": {
+  "warnErr": 2,
+  "sample": [
+   "2026-12-05T08:59:01.181815Z main WARN Advanced terminal features are not available in this environment",
+   "[17:59:02 WARN]: The proxy is running in offline mode! This is a security risk and you will NOT receive any support!"
+  ]
+ },
+ "configs": null,
+ "probe": {
+  "sendRate": "default",
+  "shaperQmax": "default"
+ }
+}

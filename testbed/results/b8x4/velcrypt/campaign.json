@@ -1,0 +1,164 @@
+{
+ "id": "velcrypt",
+ "plan": "velcrypt",
+ "reps": 1,
+ "modes": [
+  "raw",
+  "v3",
+  "v4",
+  "v4-nocomp",
+  "v4-nocache"
+ ],
+ "rates": [
+  12500000,
+  1250000,
+  625000,
+  125000,
+  64000
+ ],
+ "maxBots": 8,
+ "command": "/opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/run.mjs --plan velcrypt --id velcrypt",
+ "seed": "20261205",
+ "world": "b8x4-world",
+ "ports": {
+  "paper": 25610,
+  "gateway": 25587,
+  "origin": 17710,
+  "shaperRaw": 25620,
+  "shaperTunnel": 17720,
+  "velocity": 25630,
+  "velocityAlt": 25631,
+  "capture": 25641
+ },
+ "limits": {
+  "startFreeGiB": 15,
+  "stopFreeGiB": 10,
+  "haltFreeGiB": 3,
+  "maxDiskDropGiB": 3,
+  "maxWorldGiB": 2,
+  "maxSwapGrowMiB": 1024,
+  "minIdlePct": 10,
+  "idleSamples": 5,
+  "maxLoad1": 14,
+  "minTps": 15,
+  "tpsSamples": 3,
+  "paperHeap": "2G",
+  "paperCpus": 4,
+  "goProcs": 2
+ },
+ "processes": [
+  {
+   "name": "paper",
+   "pid": 15843,
+   "ports": [
+    25610
+   ],
+   "cmd": "nice -n 10 taskpolicy -d utility /opt/homebrew/opt/openjdk@21/bin/java -Xms1G -Xmx2G -XX:ActiveProcessorCount=4 -XX:+UseG1GC -jar paper.jar --nogui",
+   "startedAt": "2026-12-05T08:46:59.535Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 16163,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 0",
+   "startedAt": "2026-12-05T08:47:09.459Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 16177,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25620)",
+   "startedAt": "2026-12-05T08:47:09.518Z"
+  },
+  {
+   "name": "bots",
+   "pid": 16257,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T08:47:11.354Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 16305,
+   "ports": [
+    25631
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25620)",
+   "startedAt": "2026-12-05T08:47:11.603Z"
+  },
+  {
+   "name": "capture",
+   "pid": 16360,
+   "ports": [
+    25641
+   ],
+   "cmd": "node shaper.mjs 25641 25631 0 (SHAPER_DUMP)",
+   "startedAt": "2026-12-05T08:47:13.339Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 16479,
+   "ports": [
+    25631
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=true, backend 25620)",
+   "startedAt": "2026-12-05T08:47:16.189Z"
+  },
+  {
+   "name": "capture",
+   "pid": 16550,
+   "ports": [
+    25641
+   ],
+   "cmd": "node shaper.mjs 25641 25631 0 (SHAPER_DUMP)",
+   "startedAt": "2026-12-05T08:47:17.771Z"
+  }
+ ],
+ "startedAt": "2026-12-05T08:46:59.533Z",
+ "endedAt": "2026-12-05T08:47:21.652Z",
+ "host": {
+  "cpus": 8,
+  "cpuModel": "Apple M1",
+  "memGiB": 16,
+  "os": "Darwin 25.6.0",
+  "node": "v26.5.0"
+ },
+ "safetyStop": null,
+ "safetyBaseline": {
+  "t": 1796460419524,
+  "freeGiB": 12.769569396972656,
+  "pressure": 1,
+  "swapUsedMiB": 0,
+  "load1": 1.88818359375
+ },
+ "safetySamples": [
+  {
+   "t": 1796460421538,
+   "freeGiB": 12.769271850585938,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.88818359375,
+   "idle": 66.51
+  },
+  {
+   "t": 1796460431542,
+   "freeGiB": 12.76449966430664,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.978515625,
+   "idle": 55.65
+  }
+ ],
+ "worldGiB": {
+  "before": 0.079,
+  "after": 0.079
+ },
+ "freeGiB": {
+  "start": 12.77,
+  "end": 12.76
+ }
+}

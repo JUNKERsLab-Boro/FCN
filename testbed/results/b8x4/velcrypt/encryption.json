@@ -1,0 +1,78 @@
+{
+ "offline-mode Velocity (test proxies)": {
+  "login": {
+   "name": "r1cap0",
+   "ok": true,
+   "loginMs": 1122
+  },
+  "capture": {
+   "bytes": {
+    "up": 257,
+    "down": 59126
+   },
+   "firstServerPacket": {
+    "len": 3,
+    "id": 3
+   },
+   "firstClientPackets": [
+    {
+     "len": 16,
+     "id": 0
+    },
+    {
+     "len": 24,
+     "id": 0
+    },
+    {
+     "len": 2,
+     "id": 0
+    }
+   ],
+   "serverBytesAfterFirstPacket": 59122,
+   "entropyAfterFirstPacket": 7.977,
+   "markersInPlaintext": {
+    "playerName": true,
+    "chatMarker": true,
+    "kickText": false
+   }
+  }
+ },
+ "online-mode Velocity": {
+  "login": {
+   "name": "r1cap1",
+   "ok": false,
+   "err": "kicked: \"{\\\"color\\\":\\\"red\\\",\\\"text\\\":\\\"無効なセッションです（ゲームとランチャーを再起動してください）\\\"}\""
+  },
+  "capture": {
+   "bytes": {
+    "up": 305,
+    "down": 295
+   },
+   "firstServerPacket": {
+    "len": 172,
+    "id": 1
+   },
+   "firstClientPackets": [
+    {
+     "len": 16,
+     "id": 0
+    },
+    {
+     "len": 24,
+     "id": 0
+    },
+    {
+     "len": 261,
+     "id": 1
+    }
+   ],
+   "serverBytesAfterFirstPacket": 121,
+   "entropyAfterFirstPacket": 6.415,
+   "markersInPlaintext": {
+    "playerName": true,
+    "chatMarker": false,
+    "kickText": false
+   }
+  }
+ }
+}

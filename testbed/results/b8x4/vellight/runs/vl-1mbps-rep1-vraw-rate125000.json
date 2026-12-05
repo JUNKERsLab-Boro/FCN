@@ -1,0 +1,476 @@
+{
+ "plan": "vl-1mbps",
+ "rep": 1,
+ "mode": "vraw",
+ "rate": 125000,
+ "label": "vellight 125000 vraw",
+ "fcn": false,
+ "steps": [
+  {
+   "step": "D1_join_load_vd8",
+   "durationMs": 34804,
+   "info": {
+    "login": {
+     "name": "r6a",
+     "ok": true,
+     "loginMs": 587
+    },
+    "chunks": {
+     "name": "r6a",
+     "count": 401,
+     "lastMs": 18849,
+     "timedOut": false
+    },
+    "chat": {
+     "name": "r6a",
+     "rtts": [
+      4,
+      945,
+      4741,
+      9570,
+      2,
+      3,
+      2,
+      3,
+      2,
+      2,
+      1,
+      2,
+      2,
+      3,
+      2,
+      3
+     ],
+     "timeouts": 0,
+     "samples": [
+      {
+       "t": 1796461063520,
+       "rtt": 4
+      },
+      {
+       "t": 1796461064525,
+       "rtt": 945
+      },
+      {
+       "t": 1796461066470,
+       "rtt": 4741
+      },
+      {
+       "t": 1796461072212,
+       "rtt": 9570
+      },
+      {
+       "t": 1796461082784,
+       "rtt": 2
+      },
+      {
+       "t": 1796461083787,
+       "rtt": 3
+      },
+      {
+       "t": 1796461084791,
+       "rtt": 2
+      },
+      {
+       "t": 1796461085794,
+       "rtt": 3
+      },
+      {
+       "t": 1796461086798,
+       "rtt": 2
+      },
+      {
+       "t": 1796461087801,
+       "rtt": 2
+      },
+      {
+       "t": 1796461088804,
+       "rtt": 1
+      },
+      {
+       "t": 1796461089807,
+       "rtt": 2
+      },
+      {
+       "t": 1796461090811,
+       "rtt": 2
+      },
+      {
+       "t": 1796461091813,
+       "rtt": 3
+      },
+      {
+       "t": 1796461092816,
+       "rtt": 2
+      },
+      {
+       "t": 1796461093818,
+       "rtt": 3
+      }
+     ]
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 2304106,
+    "up": 2401,
+    "conns": 1,
+    "maxQueueMs": 589.544,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "origin": null,
+   "gateway": null,
+   "botPackets": {
+    "r6a": {
+     "packets": 558,
+     "entityPackets": 4,
+     "entities": 1
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 1.97,
+     "maxRssKiB": 1855824
+    },
+    "gateway": {
+     "cpuSec": 0,
+     "maxRssKiB": 15488
+    },
+    "origin": {
+     "cpuSec": 0,
+     "maxRssKiB": 15648
+    },
+    "shaper": {
+     "cpuSec": 0.59,
+     "maxRssKiB": 57024
+    },
+    "bots": {
+     "cpuSec": 2.07,
+     "maxRssKiB": 210576
+    },
+    "velocity": {
+     "cpuSec": 1.95,
+     "maxRssKiB": 197488
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.7,
+      "min": 0.2,
+      "max": 1.4
+     },
+     "last10s": {
+      "avg": 0.7,
+      "min": 0.2,
+      "max": 1.4
+     },
+     "last1m": {
+      "avg": 0.9,
+      "min": 0.2,
+      "max": 21.6
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 96.42,
+    "load1": 2.17919921875
+   },
+   "diskFreeDeltaGiB": 0.003,
+   "events": []
+  },
+  {
+   "step": "D2_reconnect_vd8",
+   "durationMs": 27548,
+   "info": {
+    "login": {
+     "name": "r6a",
+     "ok": true,
+     "loginMs": 352
+    },
+    "chunks": {
+     "name": "r6a",
+     "count": 401,
+     "lastMs": 18605,
+     "timedOut": false
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 2302429,
+    "up": 1321,
+    "conns": 1,
+    "maxQueueMs": 0,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "origin": null,
+   "gateway": null,
+   "botPackets": {
+    "r6a": {
+     "packets": 526,
+     "entityPackets": 0,
+     "entities": 0
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 1.54,
+     "maxRssKiB": 1856256
+    },
+    "gateway": {
+     "cpuSec": 0,
+     "maxRssKiB": 15488
+    },
+    "origin": {
+     "cpuSec": 0,
+     "maxRssKiB": 15648
+    },
+    "shaper": {
+     "cpuSec": 0.55,
+     "maxRssKiB": 57728
+    },
+    "bots": {
+     "cpuSec": 1.52,
+     "maxRssKiB": 243104
+    },
+    "velocity": {
+     "cpuSec": 1.16,
+     "maxRssKiB": 206592
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 1.1,
+      "min": 0.3,
+      "max": 26.6
+     },
+     "last10s": {
+      "avg": 1,
+      "min": 0.2,
+      "max": 26.6
+     },
+     "last1m": {
+      "avg": 0.9,
+      "min": 0.2,
+      "max": 26.6
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 72.34,
+    "load1": 4.1455078125
+   },
+   "diskFreeDeltaGiB": -0.005,
+   "events": [
+    {
+     "t": 1796461098851,
+     "name": "r6a",
+     "type": "end",
+     "reason": "disconnect.quitting",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "step": "D3_interactive",
+   "durationMs": 11121,
+   "info": {
+    "blocks": {
+     "name": "r6a",
+     "place": [
+      3,
+      2,
+      3,
+      1,
+      2,
+      2,
+      2,
+      1
+     ],
+     "break": [
+      2,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2
+     ],
+     "failures": 0,
+     "why": []
+    },
+    "inventory": {
+     "name": "r6a",
+     "times": [
+      13,
+      3,
+      2,
+      6,
+      5,
+      4,
+      2,
+      8,
+      2,
+      19
+     ],
+     "failures": 0
+    },
+    "chat": {
+     "name": "r6a",
+     "rtts": [
+      4,
+      5,
+      1,
+      2,
+      4,
+      7,
+      5,
+      1,
+      49,
+      2
+     ],
+     "timeouts": 0,
+     "samples": [
+      {
+       "t": 1796461132115,
+       "rtt": 4
+      },
+      {
+       "t": 1796461132620,
+       "rtt": 5
+      },
+      {
+       "t": 1796461133125,
+       "rtt": 1
+      },
+      {
+       "t": 1796461133628,
+       "rtt": 2
+      },
+      {
+       "t": 1796461134131,
+       "rtt": 4
+      },
+      {
+       "t": 1796461134635,
+       "rtt": 7
+      },
+      {
+       "t": 1796461135144,
+       "rtt": 5
+      },
+      {
+       "t": 1796461135650,
+       "rtt": 1
+      },
+      {
+       "t": 1796461136162,
+       "rtt": 49
+      },
+      {
+       "t": 1796461136713,
+       "rtt": 2
+      }
+     ]
+    }
+   },
+   "error": null,
+   "wire": {
+    "down": 6280,
+    "up": 1692,
+    "conns": 0,
+    "maxQueueMs": 0,
+    "queuedDown": 0,
+    "queuedUp": 0
+   },
+   "origin": null,
+   "gateway": null,
+   "botPackets": {
+    "r6a": {
+     "packets": 156,
+     "entityPackets": 50,
+     "entities": 0
+    }
+   },
+   "processes": {
+    "paper": {
+     "cpuSec": 0.57,
+     "maxRssKiB": 1123216
+    },
+    "gateway": {
+     "cpuSec": 0,
+     "maxRssKiB": 15488
+    },
+    "origin": {
+     "cpuSec": 0,
+     "maxRssKiB": 15648
+    },
+    "shaper": {
+     "cpuSec": 0.02,
+     "maxRssKiB": 50528
+    },
+    "bots": {
+     "cpuSec": 0.18,
+     "maxRssKiB": 184368
+    },
+    "velocity": {
+     "cpuSec": 0.19,
+     "maxRssKiB": 134128
+    }
+   },
+   "paper": {
+    "tps1m": 20,
+    "mspt": {
+     "last5s": {
+      "avg": 0.9,
+      "min": 0.3,
+      "max": 2.5
+     },
+     "last10s": {
+      "avg": 1.1,
+      "min": 0.3,
+      "max": 11.5
+     },
+     "last1m": {
+      "avg": 1,
+      "min": 0.2,
+      "max": 26.6
+     }
+    }
+   },
+   "system": {
+    "pressure": 1,
+    "swapUsedMiB": 0,
+    "idlePct": 85.34,
+    "load1": 3.681640625
+   },
+   "diskFreeDeltaGiB": 0.003,
+   "events": []
+  }
+ ],
+ "run": 6,
+ "prefix": "r6",
+ "startedAt": "2026-12-05T08:57:39.394Z",
+ "port": 25630,
+ "backendPort": 25620,
+ "velocity": true,
+ "expectBots": 1,
+ "velocityProblems": {
+  "warnErr": 2,
+  "sample": [
+   "2026-12-05T08:57:40.181414Z main WARN Advanced terminal features are not available in this environment",
+   "[17:57:41 WARN]: The proxy is running in offline mode! This is a security risk and you will NOT receive any support!"
+  ]
+ },
+ "configs": null
+}

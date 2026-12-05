@@ -176,15 +176,51 @@ speak protocol v4" error instead of misreading frames.
 
 - FCN can only deduplicate what it can read. With `online-mode=true`, the
   client-server connection is encrypted end to end and every byte looks
-  random: no relay can reduce it, and v4 falls back to plain relaying with
-  CDC. The reduction applies to unencrypted connections, for example a
-  backend in offline mode behind a proxy (such as Velocity) that does the
-  authentication and encryption on the VPS. That is a deployment change on
-  the Minecraft side, outside FCN.
-- Minecraft's own compression (`network-compression-threshold`) can stay on.
-  Turning it off on the home server (with a proxy recompressing toward
-  players) lets FCN compress instead: in the replay, the uplink carries
-  3.27 MB instead of Minecraft's 13.05 MB. This too is a server-side choice.
+  random: no relay can reduce it (measured: −0.1%), and v4 falls back to
+  plain relaying with CDC. The reduction applies when a proxy on the VPS
+  does the authentication and encryption; see
+  [Deploying with online-mode](#deploying-with-online-mode-velocity-on-the-vps).
+- Keep Minecraft's own compression (`network-compression-threshold`) on.
+  With it off, a first join on a real server sent 2.39 MB through v4 instead
+  of 2.30 MB, with more CPU on both sides (an earlier replay figure of
+  3.27 MB vs 13.05 MB came from repeated sessions in the recording, i.e. from
+  the cache, not from compression).
+
+## Deploying with online-mode (Velocity on the VPS)
+
+Recommended layout, verified in an isolated test on one machine (no VPS,
+no WireGuard yet):
+
+```
+player ──(Minecraft auth + AES encryption, WAN)──> Velocity (VPS, public port)
+Velocity ──(plain Minecraft protocol + modern forwarding, 127.0.0.1)──> fcn-gateway (VPS)
+fcn-gateway ══(FCN v4 tunnel inside WireGuard, WAN)══> fcn-origin (home, WireGuard address only)
+fcn-origin ──(127.0.0.1)──> Paper (home, online-mode=false, proxies.velocity.enabled=true)
+```
+
+Velocity authenticates players with Mojang/Microsoft and encrypts the WAN
+leg to them; FCN only ever sees the plaintext leg between Velocity and
+Paper, which crosses the WAN inside WireGuard.
+
+| check (Velocity 4.3.1 build 45, Paper 1.21.11) | status |
+|---|---|
+| download from PaperMC, SHA-256 matches the API | verified |
+| 1.21.11 in Velocity's protocol list; bots join through it | verified |
+| Velocity needs Java 25 or newer (Paper stays on Java 21) | verified |
+| online-mode Velocity sends Encryption Request; later bytes to the client are not readable in a capture | verified |
+| client without a Mojang session refused by online-mode Velocity | verified |
+| successful login with a real Microsoft account | **not tested** (no test accounts) |
+| direct connection to Paper, or to fcn-gateway bypassing Velocity: refused | verified |
+| proxy with a wrong forwarding secret: refused | verified |
+| two players, three logins each through FCN: Paper sees each player's own UUID | verified |
+| FCN v4 savings through Velocity: revisit −96%, reconnect −99.6% (1 run each) | measured |
+| Velocity's added round trip on loopback: about +1 ms (chat p50 2 → 3 ms) | measured |
+| Velocity on the VPS: ~190–200 MiB RSS (heap max 512 MiB), ~0.25 CPU-s per MB relayed | measured locally |
+| Geyser/Floodgate moved to Velocity | **not tested** |
+| real VPS, WireGuard, WAN latency and loss | **not tested** |
+
+Measured numbers and the comparison with other layouts:
+[DEPLOYMENT_A9R5.md](DEPLOYMENT_A9R5.md), [BENCHMARK_B8X4.md](BENCHMARK_B8X4.md).
 
 ## Benchmarks
 
