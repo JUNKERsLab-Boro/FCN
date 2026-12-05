@@ -162,23 +162,25 @@ async function inventory(name, n) {
 
 // Inventory change confirmed by the server: "/give" one item, time until
 // the slot update arrives.
-async function give(name, n, intervalMs) {
+async function give(name, n, intervalMs, timeoutMs = 10000) {
   const { bot } = bots.get(name);
   const times = [];
+  const samples = []; // {t: send time, rtt: ms or null}
   let failures = 0;
   for (let i = 0; i < n; i++) {
     const t0 = Date.now();
     const got = new Promise((resolve) => {
       const h = (_slot, _old, nw) => { if (nw && nw.name === 'dirt') { bot.inventory.removeListener('updateSlot', h); resolve(Date.now() - t0); } };
       bot.inventory.on('updateSlot', h);
-      setTimeout(() => { bot.inventory.removeListener('updateSlot', h); resolve(null); }, 10000);
+      setTimeout(() => { bot.inventory.removeListener('updateSlot', h); resolve(null); }, timeoutMs);
     });
     bot.chat(`/give ${name} minecraft:dirt 1`);
     const r = await got;
+    samples.push({ t: t0, rtt: r });
     if (r === null) failures++; else times.push(r);
     await sleep(intervalMs);
   }
-  return { name, times, failures };
+  return { name, times, failures, samples };
 }
 
 async function quit(name) {
@@ -200,7 +202,7 @@ const handlers = {
   chat: ({ name, n = 10, intervalMs = 1000, timeoutMs = 10000 }) => chat(name, n, intervalMs, timeoutMs),
   blocks: ({ name, n = 12 }) => blocks(name, n),
   inventory: ({ name, n = 20 }) => inventory(name, n),
-  give: ({ name, n = 10, intervalMs = 300 }) => give(name, n, intervalMs),
+  give: ({ name, n = 10, intervalMs = 300, timeoutMs }) => give(name, n, intervalMs, timeoutMs),
   quit: ({ names }) => Promise.all(names.map(quit)),
   counters: () => {
     const out = {};

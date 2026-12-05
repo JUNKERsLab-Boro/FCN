@@ -1,0 +1,1869 @@
+{
+ "id": "sendrate",
+ "plan": "sendrate",
+ "reps": 3,
+ "modes": [
+  "vraw",
+  "vv4"
+ ],
+ "rates": [
+  125000
+ ],
+ "maxBots": 8,
+ "command": "/opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/run.mjs --plan sendrate --reps 3 --rates 125000 --id sendrate",
+ "seed": "20261205",
+ "world": "b8x4-world",
+ "ports": {
+  "paper": 25610,
+  "gateway": 25587,
+  "origin": 17710,
+  "shaperRaw": 25620,
+  "shaperTunnel": 17720,
+  "velocity": 25630,
+  "velocityAlt": 25631,
+  "capture": 25641
+ },
+ "limits": {
+  "startFreeGiB": 15,
+  "stopFreeGiB": 10,
+  "haltFreeGiB": 3,
+  "maxDiskDropGiB": 3,
+  "maxWorldGiB": 2,
+  "maxSwapGrowMiB": 1024,
+  "minIdlePct": 10,
+  "idleSamples": 5,
+  "maxLoad1": 14,
+  "minTps": 15,
+  "tpsSamples": 3,
+  "paperHeap": "2G",
+  "paperCpus": 4,
+  "goProcs": 2
+ },
+ "processes": [
+  {
+   "name": "paper",
+   "pid": 2255,
+   "ports": [
+    25610
+   ],
+   "cmd": "nice -n 10 taskpolicy -d utility /opt/homebrew/opt/openjdk@21/bin/java -Xms1G -Xmx2G -XX:ActiveProcessorCount=4 -XX:+UseG1GC -jar paper.jar --nogui",
+   "startedAt": "2026-12-05T12:13:32.868Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 2745,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 0",
+   "startedAt": "2026-12-05T12:13:44.983Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 2759,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25620)",
+   "startedAt": "2026-12-05T12:13:45.042Z"
+  },
+  {
+   "name": "bots",
+   "pid": 2846,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:13:47.441Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 5830,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 125000",
+   "startedAt": "2026-12-05T12:14:44.561Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 5845,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25620)",
+   "startedAt": "2026-12-05T12:14:44.617Z"
+  },
+  {
+   "name": "bots",
+   "pid": 5956,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:14:46.343Z"
+  },
+  {
+   "name": "origin",
+   "pid": 10897,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-3/origin.yaml",
+   "startedAt": "2026-12-05T12:15:47.391Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 10904,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-3/gateway.yaml",
+   "startedAt": "2026-12-05T12:15:47.392Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 10911,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-05T12:15:47.392Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 10966,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25587)",
+   "startedAt": "2026-12-05T12:15:48.528Z"
+  },
+  {
+   "name": "bots",
+   "pid": 11040,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:15:50.059Z"
+  },
+  {
+   "name": "origin",
+   "pid": 15856,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-4/origin.yaml",
+   "startedAt": "2026-12-05T12:16:50.912Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 15863,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-4/gateway.yaml",
+   "startedAt": "2026-12-05T12:16:50.912Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 15870,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-05T12:16:50.913Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 15909,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25587)",
+   "startedAt": "2026-12-05T12:16:51.021Z"
+  },
+  {
+   "name": "bots",
+   "pid": 15963,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:16:52.520Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 20257,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 125000",
+   "startedAt": "2026-12-05T12:17:53.390Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 20271,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25620)",
+   "startedAt": "2026-12-05T12:17:53.446Z"
+  },
+  {
+   "name": "bots",
+   "pid": 20324,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:17:55.100Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 24548,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 125000",
+   "startedAt": "2026-12-05T12:18:55.742Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 24565,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25620)",
+   "startedAt": "2026-12-05T12:18:55.850Z"
+  },
+  {
+   "name": "bots",
+   "pid": 24663,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:18:58.140Z"
+  },
+  {
+   "name": "origin",
+   "pid": 28841,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-7/origin.yaml",
+   "startedAt": "2026-12-05T12:19:58.833Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 28848,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-7/gateway.yaml",
+   "startedAt": "2026-12-05T12:19:58.833Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 28855,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-05T12:19:58.834Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 28874,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25587)",
+   "startedAt": "2026-12-05T12:19:58.890Z"
+  },
+  {
+   "name": "bots",
+   "pid": 28960,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:20:00.575Z"
+  },
+  {
+   "name": "paper",
+   "pid": 33209,
+   "ports": [
+    25610
+   ],
+   "cmd": "nice -n 10 taskpolicy -d utility /opt/homebrew/opt/openjdk@21/bin/java -Xms1G -Xmx2G -XX:ActiveProcessorCount=4 -XX:+UseG1GC -jar paper.jar --nogui",
+   "startedAt": "2026-12-05T12:21:02.300Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 33593,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 0",
+   "startedAt": "2026-12-05T12:21:12.765Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 33607,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25620)",
+   "startedAt": "2026-12-05T12:21:12.823Z"
+  },
+  {
+   "name": "bots",
+   "pid": 33684,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:21:14.404Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 44702,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 125000",
+   "startedAt": "2026-12-05T12:26:43.986Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 44716,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25620)",
+   "startedAt": "2026-12-05T12:26:44.045Z"
+  },
+  {
+   "name": "bots",
+   "pid": 44796,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:26:46.492Z"
+  },
+  {
+   "name": "origin",
+   "pid": 48360,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-10/origin.yaml",
+   "startedAt": "2026-12-05T12:27:38.025Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 48367,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-10/gateway.yaml",
+   "startedAt": "2026-12-05T12:27:38.026Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 48374,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-05T12:27:38.026Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 48390,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25587)",
+   "startedAt": "2026-12-05T12:27:38.135Z"
+  },
+  {
+   "name": "bots",
+   "pid": 48462,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:27:39.614Z"
+  },
+  {
+   "name": "origin",
+   "pid": 52037,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-11/origin.yaml",
+   "startedAt": "2026-12-05T12:28:31.141Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 52044,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-11/gateway.yaml",
+   "startedAt": "2026-12-05T12:28:31.142Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 52051,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-05T12:28:31.142Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 52065,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25587)",
+   "startedAt": "2026-12-05T12:28:31.199Z"
+  },
+  {
+   "name": "bots",
+   "pid": 52120,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:28:32.780Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 55692,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 125000",
+   "startedAt": "2026-12-05T12:29:24.321Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 55711,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25620)",
+   "startedAt": "2026-12-05T12:29:24.432Z"
+  },
+  {
+   "name": "bots",
+   "pid": 55801,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:29:26.290Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 59352,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 125000",
+   "startedAt": "2026-12-05T12:30:18.074Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 59374,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25620)",
+   "startedAt": "2026-12-05T12:30:18.237Z"
+  },
+  {
+   "name": "bots",
+   "pid": 59453,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:30:19.867Z"
+  },
+  {
+   "name": "origin",
+   "pid": 63083,
+   "ports": [
+    17710
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-origin -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-14/origin.yaml",
+   "startedAt": "2026-12-05T12:31:11.717Z"
+  },
+  {
+   "name": "gateway",
+   "pid": 63090,
+   "ports": [
+    25587
+   ],
+   "cmd": "nice -n 10 <repo>/bin/fcn-gateway -c <repo>/.tmp/safe-run.32fuhT/tmp/b8x4-run-14/gateway.yaml",
+   "startedAt": "2026-12-05T12:31:11.718Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 63097,
+   "ports": [
+    17720
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 17720 17710 125000",
+   "startedAt": "2026-12-05T12:31:11.718Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 63111,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25587)",
+   "startedAt": "2026-12-05T12:31:11.775Z"
+  },
+  {
+   "name": "bots",
+   "pid": 63192,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:31:13.408Z"
+  },
+  {
+   "name": "paper",
+   "pid": 66817,
+   "ports": [
+    25610
+   ],
+   "cmd": "nice -n 10 taskpolicy -d utility /opt/homebrew/opt/openjdk@21/bin/java -Xms1G -Xmx2G -XX:ActiveProcessorCount=4 -XX:+UseG1GC -jar paper.jar --nogui",
+   "startedAt": "2026-12-05T12:32:05.877Z"
+  },
+  {
+   "name": "shaper",
+   "pid": 67188,
+   "ports": [
+    25620
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node <repo>/testbed/bench/b8x4/shaper.mjs 25620 25610 0",
+   "startedAt": "2026-12-05T12:32:16.559Z"
+  },
+  {
+   "name": "velocity",
+   "pid": 67202,
+   "ports": [
+    25630
+   ],
+   "cmd": "nice -n 10 /opt/homebrew/opt/openjdk@27/bin/java -Xms256M -Xmx512M -XX:ActiveProcessorCount=2 -XX:+UseG1GC -jar <repo>/testbed/velocity/velocity-4.3.1-45.jar (online-mode=false, backend 25620)",
+   "startedAt": "2026-12-05T12:32:16.620Z"
+  },
+  {
+   "name": "bots",
+   "pid": 67315,
+   "ports": [],
+   "cmd": "nice -n 10 /opt/homebrew/Cellar/node/26.5.0/bin/node --max-old-space-size=1536 <repo>/testbed/bench/b8x4/bots.mjs",
+   "startedAt": "2026-12-05T12:32:18.914Z"
+  }
+ ],
+ "startedAt": "2026-12-05T12:13:32.866Z",
+ "endedAt": "2026-12-05T12:42:23.917Z",
+ "host": {
+  "cpus": 8,
+  "cpuModel": "Apple M1",
+  "memGiB": 16,
+  "os": "Darwin 25.6.0",
+  "node": "v26.5.0"
+ },
+ "safetyStop": "memory pressure warning for 3 samples",
+ "safetyBaseline": {
+  "t": 1796472812813,
+  "freeGiB": 11.81613540649414,
+  "pressure": 1,
+  "swapUsedMiB": 0,
+  "load1": 1.4169921875
+ },
+ "safetySamples": [
+  {
+   "t": 1796472814869,
+   "freeGiB": 11.81332778930664,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.78369140625,
+   "idle": 64.54
+  },
+  {
+   "t": 1796472824875,
+   "freeGiB": 11.809558868408203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.9638671875,
+   "idle": 66.62
+  },
+  {
+   "t": 1796472834880,
+   "freeGiB": 11.80929946899414,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.73486328125,
+   "idle": 72.77
+  },
+  {
+   "t": 1796472844880,
+   "freeGiB": 11.874858856201172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.94189453125,
+   "idle": 61.25
+  },
+  {
+   "t": 1796472854885,
+   "freeGiB": 11.85699462890625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.18408203125,
+   "idle": 56.17
+  },
+  {
+   "t": 1796472864891,
+   "freeGiB": 11.828025817871094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.46923828125,
+   "idle": 79.1
+  },
+  {
+   "t": 1796472876917,
+   "freeGiB": 11.867992401123047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.84521484375,
+   "idle": 71.31
+  },
+  {
+   "t": 1796472886923,
+   "freeGiB": 11.282112121582031,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.794921875,
+   "idle": 30.48
+  },
+  {
+   "t": 1796472896925,
+   "freeGiB": 11.282451629638672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.16455078125,
+   "idle": 47.44
+  },
+  {
+   "t": 1796472906931,
+   "freeGiB": 11.281303405761719,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.19970703125,
+   "idle": 74.77
+  },
+  {
+   "t": 1796472916936,
+   "freeGiB": 12.300895690917969,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.00830078125,
+   "idle": 91.52
+  },
+  {
+   "t": 1796472926944,
+   "freeGiB": 12.304306030273438,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.69921875,
+   "idle": 93.8
+  },
+  {
+   "t": 1796472936949,
+   "freeGiB": 12.303211212158203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.28369140625,
+   "idle": 93.52
+  },
+  {
+   "t": 1796472946954,
+   "freeGiB": 12.303268432617188,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.93212890625,
+   "idle": 68.64
+  },
+  {
+   "t": 1796472956954,
+   "freeGiB": 12.302799224853516,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.8623046875,
+   "idle": 90.3
+  },
+  {
+   "t": 1796472966961,
+   "freeGiB": 12.301876068115234,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.56884765625,
+   "idle": 89.7
+  },
+  {
+   "t": 1796472976967,
+   "freeGiB": 12.301467895507812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.3271484375,
+   "idle": 92.2
+  },
+  {
+   "t": 1796472986966,
+   "freeGiB": 12.281009674072266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.12255859375,
+   "idle": 81.2
+  },
+  {
+   "t": 1796472996983,
+   "freeGiB": 12.272132873535156,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.32421875,
+   "idle": 66.17
+  },
+  {
+   "t": 1796473006981,
+   "freeGiB": 12.282142639160156,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.43408203125,
+   "idle": 93.49
+  },
+  {
+   "t": 1796473016984,
+   "freeGiB": 12.285003662109375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.3603515625,
+   "idle": 91.57
+  },
+  {
+   "t": 1796473026990,
+   "freeGiB": 12.284774780273438,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.2177734375,
+   "idle": 86.22
+  },
+  {
+   "t": 1796473037005,
+   "freeGiB": 12.284748077392578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.11669921875,
+   "idle": 92.92
+  },
+  {
+   "t": 1796473047014,
+   "freeGiB": 12.282875061035156,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.9443359375,
+   "idle": 90.87
+  },
+  {
+   "t": 1796473057024,
+   "freeGiB": 12.282573699951172,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.79248046875,
+   "idle": 92.55
+  },
+  {
+   "t": 1796473067027,
+   "freeGiB": 12.281757354736328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.744140625,
+   "idle": 93.95
+  },
+  {
+   "t": 1796473077033,
+   "freeGiB": 12.281269073486328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.62255859375,
+   "idle": 90.8
+  },
+  {
+   "t": 1796473087043,
+   "freeGiB": 12.281211853027344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.37255859375,
+   "idle": 93.44
+  },
+  {
+   "t": 1796473097057,
+   "freeGiB": 12.28128433227539,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.314453125,
+   "idle": 93.48
+  },
+  {
+   "t": 1796473107061,
+   "freeGiB": 12.281227111816406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.185546875,
+   "idle": 92.89
+  },
+  {
+   "t": 1796473117070,
+   "freeGiB": 12.280258178710938,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.1630859375,
+   "idle": 95.29
+  },
+  {
+   "t": 1796473127080,
+   "freeGiB": 12.280155181884766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.13134765625,
+   "idle": 93.78
+  },
+  {
+   "t": 1796473137105,
+   "freeGiB": 12.279151916503906,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.27734375,
+   "idle": 80.4
+  },
+  {
+   "t": 1796473147092,
+   "freeGiB": 12.278133392333984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.32080078125,
+   "idle": 89.17
+  },
+  {
+   "t": 1796473157105,
+   "freeGiB": 12.277206420898438,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.27099609375,
+   "idle": 92.19
+  },
+  {
+   "t": 1796473167117,
+   "freeGiB": 12.277183532714844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.22900390625,
+   "idle": 93.95
+  },
+  {
+   "t": 1796473177121,
+   "freeGiB": 12.273517608642578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.50732421875,
+   "idle": 64.3
+  },
+  {
+   "t": 1796473187128,
+   "freeGiB": 12.271541595458984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.50244140625,
+   "idle": 72.66
+  },
+  {
+   "t": 1796473197128,
+   "freeGiB": 12.249271392822266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.73193359375,
+   "idle": 61.22
+  },
+  {
+   "t": 1796473207132,
+   "freeGiB": 12.182945251464844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.91357421875,
+   "idle": 60.4
+  },
+  {
+   "t": 1796473217139,
+   "freeGiB": 12.160381317138672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.33251953125,
+   "idle": 68.21
+  },
+  {
+   "t": 1796473227149,
+   "freeGiB": 12.163875579833984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.36083984375,
+   "idle": 67.15
+  },
+  {
+   "t": 1796473237148,
+   "freeGiB": 12.137287139892578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.47119140625,
+   "idle": 60.69
+  },
+  {
+   "t": 1796473247148,
+   "freeGiB": 12.137306213378906,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.48486328125,
+   "idle": 67.5
+  },
+  {
+   "t": 1796473257153,
+   "freeGiB": 12.136100769042969,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.17626953125,
+   "idle": 74.4
+  },
+  {
+   "t": 1796473267178,
+   "freeGiB": 12.140281677246094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.54931640625,
+   "idle": 31.41
+  },
+  {
+   "t": 1796473277161,
+   "freeGiB": 12.137458801269531,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.52490234375,
+   "idle": 69.17
+  },
+  {
+   "t": 1796473287168,
+   "freeGiB": 12.136924743652344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.2099609375,
+   "idle": 74.85
+  },
+  {
+   "t": 1796473297175,
+   "freeGiB": 12.134971618652344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.23779296875,
+   "idle": 73.5
+  },
+  {
+   "t": 1796473307177,
+   "freeGiB": 12.133796691894531,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.9736328125,
+   "idle": 74.43
+  },
+  {
+   "t": 1796473317182,
+   "freeGiB": 12.11080551147461,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.8154296875,
+   "idle": 73.22
+  },
+  {
+   "t": 1796473327185,
+   "freeGiB": 12.110599517822266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.9970703125,
+   "idle": 69.66
+  },
+  {
+   "t": 1796473337194,
+   "freeGiB": 12.110492706298828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.76318359375,
+   "idle": 73.73
+  },
+  {
+   "t": 1796473347194,
+   "freeGiB": 12.092411041259766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.96533203125,
+   "idle": 68.19
+  },
+  {
+   "t": 1796473357201,
+   "freeGiB": 12.094223022460938,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.056640625,
+   "idle": 44.92
+  },
+  {
+   "t": 1796473367216,
+   "freeGiB": 12.09366226196289,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.201171875,
+   "idle": 74.29
+  },
+  {
+   "t": 1796473377225,
+   "freeGiB": 12.102771759033203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.169921875,
+   "idle": 64.6
+  },
+  {
+   "t": 1796473387226,
+   "freeGiB": 12.099613189697266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.0244140625,
+   "idle": 55.4
+  },
+  {
+   "t": 1796473397236,
+   "freeGiB": 11.920955657958984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7861328125,
+   "idle": 66.29
+  },
+  {
+   "t": 1796473407235,
+   "freeGiB": 11.809135437011719,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.80615234375,
+   "idle": 84.56
+  },
+  {
+   "t": 1796473417244,
+   "freeGiB": 11.808795928955078,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.0947265625,
+   "idle": 79.52
+  },
+  {
+   "t": 1796473427256,
+   "freeGiB": 11.807762145996094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7724609375,
+   "idle": 73.7
+  },
+  {
+   "t": 1796473437274,
+   "freeGiB": 11.81118392944336,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.720703125,
+   "idle": 44.67
+  },
+  {
+   "t": 1796473447267,
+   "freeGiB": 11.807762145996094,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.44921875,
+   "idle": 82.57
+  },
+  {
+   "t": 1796473457273,
+   "freeGiB": 11.807769775390625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.8154296875,
+   "idle": 80.24
+  },
+  {
+   "t": 1796473467304,
+   "freeGiB": 11.807743072509766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.30224609375,
+   "idle": 81.19
+  },
+  {
+   "t": 1796473477306,
+   "freeGiB": 11.807426452636719,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.021484375,
+   "idle": 77.11
+  },
+  {
+   "t": 1796473487311,
+   "freeGiB": 11.80633544921875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.94384765625,
+   "idle": 84.32
+  },
+  {
+   "t": 1796473497320,
+   "freeGiB": 11.803916931152344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.125,
+   "idle": 84.45
+  },
+  {
+   "t": 1796473507325,
+   "freeGiB": 11.802841186523438,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.025390625,
+   "idle": 84.84
+  },
+  {
+   "t": 1796473517329,
+   "freeGiB": 11.801948547363281,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.927734375,
+   "idle": 84.85
+  },
+  {
+   "t": 1796473527333,
+   "freeGiB": 11.800838470458984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.271484375,
+   "idle": 86.77
+  },
+  {
+   "t": 1796473537336,
+   "freeGiB": 11.798858642578125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.302734375,
+   "idle": 78.24
+  },
+  {
+   "t": 1796473547347,
+   "freeGiB": 11.798809051513672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.3232421875,
+   "idle": 63.32
+  },
+  {
+   "t": 1796473557351,
+   "freeGiB": 11.79891586303711,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.1865234375,
+   "idle": 87.7
+  },
+  {
+   "t": 1796473569355,
+   "freeGiB": 11.79861831665039,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.24365234375,
+   "idle": 83.16
+  },
+  {
+   "t": 1796473579362,
+   "freeGiB": 11.79766845703125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.82470703125,
+   "idle": 85.47
+  },
+  {
+   "t": 1796473589366,
+   "freeGiB": 11.79770278930664,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.54345703125,
+   "idle": 90.51
+  },
+  {
+   "t": 1796473599372,
+   "freeGiB": 11.80112075805664,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.45947265625,
+   "idle": 88.26
+  },
+  {
+   "t": 1796473609372,
+   "freeGiB": 11.80117416381836,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.314453125,
+   "idle": 84.1
+  },
+  {
+   "t": 1796473619378,
+   "freeGiB": 11.801101684570312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.2783203125,
+   "idle": 89.1
+  },
+  {
+   "t": 1796473629385,
+   "freeGiB": 11.801013946533203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.24169921875,
+   "idle": 84.71
+  },
+  {
+   "t": 1796473639385,
+   "freeGiB": 11.800079345703125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.13671875,
+   "idle": 89.75
+  },
+  {
+   "t": 1796473649399,
+   "freeGiB": 11.800064086914062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.3427734375,
+   "idle": 88.14
+  },
+  {
+   "t": 1796473659398,
+   "freeGiB": 11.799240112304688,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.5361328125,
+   "idle": 87.83
+  },
+  {
+   "t": 1796473669406,
+   "freeGiB": 11.799457550048828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.37353515625,
+   "idle": 82.15
+  },
+  {
+   "t": 1796473679407,
+   "freeGiB": 11.796192169189453,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.462890625,
+   "idle": 88.72
+  },
+  {
+   "t": 1796473689412,
+   "freeGiB": 11.79611587524414,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.1640625,
+   "idle": 87.95
+  },
+  {
+   "t": 1796473699420,
+   "freeGiB": 11.796142578125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.298828125,
+   "idle": 86.79
+  },
+  {
+   "t": 1796473709425,
+   "freeGiB": 11.796512603759766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.0986328125,
+   "idle": 87.68
+  },
+  {
+   "t": 1796473719427,
+   "freeGiB": 11.79522705078125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.92919921875,
+   "idle": 79.68
+  },
+  {
+   "t": 1796473729429,
+   "freeGiB": 11.771209716796875,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.1123046875,
+   "idle": 67.5
+  },
+  {
+   "t": 1796473739441,
+   "freeGiB": 11.653972625732422,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.0146484375,
+   "idle": 83.76
+  },
+  {
+   "t": 1796473749442,
+   "freeGiB": 11.574779510498047,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.02490234375,
+   "idle": 79.14
+  },
+  {
+   "t": 1796473759446,
+   "freeGiB": 11.29507064819336,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.873046875,
+   "idle": 59.45
+  },
+  {
+   "t": 1796473769448,
+   "freeGiB": 10.508819580078125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.45263671875,
+   "idle": 41.82
+  },
+  {
+   "t": 1796473781463,
+   "freeGiB": 10.504280090332031,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.03857421875,
+   "idle": 8.25
+  },
+  {
+   "t": 1796473793464,
+   "freeGiB": 10.50643539428711,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.2998046875,
+   "idle": 74.23
+  },
+  {
+   "t": 1796473803461,
+   "freeGiB": 10.503063201904297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.67578125,
+   "idle": 81.68
+  },
+  {
+   "t": 1796473813464,
+   "freeGiB": 10.500869750976562,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.1103515625,
+   "idle": 82.59
+  },
+  {
+   "t": 1796473823467,
+   "freeGiB": 10.497478485107422,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.79150390625,
+   "idle": 84.86
+  },
+  {
+   "t": 1796473833468,
+   "freeGiB": 10.496089935302734,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.28173828125,
+   "idle": 85.18
+  },
+  {
+   "t": 1796473843474,
+   "freeGiB": 10.492897033691406,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.01025390625,
+   "idle": 69.73
+  },
+  {
+   "t": 1796473853484,
+   "freeGiB": 10.474987030029297,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.7744140625,
+   "idle": 87.55
+  },
+  {
+   "t": 1796473863491,
+   "freeGiB": 10.471981048583984,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.888671875,
+   "idle": 91.63
+  },
+  {
+   "t": 1796473873490,
+   "freeGiB": 10.468345642089844,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.9052734375,
+   "idle": 81.83
+  },
+  {
+   "t": 1796473883500,
+   "freeGiB": 10.467327117919922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.61181640625,
+   "idle": 91.41
+  },
+  {
+   "t": 1796473893503,
+   "freeGiB": 10.467273712158203,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.443359375,
+   "idle": 91
+  },
+  {
+   "t": 1796473903513,
+   "freeGiB": 10.467056274414062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.38134765625,
+   "idle": 80.58
+  },
+  {
+   "t": 1796473913512,
+   "freeGiB": 10.467041015625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.1748046875,
+   "idle": 89.43
+  },
+  {
+   "t": 1796473923520,
+   "freeGiB": 10.467094421386719,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.07373046875,
+   "idle": 89.68
+  },
+  {
+   "t": 1796473933522,
+   "freeGiB": 10.46701431274414,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.849609375,
+   "idle": 70.74
+  },
+  {
+   "t": 1796473943524,
+   "freeGiB": 10.464752197265625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.7119140625,
+   "idle": 86.84
+  },
+  {
+   "t": 1796473953530,
+   "freeGiB": 10.474262237548828,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.68212890625,
+   "idle": 91.5
+  },
+  {
+   "t": 1796473963537,
+   "freeGiB": 10.476333618164062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.4296875,
+   "idle": 92.11
+  },
+  {
+   "t": 1796473973543,
+   "freeGiB": 10.476154327392578,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.203125,
+   "idle": 91.82
+  },
+  {
+   "t": 1796473983548,
+   "freeGiB": 10.476032257080078,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.9375,
+   "idle": 75.64
+  },
+  {
+   "t": 1796473993546,
+   "freeGiB": 10.47589111328125,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.94677734375,
+   "idle": 86.69
+  },
+  {
+   "t": 1796474003556,
+   "freeGiB": 10.475662231445312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.720703125,
+   "idle": 87.38
+  },
+  {
+   "t": 1796474013557,
+   "freeGiB": 10.47509765625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.849609375,
+   "idle": 82.91
+  },
+  {
+   "t": 1796474023566,
+   "freeGiB": 10.471702575683594,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.17333984375,
+   "idle": 66.4
+  },
+  {
+   "t": 1796474033569,
+   "freeGiB": 10.471477508544922,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.45361328125,
+   "idle": 63.87
+  },
+  {
+   "t": 1796474043573,
+   "freeGiB": 10.470283508300781,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.54345703125,
+   "idle": 82.32
+  },
+  {
+   "t": 1796474053579,
+   "freeGiB": 10.469837188720703,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.1279296875,
+   "idle": 82.42
+  },
+  {
+   "t": 1796474063579,
+   "freeGiB": 10.469924926757812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.72021484375,
+   "idle": 72.89
+  },
+  {
+   "t": 1796474073584,
+   "freeGiB": 10.469749450683594,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.1982421875,
+   "idle": 73.5
+  },
+  {
+   "t": 1796474083593,
+   "freeGiB": 10.469284057617188,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.7060546875,
+   "idle": 71.38
+  },
+  {
+   "t": 1796474093598,
+   "freeGiB": 10.466739654541016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.51708984375,
+   "idle": 85.97
+  },
+  {
+   "t": 1796474103602,
+   "freeGiB": 10.464920043945312,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.0498046875,
+   "idle": 84.64
+  },
+  {
+   "t": 1796474113607,
+   "freeGiB": 10.464881896972656,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.66015625,
+   "idle": 83.52
+  },
+  {
+   "t": 1796474123608,
+   "freeGiB": 10.467384338378906,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.33056640625,
+   "idle": 84.53
+  },
+  {
+   "t": 1796474133617,
+   "freeGiB": 10.467269897460938,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.04541015625,
+   "idle": 82.41
+  },
+  {
+   "t": 1796474143623,
+   "freeGiB": 10.46683120727539,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.810546875,
+   "idle": 93.56
+  },
+  {
+   "t": 1796474153628,
+   "freeGiB": 10.466808319091797,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.67919921875,
+   "idle": 90.16
+  },
+  {
+   "t": 1796474163632,
+   "freeGiB": 10.46677017211914,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.89453125,
+   "idle": 85.63
+  },
+  {
+   "t": 1796474173632,
+   "freeGiB": 10.466800689697266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.7568359375,
+   "idle": 80.94
+  },
+  {
+   "t": 1796474183635,
+   "freeGiB": 10.465766906738281,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.87353515625,
+   "idle": 80.9
+  },
+  {
+   "t": 1796474193636,
+   "freeGiB": 10.462383270263672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.8125,
+   "idle": 82.21
+  },
+  {
+   "t": 1796474203644,
+   "freeGiB": 10.456607818603516,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.99462890625,
+   "idle": 88.68
+  },
+  {
+   "t": 1796474213650,
+   "freeGiB": 10.455272674560547,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.767578125,
+   "idle": 88.71
+  },
+  {
+   "t": 1796474223660,
+   "freeGiB": 10.455276489257812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.57568359375,
+   "idle": 83.14
+  },
+  {
+   "t": 1796474233665,
+   "freeGiB": 10.453460693359375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.4931640625,
+   "idle": 84.16
+  },
+  {
+   "t": 1796474243668,
+   "freeGiB": 10.456748962402344,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.49072265625,
+   "idle": 84.39
+  },
+  {
+   "t": 1796474253669,
+   "freeGiB": 10.456802368164062,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 1.4951171875,
+   "idle": 87.1
+  },
+  {
+   "t": 1796474265674,
+   "freeGiB": 10.453956604003906,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 7.23828125,
+   "idle": 60.8
+  },
+  {
+   "t": 1796474275683,
+   "freeGiB": 10.457500457763672,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 6.6533203125,
+   "idle": 85.5
+  },
+  {
+   "t": 1796474285689,
+   "freeGiB": 10.455276489257812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 6.177734375,
+   "idle": 87.79
+  },
+  {
+   "t": 1796474295687,
+   "freeGiB": 10.453742980957031,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.3076171875,
+   "idle": 87.52
+  },
+  {
+   "t": 1796474305690,
+   "freeGiB": 10.453323364257812,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 5.20556640625,
+   "idle": 90.77
+  },
+  {
+   "t": 1796474315700,
+   "freeGiB": 10.452899932861328,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.63232421875,
+   "idle": 84.7
+  },
+  {
+   "t": 1796474325703,
+   "freeGiB": 10.451786041259766,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.58935546875,
+   "idle": 92.93
+  },
+  {
+   "t": 1796474335708,
+   "freeGiB": 10.451347351074219,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 4.11083984375,
+   "idle": 86.45
+  },
+  {
+   "t": 1796474345710,
+   "freeGiB": 10.450374603271484,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.79833984375,
+   "idle": 71.5
+  },
+  {
+   "t": 1796474355713,
+   "freeGiB": 10.449882507324219,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.521484375,
+   "idle": 80.56
+  },
+  {
+   "t": 1796474365716,
+   "freeGiB": 10.45241928100586,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.42822265625,
+   "idle": 79.79
+  },
+  {
+   "t": 1796474375718,
+   "freeGiB": 10.452522277832031,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.82958984375,
+   "idle": 81.92
+  },
+  {
+   "t": 1796474385722,
+   "freeGiB": 10.4515380859375,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.720703125,
+   "idle": 73.41
+  },
+  {
+   "t": 1796474395728,
+   "freeGiB": 10.450443267822266,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.54833984375,
+   "idle": 83.7
+  },
+  {
+   "t": 1796474405730,
+   "freeGiB": 10.448898315429688,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 3.15625,
+   "idle": 92.11
+  },
+  {
+   "t": 1796474415734,
+   "freeGiB": 10.44390869140625,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.984375,
+   "idle": 85.81
+  },
+  {
+   "t": 1796474425737,
+   "freeGiB": 10.446720123291016,
+   "pressure": 1,
+   "swapUsedMiB": 0,
+   "load1": 2.9189453125,
+   "idle": 80.58
+  }
+ ],
+ "worldGiB": {
+  "before": 0.079,
+  "after": 0.079
+ },
+ "freeGiB": {
+  "start": 11.82,
+  "end": 10.45
+ }
+}

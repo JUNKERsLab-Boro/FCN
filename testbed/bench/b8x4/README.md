@@ -39,6 +39,17 @@ node testbed/bench/b8x4/summarize.mjs testbed/results/b8x4/rates
   run and restores it afterwards. `probe-analyze.mjs` and `charts.mjs` turn it
   into per-second rates, queue charts and the RTT/queue relation.
 
+- `sendrate` (R8V3, light: 1 bot, starts at 10 GiB free): through Velocity
+  (modes `vraw,vv4`), at 1 Mbps, for each `--send-rates default,10,5,2`
+  Paper is restarted with that `player-max-chunk-send-rate`; one bot joins
+  at view distance 8 (cold FCN cache) while chat and `/give` round trips are
+  timed every second until loading is over. `sendrate-analyze.mjs <dir>`
+  writes `sendrate-summary.md`.
+- `fcnsbase` (R8V3, light): the FCN v4 side of the FCN-S comparison
+  (`COMPARISON_FCNS.md`): first join, re-login, new area and revisit, then
+  re-login after restarting the gateway (VPS side) and after restarting both
+  FCN processes. `summarize.mjs` reads it.
+
 Options: `--modes raw,v3,v4,v4-nocomp,v4-nocache`, `--rates <bytes/s,...>`
 (default 12500000,1250000,625000,125000,64000 = 100/10/5/1 Mbps, 512 kbps),
 `--max-bots 8`.

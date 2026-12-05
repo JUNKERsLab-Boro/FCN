@@ -72,7 +72,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 }, []));
 const PLAN = args.plan ?? 'smoke';
 const REPS = Number(args.reps ?? (PLAN === 'main' ? 5 : PLAN === 'rates' ? 3 : 1));
-const MODE_LIST = (args.modes ?? (['velocity', 'vellight'].includes(args.plan) ? 'vraw,vv3,vv4,vv4z' : 'raw,v3,v4,v4-nocomp,v4-nocache')).split(',');
+const MODE_LIST = (args.modes ?? (['velocity', 'vellight'].includes(args.plan) ? 'vraw,vv3,vv4,vv4z' : ['sendrate', 'fcnsbase'].includes(args.plan) ? 'vraw,vv4' : 'raw,v3,v4,v4-nocomp,v4-nocache')).split(',');
 const RATES = (args.rates ?? '12500000,1250000,625000,125000,64000').split(',').map(Number);
 const MAX_BOTS = Number(args['max-bots'] ?? 8);
 const CAMPAIGN = args.id ?? `${PLAN}-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}`;
@@ -286,8 +286,12 @@ function startFCN(modeKey, dir) {
   const orCfg = `origin:\n  listen: "127.0.0.1:${PORTS.origin}"\n  target_addr: "127.0.0.1:${PORTS.paper}"\n${common}`;
   fs.writeFileSync(path.join(dir, 'gateway.yaml'), gwCfg);
   fs.writeFileSync(path.join(dir, 'origin.yaml'), orCfg);
+  for (const role of ['origin', 'gateway']) spawnFCN(role, dir);
+  return { gwCfg, orCfg };
+}
+function spawnFCN(role, dir) {
   const env = { ...process.env, GOMAXPROCS: String(LIMITS.goProcs), GOMEMLIMIT: '512MiB' };
-  for (const role of ['origin', 'gateway']) {
+  {
     const bin = path.join(ROOT, 'bin', `fcn-${role}`);
     const cfg = path.join(dir, `${role}.yaml`);
     const p = own(role, spawn('nice', ['-n', '10', bin, '-c', cfg], { env, stdio: ['ignore', 'pipe', 'pipe'] }),
@@ -296,7 +300,15 @@ function startFCN(modeKey, dir) {
     fcn.out[role] = [];
     lines(p.stderr, (l) => { fcn.out[role].push(l); if (fcn.out[role].length > 5000) fcn.out[role].splice(0, 1000); });
   }
-  return { gwCfg, orCfg };
+}
+// Restart FCN processes (their RAM caches are lost; the configs stay).
+async function restartFCN(roles, dir) {
+  await Promise.all(roles.map((r) => stopProc(fcn[r])));
+  for (const r of ['origin', 'gateway']) {
+    if (!roles.includes(r)) continue;
+    spawnFCN(r, dir);
+    await waitLine(fcn.out[r], `fcn-${r} listening`, 10000);
+  }
 }
 async function fcnDump(role) {
   const p = fcn[role];
@@ -546,6 +558,7 @@ async function withRun(modeKey, rate, label, fn) {
   const isFcn = !!m?.mode;
   const viaVelocity = !!m?.velocity;
   const ctx = { mode: modeKey, rate, label, fcn: isFcn, steps: [], run: runSeq, prefix: `r${runSeq}`, startedAt: new Date().toISOString() };
+  Object.defineProperty(ctx, 'dir', { value: dir, enumerable: false }); // not saved: a local path
   let cfgs = null;
   try {
     if (isFcn) {
@@ -742,7 +755,10 @@ async function netQueues() {
   }
   return out;
 }
-async function scenarioProbe(ctx) {
+// opt.n: chat messages (1 s apart); opt.give: also time "/give" round trips
+// (an operation the server must confirm), offset by 0.5 s from the chat.
+async function scenarioProbe(ctx, opt = {}) {
+  const n = opt.n ?? 30;
   const a = `${ctx.prefix}a`;
   ctx.expectBots = 1;
   const timeline = [];
@@ -758,13 +774,16 @@ async function scenarioProbe(ctx) {
   await step(ctx, 'P1_join_load_vd8', async (t0) => {
     const [c] = await bot('connect', { names: [a], port: ctx.port, vd: 8, timeoutMs: 120000 });
     if (!c.ok) throw new Error(c.err);
+    if (opt.give) console_(`op ${a}`);
     await tp(a, spots.spawn);
-    const [ch, chat] = await Promise.all([
+    const rpcMs = n * 31000 + 60000;
+    const [ch, chat, give] = await Promise.all([
       bot('chunks', { names: [a], since: t0, quietMs: QUIET(ctx.rate), timeoutMs: 400000 }, 450000),
-      bot('chat', { name: a, n: 30, intervalMs: 1000, timeoutMs: 30000 }, 450000),
+      bot('chat', { name: a, n, intervalMs: 1000, timeoutMs: 30000 }, rpcMs),
+      opt.give ? sleep(500).then(() => bot('give', { name: a, n, intervalMs: 1000, timeoutMs: 30000 }, rpcMs)) : null,
     ]);
     const trace = await bot('trace', { name: a, since: t0 });
-    return { login: c, chunks: ch[0], chat, trace };
+    return { login: c, chunks: ch[0], chat, give, trace };
   });
   sampling = false;
   await sampler;
@@ -1134,11 +1153,88 @@ async function planVelLight() {
   }
 }
 
+// fcnsbase: the FCN v4 side of the FCN-S comparison (COMPARISON_FCNS.md).
+// One bot, view distance 8: first join (cold), re-login, revisit, then
+// re-login after restarting the VPS-side process (gateway) and after
+// restarting both FCN processes. RAW has no cache: its "restart" steps are
+// plain re-logins.
+async function scenarioFcnsBase(ctx) {
+  const a = `${ctx.prefix}a`;
+  const q = QUIET(ctx.rate);
+  ctx.expectBots = 1;
+  const join = async (t0) => {
+    const [c] = await bot('connect', { names: [a], port: ctx.port, vd: 8, timeoutMs: 120000 });
+    if (!c.ok) throw new Error(c.err);
+    return { login: c, chunks: (await bot('chunks', { names: [a], since: t0, quietMs: q, timeoutMs: 400000 }, 450000))[0] };
+  };
+  await step(ctx, 'F1_first_join', async (t0) => { const r = await join(t0); await tp(a, spots.spawn); await bot('chunks', { names: [a], since: Date.now(), quietMs: q, timeoutMs: 400000 }, 450000); return r; });
+  await step(ctx, 'F2_relogin', async (t0) => { await bot('quit', { names: [a] }); return join(t0); });
+  await step(ctx, 'F3a_new_area', async (t0) => { await tp(a, spots.area1); return (await bot('chunks', { names: [a], since: t0, quietMs: q, timeoutMs: 400000 }, 450000))[0]; });
+  await step(ctx, 'F3b_revisit', async (t0) => { await tp(a, spots.spawn); return (await bot('chunks', { names: [a], since: t0, quietMs: q, timeoutMs: 400000 }, 450000))[0]; });
+  await bot('quit', { names: [a] });
+  if (ctx.fcn) await restartFCN(['gateway'], ctx.dir);
+  await step(ctx, 'F4_relogin_after_vps_restart', join);
+  await bot('quit', { names: [a] });
+  if (ctx.fcn) await restartFCN(['gateway', 'origin'], ctx.dir);
+  await step(ctx, 'F5_relogin_after_both_restart', join);
+  await bot('quit', { names: [a] });
+}
+async function planFcnsBase(modes, reps) {
+  const prev = setPaperVelocity(true, velocitySecret());
+  try {
+    await startPaper();
+    await warm();
+    for (let rep = 1; rep <= reps; rep++) {
+      for (const m of rotate(modes, rep - 1)) {
+        const ctx = await withRun(m, RATES[0], `fcnsbase rep${rep} ${m}`, scenarioFcnsBase);
+        saveRun(ctx, 'fcnsbase', rep);
+        if (ctx.safetyStop) throw new SafetyStop(ctx.safetyStop);
+      }
+    }
+  } finally {
+    await stopPaper();
+    restorePaperVelocity(prev);
+  }
+}
+
+// sendrate: Paper's per-player chunk send rate at 1 Mbps, through Velocity.
+// One bot joins (cold FCN cache) at view distance 8 while chat and "/give"
+// round trips are timed throughout loading. Paper restarts per rate.
+async function planSendRate(modes, reps, rates) {
+  const f = path.join(SERVER_DIR, 'config', 'paper-global.yml');
+  const orig = /player-max-chunk-send-rate: ([-\d.]+)/.exec(fs.readFileSync(f, 'utf8'))?.[1];
+  if (orig == null) throw new Error('paper-global.yml: player-max-chunk-send-rate not found');
+  const prev = setPaperVelocity(true, velocitySecret());
+  try {
+    for (const sr of rates) {
+      const value = sr === 'default' ? orig : sr;
+      setSendRate(value);
+      await startPaper();
+      await warm();
+      // enough 1 s samples to cover loading (about 290 chunks) plus 15 s
+      const n = Math.min(180, Math.max(40, Math.ceil(300 / Number(value)) + 15));
+      for (let rep = 1; rep <= reps; rep++) {
+        for (const m of rotate(modes, rep - 1)) {
+          const ctx = await withRun(m, RATES[0], `sendrate ${sr} rep${rep} ${m}`, (c) => scenarioProbe(c, { n, give: true }));
+          ctx.probe = { sendRate: sr, sendRateValue: Number(value), shaperQmax: process.env.SHAPER_QMAX ?? 'default' };
+          saveRun(ctx, `sendrate${sr}`, rep);
+          if (ctx.safetyStop) throw new SafetyStop(ctx.safetyStop);
+        }
+      }
+      await stopPaper();
+    }
+  } finally {
+    await stopPaper();
+    setSendRate(orig);
+    restorePaperVelocity(prev);
+  }
+}
+
 // ---------- main ----------
 async function main() {
   const free = disk.freeGiB(ROOT);
   // velauth is a light check (1-2 bots, no load): 10 GiB like the disk guard's mc class
-  const need = ['velauth', 'velcrypt', 'vellight'].includes(PLAN) ? 10 : LIMITS.startFreeGiB;
+  const need = ['velauth', 'velcrypt', 'vellight', 'sendrate', 'fcnsbase'].includes(PLAN) ? 10 : LIMITS.startFreeGiB;
   if (free < need) throw new Error(`only ${free.toFixed(2)} GiB free; plan ${PLAN} needs ${need} GiB to start`);
   for (const [k, p] of Object.entries(PORTS)) {
     const ok = await new Promise((r) => { const s = net.createServer(); s.once('error', () => r(false)); s.listen(p, '127.0.0.1', () => s.close(() => r(true))); });
@@ -1195,6 +1291,10 @@ async function main() {
         await planVelCrypt();
       } else if (PLAN === 'vellight') {
         await planVelLight();
+      } else if (PLAN === 'fcnsbase') {
+        await planFcnsBase(MODE_LIST, REPS);
+      } else if (PLAN === 'sendrate') {
+        await planSendRate(MODE_LIST, REPS, (args['send-rates'] ?? 'default,10,5,2').split(','));
       } else if (PLAN === 'velocity') {
         await planVelocity(MODE_LIST, REPS);
       } else if (PLAN === 'main') {
