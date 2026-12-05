@@ -13,6 +13,23 @@
 //   down = target->client bytes (server to player), up = client->target.
 import net from 'node:net';
 import readline from 'node:readline';
+import fs from 'node:fs';
+
+// SHAPER_DUMP=<file>: record the first 256 KiB of each direction of the first
+// connection, as records [dir 1 B: 0 up / 1 down][len 4 B BE][bytes] (tests only).
+const dumpFile = process.env.SHAPER_DUMP;
+const dumpCap = 256 << 10;
+const dumped = { up: 0, down: 0 };
+let dumpConn = null;
+function record(conn, key, d) {
+  if (!dumpFile || conn !== dumpConn || dumped[key] >= dumpCap) return;
+  const part = d.subarray(0, dumpCap - dumped[key]);
+  dumped[key] += part.length;
+  const h = Buffer.alloc(5);
+  h[0] = key === 'down' ? 1 : 0;
+  h.writeUInt32BE(part.length, 1);
+  fs.appendFileSync(dumpFile, Buffer.concat([h, part]));
+}
 
 const [listenPort, targetPort, rateArg] = process.argv.slice(2).map(Number);
 const rate = rateArg || 0;
@@ -20,7 +37,7 @@ const qmax = Number(process.env.SHAPER_QMAX) || (rate ? Math.max(16 << 10, Math.
 const counters = { down: 0, up: 0, conns: 0, maxQueueMs: 0, queuedDown: 0, queuedUp: 0 };
 
 // One direction: src -> dst through a token bucket.
-function pipe(src, dst, key) {
+function pipe(src, dst, key, conn) {
   const queue = [];
   let queued = 0;
   let tokens = rate ? Math.min(qmax, rate * 0.01) : 0;
@@ -57,6 +74,7 @@ function pipe(src, dst, key) {
   }
 
   src.on('data', (d) => {
+    record(conn, key, d);
     if (!rate) {
       counters[key] += d.length;
       if (!dst.write(d)) src.pause();
@@ -80,8 +98,9 @@ const server = net.createServer((client) => {
   client.setNoDelay(true);
   const upstream = net.connect(targetPort, '127.0.0.1');
   upstream.setNoDelay(true);
-  pipe(client, upstream, 'up');
-  pipe(upstream, client, 'down');
+  dumpConn ??= client;
+  pipe(client, upstream, 'up', client);
+  pipe(upstream, client, 'down', client);
   const kill = () => { client.destroy(); upstream.destroy(); };
   client.on('error', kill);
   upstream.on('error', kill);

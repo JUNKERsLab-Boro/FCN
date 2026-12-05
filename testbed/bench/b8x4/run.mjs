@@ -37,7 +37,7 @@ const JAVA = '/opt/homebrew/opt/openjdk@21/bin/java';
 const WORLD = 'b8x4-world';
 const SEED = '20261205';
 
-export const PORTS = { paper: 25610, gateway: 25587, origin: 17710, shaperRaw: 25620, shaperTunnel: 17720, velocity: 25630, velocityAlt: 25631 };
+export const PORTS = { paper: 25610, gateway: 25587, origin: 17710, shaperRaw: 25620, shaperTunnel: 17720, velocity: 25630, velocityAlt: 25631, capture: 25641 };
 const MODES = {
   raw: null,
   v3: { mode: 'v3', extra: '' },
@@ -72,7 +72,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 }, []));
 const PLAN = args.plan ?? 'smoke';
 const REPS = Number(args.reps ?? (PLAN === 'main' ? 5 : PLAN === 'rates' ? 3 : 1));
-const MODE_LIST = (args.modes ?? (args.plan === 'velocity' ? 'vraw,vv3,vv4,vv4z' : 'raw,v3,v4,v4-nocomp,v4-nocache')).split(',');
+const MODE_LIST = (args.modes ?? (['velocity', 'vellight'].includes(args.plan) ? 'vraw,vv3,vv4,vv4z' : 'raw,v3,v4,v4-nocomp,v4-nocache')).split(',');
 const RATES = (args.rates ?? '12500000,1250000,625000,125000,64000').split(',').map(Number);
 const MAX_BOTS = Number(args['max-bots'] ?? 8);
 const CAMPAIGN = args.id ?? `${PLAN}-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}`;
@@ -963,11 +963,182 @@ async function planVelocity(modes, reps) {
   }
 }
 
+// ---------- N7V4: encryption termination, light runs ----------
+function offlineUUID(name) {
+  const h = crypto.createHash('md5').update(`OfflinePlayer:${name}`).digest();
+  h[6] = (h[6] & 0x0f) | 0x30;
+  h[8] = (h[8] & 0x3f) | 0x80;
+  const x = h.toString('hex');
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+}
+function readVarInt(b, o) {
+  let v = 0;
+  for (let i = 0; i < 5 && o + i < b.length; i++) {
+    v |= (b[o + i] & 0x7f) << (7 * i);
+    if (!(b[o + i] & 0x80)) return [v, i + 1];
+  }
+  return [null, 0];
+}
+function entropy(b) {
+  if (!b.length) return null;
+  const n = new Array(256).fill(0);
+  for (const x of b) n[x]++;
+  return -n.filter(Boolean).reduce((a, c) => a + (c / b.length) * Math.log2(c / b.length), 0);
+}
+// What an observer between player and Velocity sees (records from SHAPER_DUMP).
+function analyzeCapture(file, markers) {
+  const raw = fs.existsSync(file) ? fs.readFileSync(file) : Buffer.alloc(0);
+  const dir = { up: [], down: [] };
+  for (let o = 0; o + 5 <= raw.length;) { const len = raw.readUInt32BE(o + 1); dir[raw[o] ? 'down' : 'up'].push(raw.subarray(o + 5, o + 5 + len)); o += 5 + len; }
+  const up = Buffer.concat(dir.up);
+  const down = Buffer.concat(dir.down);
+  const firstPackets = (b, n) => { const out = []; let o = 0; for (let i = 0; i < n && o < b.length; i++) { const [len, k] = readVarInt(b, o); if (len == null || len <= 0 || o + k + len > b.length) break; const [id] = readVarInt(b, o + k); out.push({ len, id }); o += k + len; } return { packets: out, plainBytes: o }; };
+  const d = firstPackets(down, 1);
+  const u = firstPackets(up, 3);
+  const after = down.subarray(d.plainBytes);
+  return {
+    bytes: { up: up.length, down: down.length },
+    firstServerPacket: d.packets[0] ?? null, // 0x01 Encryption Request, 0x03 Set Compression
+    firstClientPackets: u.packets, // handshake 0x00, login start 0x00, then 0x01 Encryption Response if any
+    serverBytesAfterFirstPacket: after.length,
+    entropyAfterFirstPacket: after.length ? +entropy(after).toFixed(3) : null,
+    markersInPlaintext: Object.fromEntries(Object.entries(markers).map(([k, v]) => [k, up.includes(Buffer.from(v)) || down.includes(Buffer.from(v))])),
+  };
+}
+async function captureProxy(listen, target, file) {
+  const p = own('capture', spawn(process.execPath, [path.join(HERE, 'shaper.mjs'), String(listen), String(target), '0'], { env: { ...process.env, SHAPER_DUMP: file }, stdio: ['pipe', 'pipe', 'inherit'] }), [listen], `node shaper.mjs ${listen} ${target} 0 (SHAPER_DUMP)`);
+  await new Promise((r) => p.stdout.once('data', r));
+  return p;
+}
+// 3.1/3.2: is player<->Velocity encrypted (online mode) and plaintext otherwise?
+async function planVelCrypt() {
+  const prev = setPaperVelocity(true, velocitySecret());
+  const res = {};
+  try {
+    await startPaper();
+    const ctx = await withRun('vraw', 0, 'velcrypt', async (c) => {
+      for (const online of [false, true]) {
+        const label = online ? 'online-mode Velocity' : 'offline-mode Velocity (test proxies)';
+        const file = path.join(process.env.TMPDIR ?? os.tmpdir(), `capture-${online}.bin`);
+        await startVelocity(PORTS.velocityAlt, c.backendPort, { onlineMode: online });
+        const cap = await captureProxy(PORTS.capture, PORTS.velocityAlt, file);
+        const name = `${c.prefix}cap${online ? 1 : 0}`;
+        const marker = `b8x4-plaintext-marker-${online ? 1 : 0}`;
+        const [r1] = await bot('connect', { names: [name], port: PORTS.capture, vd: 2, timeoutMs: 20000 });
+        if (r1.ok) { await bot('chat', { name, n: 1, intervalMs: 300 }).catch(() => null); await bot('quit', { names: [name] }); }
+        await sleep(1000);
+        cap.stdin.end();
+        await stopProc(cap, 3000);
+        await stopVelocity(PORTS.velocityAlt);
+        res[label] = { login: r1, capture: analyzeCapture(file, { playerName: name, chatMarker: 'b8x4-' + name, kickText: '無効なセッション' }) };
+        void marker;
+      }
+    });
+    if (ctx.error) res.error = ctx.error.slice(0, 300);
+  } finally {
+    await stopPaper();
+    restorePaperVelocity(prev);
+  }
+  fs.writeFileSync(path.join(OUT_DIR, 'encryption.json'), JSON.stringify(res, null, 1));
+  for (const [k, v] of Object.entries(res)) log(k, JSON.stringify(v).slice(0, 600));
+}
+
+// Light scenarios (1-2 bots)
+async function scenarioALight(ctx) {
+  const a = `${ctx.prefix}a`;
+  const q = QUIET(ctx.rate);
+  ctx.expectBots = 1;
+  await step(ctx, 'A1_first_join_vd8', async (t0) => {
+    const [c] = await bot('connect', { names: [a], port: ctx.port, vd: 8 });
+    if (!c.ok) throw new Error(c.err);
+    await tp(a, spots.spawn);
+    return { login: c, chunks: (await bot('chunks', { names: [a], since: t0, quietMs: q }))[0] };
+  });
+  await step(ctx, 'A2_new_area_vd8', async (t0) => { await tp(a, spots.area1); return (await bot('chunks', { names: [a], since: t0, quietMs: q }))[0]; });
+  await step(ctx, 'A3_revisit_vd8', async (t0) => { await tp(a, spots.spawn); return (await bot('chunks', { names: [a], since: t0, quietMs: q }))[0]; });
+  await step(ctx, 'A4_reconnect_vd8', async (t0) => {
+    await bot('quit', { names: [a] });
+    const [c] = await bot('connect', { names: [a], port: ctx.port, vd: 8 });
+    if (!c.ok) throw new Error(c.err);
+    return { login: c, chunks: (await bot('chunks', { names: [a], since: t0, quietMs: q }))[0] };
+  });
+  await bot('quit', { names: [a] });
+}
+// Round trips on a loaded, idle connection (what Velocity / FCN add)
+async function scenarioLatency(ctx) {
+  const a = `${ctx.prefix}l`;
+  ctx.expectBots = 1;
+  await bot('connect', { names: [a], port: ctx.port, vd: 4 });
+  await tp(a, stand(spots.spawn));
+  await bot('chunks', { names: [a], since: Date.now(), quietMs: 3000 });
+  console_(`give ${a} minecraft:stone 64`);
+  console_(`op ${a}`);
+  await sleep(1000);
+  await step(ctx, 'L_idle_round_trips', async () => ({
+    chat: await bot('chat', { name: a, n: 30, intervalMs: 200 }),
+    inventory: await bot('give', { name: a, n: 20, intervalMs: 200 }),
+    blocks: await bot('blocks', { name: a, n: 8 }),
+  }));
+  await bot('quit', { names: [a] });
+}
+// 3.5: two players, repeated logins: Paper must see each player's own
+// identity (forwarding verified by Paper's MAC check) every time.
+async function scenarioIntegrity(ctx) {
+  const names = [`${ctx.prefix}i1`, `${ctx.prefix}i2`];
+  ctx.expectBots = 2;
+  await step(ctx, 'I_identity_repeated_logins', async () => {
+    const logins = [];
+    for (let round = 0; round < 3; round++) {
+      logins.push(...await bot('connect', { names, port: ctx.port, vd: 2, timeoutMs: 30000 }));
+      await sleep(1500);
+      await bot('quit', { names });
+      await sleep(500);
+    }
+    const seen = {};
+    for (const n of names) seen[n] = [...new Set(paperOut.map((l) => new RegExp(`UUID of player ${n} is ([0-9a-f-]+)`).exec(l)?.[1]).filter(Boolean))];
+    const expected = Object.fromEntries(names.map((n) => [n, offlineUUID(n)]));
+    const ok = names.every((n) => seen[n].length === 1 && seen[n][0] === expected[n]);
+    return { logins: logins.map((l) => ({ name: l.name, ok: l.ok, err: l.err })), uuidsSeenByPaper: seen, expected, identityOk: ok, loginFailures: logins.filter((l) => !l.ok).length };
+  });
+}
+async function planVelLight() {
+  const run = async (m, rate, label, fn, tag) => { const c = await withRun(m, rate, label, fn); saveRun(c, tag, 1); if (c.safetyStop) throw new SafetyStop(c.safetyStop); return c; };
+  // baseline without Velocity
+  await startPaper();
+  await warm();
+  for (const m of ['raw', 'v4']) await run(m, 0, `vellight direct ${m}`, async (c) => { await scenarioALight(c); await scenarioLatency(c); }, 'vl-full');
+  await stopPaper();
+  const prev = setPaperVelocity(true, velocitySecret());
+  try {
+    for (const thr of [256, -1]) {
+      const ms = MODE_LIST.filter((m) => (MODES[m].threshold ?? 256) === thr);
+      if (!ms.length) continue;
+      paperThreshold = thr;
+      setupServerDir();
+      await startPaper();
+      await warm();
+      for (const m of ms) {
+        await run(m, 0, `vellight ${m}`, async (c) => { await scenarioALight(c); await scenarioLatency(c); if (MODES[m].mode) await scenarioIntegrity(c); }, 'vl-full');
+        await run(m, RATES[0], `vellight ${RATES[0]} ${m}`, scenarioD, 'vl-1mbps');
+        const p = await withRun(m, RATES[0], `vellight probe ${m}`, scenarioProbe);
+        p.probe = { sendRate: 'default', shaperQmax: 'default' };
+        saveRun(p, 'probe', 1);
+      }
+      await stopPaper();
+    }
+  } finally {
+    await stopPaper();
+    paperThreshold = 256;
+    setupServerDir();
+    restorePaperVelocity(prev);
+  }
+}
+
 // ---------- main ----------
 async function main() {
   const free = disk.freeGiB(ROOT);
   // velauth is a light check (1-2 bots, no load): 10 GiB like the disk guard's mc class
-  const need = PLAN === 'velauth' ? 10 : LIMITS.startFreeGiB;
+  const need = ['velauth', 'velcrypt', 'vellight'].includes(PLAN) ? 10 : LIMITS.startFreeGiB;
   if (free < need) throw new Error(`only ${free.toFixed(2)} GiB free; plan ${PLAN} needs ${need} GiB to start`);
   for (const [k, p] of Object.entries(PORTS)) {
     const ok = await new Promise((r) => { const s = net.createServer(); s.once('error', () => r(false)); s.listen(p, '127.0.0.1', () => s.close(() => r(true))); });
@@ -1020,6 +1191,10 @@ async function main() {
         }
       } else if (PLAN === 'velauth') {
         await planVelAuth();
+      } else if (PLAN === 'velcrypt') {
+        await planVelCrypt();
+      } else if (PLAN === 'vellight') {
+        await planVelLight();
       } else if (PLAN === 'velocity') {
         await planVelocity(MODE_LIST, REPS);
       } else if (PLAN === 'main') {

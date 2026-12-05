@@ -42,7 +42,7 @@ const line = (pts, X, Y, color, dash = '') => `<polyline fill="none" stroke="${c
 
 // 2) where bytes wait, every 250 ms, with chat round trips
 function queueChart(r, file, title) {
-  const keys = r.mode === 'raw' ? ['paperSendQ', 'upRecvQ', 'shaperQ', 'linkOutQ', 'clientQ'] : ['paperSendQ', 'originRecvQ', 'tunnelSendQ', 'shaperQ', 'linkOutQ', 'clientQ'];
+  const keys = (r.mode === 'raw' || r.mode === 'vraw') ? ['paperSendQ', 'upRecvQ', 'shaperQ', 'linkOutQ', 'clientQ'] : ['paperSendQ', 'originRecvQ', 'tunnelSendQ', 'shaperQ', 'linkOutQ', 'clientQ'];
   const colors = ['#555555', '#e0a030', '#3b7dd8', '#d8573b', '#2a9d5c', '#9b59b6'];
   const xMax = 30;
   const f = frame(820, 340, title, 'seconds since join', 'queued bytes (KiB, stacked)', xMax, 1600, [0, 400, 800, 1200, 1600]);
@@ -56,7 +56,7 @@ function queueChart(r, file, title) {
     s += `<rect x="${f.legendX}" y="${40 + i * 16}" width="12" height="10" fill="${colors[i]}"/><text x="${f.legendX + 16}" y="${49 + i * 16}">${k}</text>`;
     base = top;
   });
-  if (r.mode !== 'raw') s += line(pts.filter((p) => p.fcnApp != null).map((p) => [p.t, p.fcnApp / 1024]), f.X, f.Y, '#000', '2 2') + `<text x="${f.legendX + 16}" y="${49 + keys.length * 16}">fcnApp (dashed)</text>`;
+  if (r.mode !== 'raw' && r.mode !== 'vraw') s += line(pts.filter((p) => p.fcnApp != null).map((p) => [p.t, p.fcnApp / 1024]), f.X, f.Y, '#000', '2 2') + `<text x="${f.legendX + 16}" y="${49 + keys.length * 16}">fcnApp (dashed)</text>`;
   // chat: a bar from send time to reply time, labelled with the RTT
   for (const c of r.chat) {
     if (c.rttMs == null || c.sentAt > xMax) continue;

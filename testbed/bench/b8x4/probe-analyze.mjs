@@ -46,7 +46,7 @@ for (const r of runs) {
   if (!tl.length) continue;
   const st = r.steps[0];
   const t0 = tl[0].t;
-  const series = tl.map((s) => ({ t: (s.t - t0) / 1000, down: s.shaper?.down ?? 0, q: queues(s, r.mode !== 'raw') }));
+  const series = tl.map((s) => ({ t: (s.t - t0) / 1000, down: s.shaper?.down ?? 0, q: queues(s, r.mode !== 'raw' && r.mode !== 'vraw') }));
   // per-second link rate and 5 s moving average (home -> VPS direction)
   const perSec = [];
   for (let sec = 1; sec <= Math.ceil(series[series.length - 1].t); sec++) {
