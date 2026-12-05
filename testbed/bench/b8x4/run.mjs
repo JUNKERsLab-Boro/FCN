@@ -16,7 +16,8 @@
 // 127.0.0.1 only, ports below), all processes are started here and only
 // those are stopped. Nothing outside testbed/b8x4-server and the results
 // directory is written; nothing existing is deleted.
-import { spawn, execFile } from 'node:child_process';
+import { spawn, execFile, execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
@@ -36,13 +37,20 @@ const JAVA = '/opt/homebrew/opt/openjdk@21/bin/java';
 const WORLD = 'b8x4-world';
 const SEED = '20261205';
 
-export const PORTS = { paper: 25610, gateway: 25587, origin: 17710, shaperRaw: 25620, shaperTunnel: 17720 };
+export const PORTS = { paper: 25610, gateway: 25587, origin: 17710, shaperRaw: 25620, shaperTunnel: 17720, velocity: 25630, velocityAlt: 25631 };
 const MODES = {
   raw: null,
   v3: { mode: 'v3', extra: '' },
   v4: { mode: 'v4', extra: '' },
   'v4-nocomp': { mode: 'v4', extra: '  compress_level: 0\n' },
   'v4-nocache': { mode: 'v4', extra: '  no_cache: true\n' },
+  // V6K2: players connect to a Velocity proxy (as on the VPS); Velocity's
+  // backend connection crosses the limited link (vraw) or FCN (vv3, vv4).
+  // vv4z: Paper's own compression off (threshold -1), FCN compresses.
+  vraw: { velocity: true },
+  vv3: { mode: 'v3', extra: '', velocity: true },
+  vv4: { mode: 'v4', extra: '', velocity: true },
+  vv4z: { mode: 'v4', extra: '', velocity: true, threshold: -1 },
 };
 
 // ---------- limits and safety thresholds ----------
@@ -64,7 +72,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 }, []));
 const PLAN = args.plan ?? 'smoke';
 const REPS = Number(args.reps ?? (PLAN === 'main' ? 5 : PLAN === 'rates' ? 3 : 1));
-const MODE_LIST = (args.modes ?? Object.keys(MODES).join(',')).split(',');
+const MODE_LIST = (args.modes ?? (args.plan === 'velocity' ? 'vraw,vv3,vv4,vv4z' : 'raw,v3,v4,v4-nocomp,v4-nocache')).split(',');
 const RATES = (args.rates ?? '12500000,1250000,625000,125000,64000').split(',').map(Number);
 const MAX_BOTS = Number(args['max-bots'] ?? 8);
 const CAMPAIGN = args.id ?? `${PLAN}-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}`;
@@ -194,6 +202,7 @@ function paperListen(re, timeoutMs) {
 }
 function console_(cmd) { paper.stdin.write(cmd + '\n'); }
 
+let paperThreshold = 256; // the same for every mode except vv4z
 function setupServerDir() {
   fs.mkdirSync(SERVER_DIR, { recursive: true });
   for (const n of ['paper.jar', 'libraries', 'versions', 'cache']) {
@@ -219,7 +228,7 @@ spawn-protection=0
 view-distance=12
 simulation-distance=6
 max-players=20
-network-compression-threshold=256
+network-compression-threshold=${paperThreshold}
 enable-rcon=false
 enable-query=false
 enable-status=true
@@ -318,6 +327,83 @@ async function stopFCN() {
   fcn.gateway = fcn.origin = null;
 }
 
+// ---------- Velocity (V6K2, test only: 127.0.0.1) ----------
+const VEL_JAVA = '/opt/homebrew/opt/openjdk@27/bin/java'; // Velocity 4.3.1 needs Java 25+ (class file 69); Paper stays on Java 21
+const VEL_JAR = path.join(TESTBED, 'velocity', 'velocity-4.3.1-45.jar');
+const VEL_BASE = path.join(TESTBED, 'velocity', 'run'); // gitignored; holds the generated secret
+let velocityEnabled = false; // Paper's proxies.velocity.enabled for this campaign
+const velocities = new Map(); // port -> {proc, out}
+let velSecret = null;
+function velocitySecret() {
+  // random per campaign, never printed or recorded
+  if (!velSecret) velSecret = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return velSecret;
+}
+function velocityToml(port, backend, onlineMode) {
+  const tpl = execFileSyncText('unzip', ['-p', VEL_JAR, 'default-velocity.toml']);
+  let t = tpl
+    .replace(/^bind = .*$/m, `bind = "127.0.0.1:${port}"`)
+    .replace(/^online-mode = .*$/m, `online-mode = ${onlineMode}`)
+    .replace(/^force-key-authentication = .*$/m, `force-key-authentication = ${onlineMode}`)
+    .replace(/^player-info-forwarding-mode = .*$/m, 'player-info-forwarding-mode = "MODERN"')
+    .replace(/^login-ratelimit = .*$/m, 'login-ratelimit = 0') // bots log in from one address
+    .replace(/^enable-player-address-logging = .*$/m, 'enable-player-address-logging = false');
+  // only one backend; no forced hosts
+  t = t.replace(/\[servers\][\s\S]*?\[advanced\]/, `[servers]\nlobby = "127.0.0.1:${backend}"\ntry = [\n    "lobby"\n]\n\n[forced-hosts]\n\n[advanced]`);
+  return t;
+}
+function execFileSyncText(cmd, a) { return execFileSync(cmd, a, { encoding: 'utf8', maxBuffer: 1 << 20 }); }
+async function startVelocity(port, backend, { onlineMode = false, secret = velocitySecret() } = {}) {
+  const dir = path.join(VEL_BASE, String(port));
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'velocity.toml'), velocityToml(port, backend, onlineMode));
+  fs.writeFileSync(path.join(dir, 'forwarding.secret'), secret, { mode: 0o600 });
+  // no usage metrics from test proxies
+  fs.mkdirSync(path.join(dir, 'plugins', 'bStats'), { recursive: true });
+  // (all keys present, or Velocity rewrites the file with enabled=true)
+  fs.writeFileSync(path.join(dir, 'plugins', 'bStats', 'config.txt'),
+    `enabled=false\nserver-uuid=${crypto.randomUUID()}\nlog-errors=false\nlog-sent-data=false\nlog-response-status-text=false\n`);
+  const cmd = ['-n', '10', VEL_JAVA, '-Xms256M', '-Xmx512M', '-XX:ActiveProcessorCount=2', '-XX:+UseG1GC', '-jar', VEL_JAR];
+  const proc = own('velocity', spawn('nice', cmd, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] }), [port], `nice ${cmd.join(' ')} (online-mode=${onlineMode}, backend ${backend})`);
+  const out = [];
+  lines(proc.stdout, (l) => { out.push(l.replace(/\x1b\[[0-9;]*m/g, '')); if (out.length > 5000) out.splice(0, 1000); });
+  lines(proc.stderr, (l) => out.push(l));
+  velocities.set(port, { proc, out });
+  await waitLine(out, 'Done (', 60000);
+  return out;
+}
+function velocityProblems() {
+  const v = velocities.get(PORTS.velocity);
+  if (!v) return null;
+  return { warnErr: v.out.filter((l) => /\b(WARN|ERROR)\b/.test(l)).length, sample: v.out.filter((l) => /\b(WARN|ERROR)\b/.test(l)).slice(0, 5) };
+}
+async function stopVelocity(port = PORTS.velocity) {
+  const v = velocities.get(port);
+  if (!v) return;
+  v.proc.stdin.write('shutdown\n');
+  await Promise.race([new Promise((r) => v.proc.once('exit', r)), sleep(10000)]);
+  await stopProc(v.proc, 3000);
+  velocities.delete(port);
+}
+// Paper side of modern forwarding (test server only; restored afterwards)
+function setPaperVelocity(enabled, secret) {
+  const f = path.join(SERVER_DIR, 'config', 'paper-global.yml');
+  const s = fs.readFileSync(f, 'utf8');
+  const m = /(  velocity:\n    enabled: )(\w+)(\n    online-mode: )(\w+)(\n    secret: )([^\n]*)/.exec(s);
+  if (!m) throw new Error('paper-global.yml: proxies.velocity section not found');
+  const prev = { enabled: m[2], onlineMode: m[4], secret: m[6] };
+  // proxies.velocity.online-mode must match velocity.toml; the test proxies run offline (bots have no accounts)
+  fs.writeFileSync(f, s.replace(m[0], `${m[1]}${enabled}${m[3]}${enabled ? 'false' : m[4]}${m[5]}${enabled ? `'${secret}'` : prev.secret}`), { mode: 0o600 });
+  velocityEnabled = enabled;
+  return prev;
+}
+function restorePaperVelocity(prev) {
+  const f = path.join(SERVER_DIR, 'config', 'paper-global.yml');
+  const s = fs.readFileSync(f, 'utf8');
+  fs.writeFileSync(f, s.replace(/(  velocity:\n    enabled: )\w+(\n    online-mode: )\w+(\n    secret: )[^\n]*/, `$1${prev.enabled}$2${prev.onlineMode}$3${prev.secret}`));
+  velocityEnabled = false;
+}
+
 // ---------- shaper ----------
 let shaper = null;
 const shaperOut = [];
@@ -380,7 +466,7 @@ async function tp(name, s) { console_(`tp ${name} ${s.x + 0.5} ${s.y} ${s.z + 0.
 function pidOf(name) { return owned.filter((o) => o.name === name && o.proc.exitCode === null).map((o) => o.proc.pid).pop(); }
 function cpuSnap() {
   const out = {};
-  for (const n of ['paper', 'gateway', 'origin', 'shaper', 'bots']) {
+  for (const n of ['paper', 'gateway', 'origin', 'shaper', 'bots', 'velocity']) {
     const pid = pidOf(n);
     if (pid && procStats.has(pid)) { const s = procStats.get(pid); out[n] = { cpu: s.cpu, rss: s.rss }; }
   }
@@ -389,7 +475,7 @@ function cpuSnap() {
 function resetMaxRss() { for (const s of procStats.values()) s.maxRss = s.rss ?? 0; }
 function maxRss() {
   const out = {};
-  for (const n of ['paper', 'gateway', 'origin', 'shaper', 'bots']) {
+  for (const n of ['paper', 'gateway', 'origin', 'shaper', 'bots', 'velocity']) {
     const pid = pidOf(n);
     if (pid && procStats.has(pid)) out[n] = procStats.get(pid).maxRss;
   }
@@ -456,7 +542,9 @@ async function withRun(modeKey, rate, label, fn) {
   runSeq++;
   const dir = path.join(process.env.TMPDIR ?? os.tmpdir(), `b8x4-run-${runSeq}`);
   fs.mkdirSync(dir, { recursive: true });
-  const isFcn = modeKey !== 'raw';
+  const m = MODES[modeKey];
+  const isFcn = !!m?.mode;
+  const viaVelocity = !!m?.velocity;
   const ctx = { mode: modeKey, rate, label, fcn: isFcn, steps: [], run: runSeq, prefix: `r${runSeq}`, startedAt: new Date().toISOString() };
   let cfgs = null;
   try {
@@ -470,6 +558,13 @@ async function withRun(modeKey, rate, label, fn) {
       await startShaper(PORTS.shaperRaw, PORTS.paper, rate);
       ctx.port = PORTS.shaperRaw;
     }
+    if (viaVelocity) {
+      // players reach Velocity; Velocity's backend is the FCN gateway or the raw link
+      await startVelocity(PORTS.velocity, ctx.port, { onlineMode: false });
+      ctx.backendPort = ctx.port;
+      ctx.port = PORTS.velocity;
+      ctx.velocity = true;
+    }
     await startBots();
     await fn(ctx);
   } catch (e) {
@@ -478,6 +573,7 @@ async function withRun(modeKey, rate, label, fn) {
     log(`${label} failed: ${e.message}`);
   } finally {
     await stopBots();
+    if (viaVelocity) { ctx.velocityProblems = velocityProblems(); await stopVelocity(); }
     if (isFcn) { ctx.fcnProblems = fcnProblems(); await stopFCN(); }
     await stopShaper();
   }
@@ -730,7 +826,7 @@ function platform(c) {
 
 async function warm() {
   // Discarded pass after each Paper start (JIT, OS file cache).
-  const ctx = await withRun('raw', 0, 'warm', async (c) => {
+  const ctx = await withRun(velocityEnabled ? 'vraw' : 'raw', 0, 'warm', async (c) => {
     const a = `${c.prefix}w`;
     await bot('connect', { names: [a], port: c.port, vd: 12 });
     for (const s of [spots.spawn, spots.area1, spots.area2, spots.areaB, spots.areaC]) {
@@ -778,10 +874,101 @@ async function planRates(modes, rates, reps) {
   }
 }
 
+// ---------- V6K2: Velocity ----------
+// Checks with 1-2 bots: login through Velocity with modern forwarding, and
+// three ways around it that must fail.
+async function planVelAuth() {
+  const prev = setPaperVelocity(true, velocitySecret());
+  const res = { checks: {} };
+  const velLines = (port, name) => (velocities.get(port)?.out ?? []).filter((l) => l.includes(name) || /disconnect|kick|verify|authenticat/i.test(l)).slice(-8);
+  try {
+    await startPaper();
+    for (const mode of ['vraw', 'vv4']) {
+      const ctx = await withRun(mode, 0, `velauth ${mode}`, async (c) => {
+        const ok = `${c.prefix}ok`;
+        const [r1] = await bot('connect', { names: [ok], port: c.port, vd: 4, timeoutMs: 30000 });
+        await sleep(1500);
+        res.checks[`${mode}: login through Velocity (modern forwarding)`] = { expect: 'joins', result: r1, paperLog: paperOut.filter((l) => l.includes(ok)).slice(0, 4) };
+        await bot('quit', { names: [ok] });
+        // bypass Velocity: straight to the backend entry point (FCN gateway or the link to Paper)
+        const byp = `${c.prefix}bypass`;
+        const [r2] = await bot('connect', { names: [byp], port: c.backendPort, vd: 4, timeoutMs: 20000 });
+        await sleep(1000);
+        res.checks[`${mode}: client connects to the backend entry (port ${c.backendPort}) without Velocity`] = { expect: 'refused by Paper', result: r2, paperLog: paperOut.filter((l) => l.includes(byp) || /velocity|forward/i.test(l)).slice(-4) };
+        await bot('quit', { names: [byp] });
+        if (mode !== 'vraw') return;
+        const dir = `${c.prefix}direct`;
+        const [r3] = await bot('connect', { names: [dir], port: PORTS.paper, vd: 4, timeoutMs: 20000 });
+        res.checks['client connects to Paper directly'] = { expect: 'refused', result: r3, paperLog: paperOut.filter((l) => l.includes(dir)).slice(-4) };
+        await bot('quit', { names: [dir] });
+        // a proxy that does not know the secret
+        await startVelocity(PORTS.velocityAlt, c.backendPort, { onlineMode: false, secret: `wrong-${crypto.randomUUID()}` });
+        const ws = `${c.prefix}wrongsec`;
+        const [r4] = await bot('connect', { names: [ws], port: PORTS.velocityAlt, vd: 4, timeoutMs: 20000 });
+        res.checks['proxy with a wrong forwarding secret'] = { expect: 'refused by Paper', result: r4, velocityLog: velLines(PORTS.velocityAlt, ws) };
+        await bot('quit', { names: [ws] });
+        await stopVelocity(PORTS.velocityAlt);
+        // Velocity in online mode: a client without a Microsoft account session
+        await startVelocity(PORTS.velocityAlt, c.backendPort, { onlineMode: true });
+        const un = `${c.prefix}unauth`;
+        const [r5] = await bot('connect', { names: [un], port: PORTS.velocityAlt, vd: 4, timeoutMs: 20000 });
+        res.checks['online-mode Velocity, unauthenticated (offline) client'] = { expect: 'refused (no Mojang session)', result: r5, velocityLog: velLines(PORTS.velocityAlt, un) };
+        await bot('quit', { names: [un] });
+        await stopVelocity(PORTS.velocityAlt);
+      });
+      if (ctx.error) res.checks[`${mode}: run error`] = ctx.error.slice(0, 300);
+    }
+    // what listens where
+    const pids = owned.filter((o) => o.proc.exitCode === null).map((o) => o.proc.pid).join(',');
+    res.listening = (await execFileP('lsof', ['-nP', '-a', '-iTCP', '-sTCP:LISTEN', '-p', pids]).catch((e) => ({ stdout: e.stdout ?? '' }))).stdout
+      .split('\n').slice(1).filter(Boolean).map((l) => { const f = l.split(/\s+/); return `${f[0]} ${f[8]}`; });
+  } finally {
+    await stopPaper();
+    restorePaperVelocity(prev);
+  }
+  res.velocityJar = { file: path.basename(VEL_JAR), sha256: crypto.createHash('sha256').update(fs.readFileSync(VEL_JAR)).digest('hex') };
+  fs.writeFileSync(path.join(OUT_DIR, 'auth.json'), JSON.stringify(res, null, 1));
+  for (const [k, v] of Object.entries(res.checks)) log(`${k}: expect ${v.expect ?? ''} -> ${JSON.stringify(v.result ?? v)}`);
+}
+
+// Measurements: A+B at full speed and D at --rates[0] (1 Mbps), each mode,
+// --reps rounds. vv4z needs Paper restarted with compression off.
+async function planVelocity(modes, reps) {
+  const prev = setPaperVelocity(true, velocitySecret());
+  try {
+    for (const thr of [256, -1]) {
+      const ms = modes.filter((m) => (MODES[m].threshold ?? 256) === thr);
+      if (!ms.length) continue;
+      paperThreshold = thr;
+      setupServerDir();
+      await startPaper();
+      await warm();
+      for (let rep = 1; rep <= reps; rep++) {
+        for (const m of rotate(ms, rep - 1)) {
+          const a = await withRun(m, 0, `velocity rep${rep} ${m}`, async (c) => { await scenarioA(c); await scenarioB(c); });
+          saveRun(a, 'velmain', rep);
+          if (a.safetyStop) return;
+          const d = await withRun(m, RATES[0], `velocity ${RATES[0]} rep${rep} ${m}`, scenarioD);
+          saveRun(d, 'velrates', rep);
+          if (d.safetyStop) return;
+        }
+      }
+      await stopPaper();
+    }
+  } finally {
+    await stopPaper();
+    paperThreshold = 256;
+    setupServerDir();
+    restorePaperVelocity(prev);
+  }
+}
+
 // ---------- main ----------
 async function main() {
   const free = disk.freeGiB(ROOT);
-  if (free < LIMITS.startFreeGiB) throw new Error(`only ${free.toFixed(2)} GiB free; B8X4 needs ${LIMITS.startFreeGiB} GiB to start`);
+  // velauth is a light check (1-2 bots, no load): 10 GiB like the disk guard's mc class
+  const need = PLAN === 'velauth' ? 10 : LIMITS.startFreeGiB;
+  if (free < need) throw new Error(`only ${free.toFixed(2)} GiB free; plan ${PLAN} needs ${need} GiB to start`);
   for (const [k, p] of Object.entries(PORTS)) {
     const ok = await new Promise((r) => { const s = net.createServer(); s.once('error', () => r(false)); s.listen(p, '127.0.0.1', () => s.close(() => r(true))); });
     if (!ok) throw new Error(`port ${p} (${k}) is in use; refusing to start`);
@@ -831,6 +1018,10 @@ async function main() {
           await stopPaper();
           if (prev !== null) setSendRate(prev);
         }
+      } else if (PLAN === 'velauth') {
+        await planVelAuth();
+      } else if (PLAN === 'velocity') {
+        await planVelocity(MODE_LIST, REPS);
       } else if (PLAN === 'main') {
         await planMain(MODE_LIST, REPS, 'main');
       } else if (PLAN === 'rates') {

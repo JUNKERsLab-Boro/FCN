@@ -7,3 +7,4 @@ testbed/results/run-stderr.log
 .tmp/
 .DS_Store
 testbed/b8x4-server/
+testbed/velocity/
