@@ -103,6 +103,16 @@ func (cs *CacheStore) take() *cacheState {
 	return st
 }
 
+// putBack returns state taken for a tunnel that never started (failed
+// handshake), unless a newer state was kept meanwhile.
+func (cs *CacheStore) putBack(st *cacheState) {
+	cs.mu.Lock()
+	defer cs.mu.Unlock()
+	if cs.kept == nil {
+		cs.kept = st
+	}
+}
+
 // claim (origin side) returns the kept state if the gateway's request
 // proves the same state, else nil. A live tunnel with the requested epoch
 // is the gateway's previous tunnel, which the gateway has already given up

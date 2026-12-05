@@ -759,6 +759,10 @@ func (t *Tunnel) handle(f *frame) error {
 		t.mu.Unlock()
 	case kWindow:
 		t.mu.Lock()
+		if f.a > uint64(t.peerWindow) {
+			t.mu.Unlock()
+			return protoErr("stream %d window increment %d above window", f.sid, f.a)
+		}
 		if s := t.streams[f.sid]; s != nil && !s.sendDone {
 			s.credit += int64(f.a)
 			if s.credit > int64(t.peerWindow) {

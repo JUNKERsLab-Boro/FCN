@@ -32,11 +32,17 @@ func DialTunnel(addr string, cfg Config, want Params, authKey []byte) (*Tunnel, 
 	p, st, epoch, err := clientHandshake(conn, br, bw, want, authKey, kept)
 	if err != nil {
 		conn.Close()
+		if kept != nil {
+			cfg.Cache.putBack(kept) // not used: keep it for the next attempt
+		}
 		return nil, err
 	}
 	t, err := newTunnel(roleGateway, conn, br, bw, cfg, p, st, epoch)
 	if err != nil {
 		conn.Close()
+		if kept != nil {
+			cfg.Cache.putBack(kept)
+		}
 		return nil, err
 	}
 	t.start()
@@ -87,30 +93,62 @@ type Gateway struct {
 	mu       sync.Mutex
 	cur      *Tunnel
 	lastFail time.Time
+	lastErr  error
+	dialing  chan struct{} // closed when the dial in progress ends; nil if none
+	closed   bool
 	store    CacheStore
 }
 
 // retryDelay limits how often a failing origin is re-dialed.
 const retryDelay = time.Second
 
-// Tunnel returns the live tunnel, dialing a new one if needed.
+var errGatewayClosed = errors.New("fcn4: gateway closed")
+
+// Tunnel returns the live tunnel, dialing a new one if needed. The dial and
+// handshake run without the gateway lock: callers that arrive meanwhile wait
+// for that one dial (and share its result), while Current and Close never
+// wait for a slow or unreachable origin.
 func (g *Gateway) Tunnel() (*Tunnel, error) {
 	g.mu.Lock()
-	defer g.mu.Unlock()
-	if g.cur != nil && !g.cur.isClosed() {
-		return g.cur, nil
+	if g.closed {
+		g.mu.Unlock()
+		return nil, errGatewayClosed
 	}
-	if g.cur != nil {
-		g.logf(slog.LevelWarn, "fcn4 tunnel lost, re-dialing", "err", g.cur.Err())
+	if g.cur != nil && !g.cur.isClosed() {
+		t := g.cur
+		g.mu.Unlock()
+		return t, nil
+	}
+	if ch := g.dialing; ch != nil {
+		g.mu.Unlock()
+		<-ch
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		if g.cur != nil && !g.cur.isClosed() {
+			return g.cur, nil
+		}
+		if g.closed {
+			return nil, errGatewayClosed
+		}
+		return nil, fmt.Errorf("fcn4: origin unavailable: %w", g.lastErr)
+	}
+	old := g.cur
+	g.cur = nil
+	if time.Since(g.lastFail) < retryDelay {
+		g.mu.Unlock()
+		return nil, errors.New("fcn4: origin unavailable (retrying)")
+	}
+	ch := make(chan struct{})
+	g.dialing = ch
+	g.mu.Unlock()
+
+	if old != nil {
+		g.logf(slog.LevelWarn, "fcn4 tunnel lost, re-dialing", "err", old.Err())
 		// Wait (briefly) for the old tunnel to hand over its caches.
 		select {
-		case <-g.cur.retained:
+		case <-old.retained:
 		case <-time.After(replaceWait):
 		}
-		g.cur = nil
-	}
-	if time.Since(g.lastFail) < retryDelay {
-		return nil, errors.New("fcn4: origin unavailable (retrying)")
 	}
 	cfg := g.Config
 	cfg.Logger = g.Logger
@@ -118,9 +156,18 @@ func (g *Gateway) Tunnel() (*Tunnel, error) {
 		cfg.Cache = &g.store
 	}
 	t, err := DialTunnel(g.OriginAddr, cfg, g.Want, g.AuthKey)
+
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.dialing = nil
+	defer close(ch)
 	if err != nil {
-		g.lastFail = time.Now()
+		g.lastFail, g.lastErr = time.Now(), err
 		return nil, err
+	}
+	if g.closed {
+		go t.Close() // dialed while the gateway was closing
+		return nil, errGatewayClosed
 	}
 	p := t.Params()
 	g.logf(slog.LevelInfo, "fcn4 tunnel up", "origin", g.OriginAddr, "cache_up", p.CacheUp,
@@ -166,12 +213,15 @@ func (g *Gateway) handle(c net.Conn) {
 	}
 }
 
-// Close stops the current tunnel.
+// Close stops the current tunnel; the gateway dials no new one. A dial in
+// progress is closed when it completes.
 func (g *Gateway) Close() {
 	g.mu.Lock()
-	defer g.mu.Unlock()
-	if g.cur != nil {
-		g.cur.Close()
+	g.closed = true
+	t := g.cur
+	g.mu.Unlock()
+	if t != nil {
+		t.Close()
 	}
 }
 

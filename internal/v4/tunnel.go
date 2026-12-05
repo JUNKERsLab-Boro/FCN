@@ -171,7 +171,9 @@ func (t *Tunnel) newSplitter() splitter {
 	if t.cfg.Framing == FramingCDC {
 		return &cdcSplitter{newChunker(t.cfg.ChunkAvg)}
 	}
-	return newMCSplitter(t.cfg.ChunkAvg, t.cfg.MinChunk)
+	m := newMCSplitter(t.cfg.ChunkAvg, t.cfg.MinChunk)
+	m.upstream = t.role == roleGateway
+	return m
 }
 
 // Tunnel is one end of a v4 tunnel.
@@ -215,8 +217,10 @@ type Tunnel struct {
 	nextID     uint64 // gateway: next stream id; origin: highest id seen + 1
 	closed     bool
 	err        error
+	goaway     int64 // code of the GOAWAY the writer sends before stopping (-1 = none)
 
 	done     chan struct{}
+	wdone    chan struct{} // closed when the writer goroutine has stopped
 	retained chan struct{} // closed once the loops stopped and the mirrors were handed to cfg.Cache
 	loops    sync.WaitGroup
 	epoch    [epochLen]byte
@@ -277,6 +281,8 @@ func newTunnel(r role, conn net.Conn, br *bufio.Reader, bw *bufio.Writer, cfg Co
 		log:      cfg.Logger,
 		streams:  make(map[uint64]*stream),
 		done:     make(chan struct{}),
+		wdone:    make(chan struct{}),
+		goaway:   -1,
 		retained: make(chan struct{}),
 		epoch:    epoch,
 		nextID:   1,
@@ -344,11 +350,16 @@ func (t *Tunnel) Err() error {
 	return t.err
 }
 
-// Close stops the tunnel and every stream on it.
+// Close stops the tunnel and every stream on it. The peer is told with a
+// GOAWAY (CodeShutdown) if the link takes it within goawayWait.
 func (t *Tunnel) Close() error {
-	t.fail(errClosed)
+	t.failWith(errClosed, CodeShutdown)
 	return nil
 }
+
+// goawayWait bounds how long stopping a tunnel waits for its GOAWAY to be
+// written (a stuck link must not delay the shutdown).
+const goawayWait = time.Second
 
 var errClosed = errors.New("fcn4: tunnel closed")
 
@@ -391,7 +402,13 @@ func (t *Tunnel) NumStreams() int {
 	return len(t.streams)
 }
 
-func (t *Tunnel) fail(err error) {
+func (t *Tunnel) fail(err error) { t.failWith(err, -1) }
+
+// failWith stops the tunnel. If code >= 0, the writer first sends GOAWAY
+// with that code: it finishes the batch it is writing (so the frame starts
+// at a frame boundary), writes the GOAWAY and stops, all within goawayWait.
+// Must not be called by the writer goroutine with code >= 0.
+func (t *Tunnel) failWith(err error, code int64) {
 	t.mu.Lock()
 	if t.closed {
 		t.mu.Unlock()
@@ -399,6 +416,7 @@ func (t *Tunnel) fail(err error) {
 	}
 	t.closed = true
 	t.err = err
+	t.goaway = code
 	streams := make([]*stream, 0, len(t.streams))
 	for _, s := range t.streams {
 		streams = append(streams, s)
@@ -408,6 +426,13 @@ func (t *Tunnel) fail(err error) {
 	t.wcond.Broadcast()
 	t.mu.Unlock()
 
+	if code >= 0 {
+		t.conn.SetWriteDeadline(time.Now().Add(goawayWait))
+		select {
+		case <-t.wdone:
+		case <-time.After(goawayWait + 100*time.Millisecond):
+		}
+	}
 	t.conn.Close()
 	for _, s := range streams {
 		if s.app != nil {
@@ -423,7 +448,7 @@ func (t *Tunnel) fail(err error) {
 
 func (t *Tunnel) queueCtrlLocked(c ctrlFrame) {
 	if len(t.ctrl) >= maxCtrlQueue {
-		go t.fail(protoErr("control frame flood"))
+		go t.failWith(protoErr("control frame flood"), CodeProtocol)
 		return
 	}
 	t.ctrl = append(t.ctrl, c)
@@ -501,6 +526,7 @@ func (t *Tunnel) workLocked() bool {
 }
 
 func (t *Tunnel) writeLoop() {
+	defer close(t.wdone)
 	var ctrl []ctrlFrame
 	var units []unit
 	for {
@@ -509,7 +535,15 @@ func (t *Tunnel) writeLoop() {
 			t.wcond.Wait()
 		}
 		if t.closed {
+			code := t.goaway
 			t.mu.Unlock()
+			// Every earlier batch was flushed completely (a failed write
+			// stops the loop), so the GOAWAY starts at a frame boundary.
+			if code >= 0 {
+				if t.fw.head(kGoAway, 0, uint64(code)) == nil {
+					t.bw.Flush()
+				}
+			}
 			return
 		}
 		ctrl, t.ctrl = t.ctrl, ctrl[:0]
@@ -885,17 +919,20 @@ func (t *Tunnel) readLoop() {
 			if errors.Is(err, io.EOF) {
 				err = errors.New("fcn4: peer closed the tunnel")
 			}
-			t.fail(err)
+			if errors.Is(err, errProtocol) {
+				t.failWith(err, CodeProtocol) // malformed frame: tell the peer
+			} else {
+				t.fail(err)
+			}
 			return
 		}
 		t.lastRecv.Store(time.Now().UnixNano())
 		if err := t.handle(&f); err != nil {
-			t.mu.Lock()
-			if !t.closed {
-				t.queueCtrlLocked(ctrlFrame{kind: kGoAway, a: CodeProtocol})
+			code := int64(CodeProtocol)
+			if !errors.Is(err, errProtocol) {
+				code = -1 // the peer said GOAWAY itself, or a local failure
 			}
-			t.mu.Unlock()
-			t.fail(err)
+			t.failWith(err, code)
 			return
 		}
 	}
@@ -944,6 +981,12 @@ func (t *Tunnel) handle(f *frame) error {
 		t.mu.Unlock()
 	case kWindow:
 		t.mu.Lock()
+		// Bound the increment before adding: a value of 2^63 or more
+		// would turn negative as int64 and silently stall the stream.
+		if f.a > uint64(t.peerWindow) {
+			t.mu.Unlock()
+			return protoErr("stream %d window increment %d above window", f.sid, f.a)
+		}
 		if s := t.streams[f.sid]; s != nil && !s.sendDone {
 			s.credit += int64(f.a)
 			if s.credit > int64(t.peerWindow) {
@@ -990,7 +1033,7 @@ func (t *Tunnel) deliver(sid uint64, data []byte, flags byte, shared bool) error
 		if len(s.ropen) > 0 {
 			return protoErr("stream %d uncached literal inside a chunk", sid)
 		}
-		return t.queue(s, data)
+		return t.queue(s, ownCopy(data, shared))
 	}
 	chunkEnd := flags&flagChunkEnd != 0
 	if len(s.ropen)+len(data) > MaxChunk {
@@ -1007,7 +1050,19 @@ func (t *Tunnel) deliver(sid uint64, data []byte, flags byte, shared bool) error
 	} else {
 		s.ropen = append(s.ropen, data...)
 	}
-	return t.queue(s, data)
+	return t.queue(s, ownCopy(data, shared))
+}
+
+// ownCopy returns data itself, or a copy if it is part of a group buffer.
+// A queued literal that pointed into the group would keep the whole
+// decompressed group (up to maxGroupRaw) alive until the application reads
+// it; a slow reader with many small queued literals could pin hundreds of
+// megabytes that the flow-control window does not count.
+func ownCopy(data []byte, shared bool) []byte {
+	if !shared || len(data) == 0 {
+		return data
+	}
+	return append([]byte(nil), data...)
 }
 
 func (t *Tunnel) deliverRef(f *frame) error {

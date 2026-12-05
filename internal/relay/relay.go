@@ -228,8 +228,23 @@ type Origin struct {
 	V4NoResume bool      // do not keep v4 caches for the next tunnel
 	OnV4Tunnel func(*v4.Tunnel)
 
+	// MaxPending bounds connections that have not finished their handshake
+	// (default 64). Extra connections are closed at once, so peers that
+	// connect and stay silent cannot pile up goroutines and sockets.
+	MaxPending int
+	// HandshakeTimeout bounds every tunnel handshake on the origin, from
+	// the first byte to the end of the protocol's own handshake (default
+	// 10 s).
+	HandshakeTimeout time.Duration
+
 	v4Cache v4.CacheStore // kept v4 mirrors (one origin, one store)
+	pending atomic.Int64
 }
+
+const (
+	defaultMaxPending       = 64
+	defaultHandshakeTimeout = 10 * time.Second
+)
 
 // Serve accepts tunnel connections on ln until it is closed.
 func (o *Origin) Serve(ln net.Listener) error {
@@ -243,10 +258,31 @@ func (o *Origin) Serve(ln net.Listener) error {
 }
 
 func (o *Origin) handle(raw net.Conn) {
+	limit := int64(o.MaxPending)
+	if limit <= 0 {
+		limit = defaultMaxPending
+	}
+	if o.pending.Add(1) > limit {
+		o.pending.Add(-1)
+		o.log("rejected tunnel: too many pending handshakes", "peer", raw.RemoteAddr().String(), "limit", limit)
+		raw.Close()
+		return
+	}
+	released := false
+	release := func() {
+		if !released {
+			released = true
+			o.pending.Add(-1)
+		}
+	}
+	defer release()
 	br := bufio.NewReaderSize(raw, 64<<10)
-	raw.SetReadDeadline(time.Now().Add(10 * time.Second))
+	hsTimeout := o.HandshakeTimeout
+	if hsTimeout <= 0 {
+		hsTimeout = defaultHandshakeTimeout
+	}
+	raw.SetReadDeadline(time.Now().Add(hsTimeout))
 	magic, err := br.Peek(len(handshakeMagic))
-	raw.SetReadDeadline(time.Time{})
 	if err != nil {
 		o.log("tunnel closed before handshake", "err", err)
 		raw.Close()
@@ -254,8 +290,9 @@ func (o *Origin) handle(raw net.Conn) {
 	}
 	switch string(magic) {
 	case v4.Magic:
+		raw.SetReadDeadline(time.Time{}) // v4 sets its own handshake deadline
 		br.Discard(len(v4.Magic))
-		o.serveV4(raw, br)
+		o.serveV4(raw, br, release)
 		return
 	case v3.Magic:
 		if o.DisableV3 {
@@ -263,8 +300,9 @@ func (o *Origin) handle(raw net.Conn) {
 			raw.Close()
 			return
 		}
+		raw.SetReadDeadline(time.Time{}) // v3 sets its own handshake deadline
 		br.Discard(len(v3.Magic))
-		o.serveV3(raw, br)
+		o.serveV3(raw, br, release)
 		return
 	case handshakeMagic:
 		if o.DisableV2 {
@@ -279,7 +317,11 @@ func (o *Origin) handle(raw net.Conn) {
 	}
 	tun := &countConn{Conn: v3.Replay(raw, br)}
 	defer tun.Close()
+	// The read deadline set above still runs: a v2 peer that sends its
+	// magic and then nothing more is dropped instead of held forever.
 	mode, hs, err := readHandshake(tun)
+	raw.SetReadDeadline(time.Time{})
+	release()
 	if err != nil {
 		o.log("handshake failed", "err", err)
 		return
@@ -298,7 +340,7 @@ func (o *Origin) handle(raw net.Conn) {
 	})
 }
 
-func (o *Origin) serveV3(raw net.Conn, br *bufio.Reader) {
+func (o *Origin) serveV3(raw net.Conn, br *bufio.Reader, handshakeDone func()) {
 	limits := o.V3Limits
 	if limits.MaxStreams == 0 {
 		limits = v3.LimitsFromConfig(o.CacheBytes, limits.OriginWindow, 0)
@@ -315,6 +357,7 @@ func (o *Origin) serveV3(raw net.Conn, br *bufio.Reader) {
 		return c, err
 	}
 	t, err := v3.AcceptTunnel(raw, br, cfg, limits, o.AuthKey, dial)
+	handshakeDone()
 	if err != nil {
 		o.log("v3 handshake failed", "peer", raw.RemoteAddr().String(), "err", err)
 		return
@@ -343,7 +386,7 @@ func (o *Origin) dialTarget() (net.Conn, error) {
 	return c, err
 }
 
-func (o *Origin) serveV4(raw net.Conn, br *bufio.Reader) {
+func (o *Origin) serveV4(raw net.Conn, br *bufio.Reader, handshakeDone func()) {
 	limits := o.V4Limits
 	if limits.MaxStreams == 0 {
 		limits = v4.LimitsFromConfig(o.CacheBytes, limits.OriginWindow, 0)
@@ -354,6 +397,7 @@ func (o *Origin) serveV4(raw net.Conn, br *bufio.Reader) {
 		cfg.Cache = &o.v4Cache
 	}
 	t, err := v4.AcceptTunnel(raw, br, cfg, limits, o.AuthKey, o.dialTarget)
+	handshakeDone()
 	if err != nil {
 		o.log("v4 handshake failed", "peer", raw.RemoteAddr().String(), "err", err)
 		return

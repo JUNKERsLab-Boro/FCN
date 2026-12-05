@@ -134,7 +134,10 @@ func clientHandshake(conn net.Conn, br *bufio.Reader, bw *bufio.Writer, want Par
 	authRequired := head[5+nonceLen] == 1
 	if status != statusOK {
 		n, _ := binary.ReadUvarint(br)
-		msg := make([]byte, min2(int(n), maxErrMsg))
+		if n > maxErrMsg { // compare as uint64: int(n) may be negative
+			n = maxErrMsg
+		}
+		msg := make([]byte, n)
 		io.ReadFull(br, msg)
 		if status == statusVersion {
 			return Params{}, fmt.Errorf("%w: %s", ErrVersion, msg)

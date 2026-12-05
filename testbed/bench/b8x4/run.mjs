@@ -1211,8 +1211,8 @@ async function planSendRate(modes, reps, rates) {
       setSendRate(value);
       await startPaper();
       await warm();
-      // enough 1 s samples to cover loading (about 290 chunks) plus 15 s
-      const n = Math.min(180, Math.max(40, Math.ceil(300 / Number(value)) + 15));
+      // enough 1 s samples to cover loading (about 400 chunks) plus 15 s
+      const n = Math.min(240, Math.max(40, Math.ceil(420 / Number(value)) + 15));
       for (let rep = 1; rep <= reps; rep++) {
         for (const m of rotate(modes, rep - 1)) {
           const ctx = await withRun(m, RATES[0], `sendrate ${sr} rep${rep} ${m}`, (c) => scenarioProbe(c, { n, give: true }));

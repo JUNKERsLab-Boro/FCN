@@ -179,7 +179,10 @@ func clientHello(conn net.Conn, br *bufio.Reader, bw *bufio.Writer, want Params,
 	authRequired := head[5+nonceLen] == 1
 	if status != statusOK {
 		n, _ := binary.ReadUvarint(br)
-		msg := make([]byte, min2(int(n), maxErrMsg))
+		if n > maxErrMsg { // compare as uint64: int(n) may be negative
+			n = maxErrMsg
+		}
+		msg := make([]byte, n)
 		io.ReadFull(br, msg)
 		if status == statusVersion {
 			return Params{}, fmt.Errorf("%w: %s", ErrVersion, msg)
@@ -202,6 +205,11 @@ func clientHello(conn net.Conn, br *bufio.Reader, bw *bufio.Writer, want Params,
 	}
 	if got.CacheUp > want.CacheUp || got.CacheDown > want.CacheDown || got.MaxStreams > want.MaxStreams {
 		return Params{}, errors.New("fcn4: origin raised negotiated limits")
+	}
+	if len(key) > 0 && !authRequired {
+		// The origin would accept any gateway: it has no key, or it is not
+		// the origin this gateway was configured for.
+		return Params{}, errors.New("fcn4: gateway has auth_key but the origin does not require authentication")
 	}
 	if authRequired {
 		if len(key) == 0 {
@@ -244,6 +252,9 @@ func serverHandshake(conn net.Conn, br *bufio.Reader, bw *bufio.Writer, limits P
 	ans[pEpochLo] = binary.BigEndian.Uint64(epoch[8:])
 	writeParams(bw, ans)
 	if err := bw.Flush(); err != nil {
+		if st != nil {
+			store.putBack(st) // the gateway never learned of the resume
+		}
 		return p, nil, epoch, err
 	}
 	return p, st, epoch, nil

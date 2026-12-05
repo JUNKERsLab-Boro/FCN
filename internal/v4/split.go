@@ -76,6 +76,8 @@ func (c *cdcSplitter) holdExpired()              {}
 // connection, whose framing is unreadable), it falls back to CDC for the
 // rest of the stream.
 type mcSplitter struct {
+	upstream bool // client->server direction (gateway side)
+
 	minChunk int
 	avg      int
 	ck       *chunker // CDC inside a non-zlib packet
@@ -107,7 +109,40 @@ type mcSplitter struct {
 	// slower than the application, reads end anywhere, so they are not
 	// evidence any more.
 	aligned, misaligned int
+
+	// Login inspection (see inspect).
+	phase    loginPhase
+	pkts     int    // packets inspected
+	pkt      []byte // first inspectMax bytes of the current packet's payload
+	pktTrunc bool
+	maskEnd  int // during scan: index of the first cut after the login phase
 }
+
+// loginPhase tracks the start of a Minecraft connection.
+//
+// Upstream (client -> server, the gateway's sending side): every packet
+// before Login Acknowledged belongs to the login (handshake, login start,
+// Velocity's forwarding data with the player's profile and signature). They
+// are never cached: they are player-specific and never repeat usefully.
+//
+// Online mode: after Encryption Response (upstream) or Encryption Request
+// (downstream, the server's first packet) the rest of the connection is
+// AES-encrypted, so no chunk can ever repeat. Caching it only evicts useful
+// chunks (B8X4: thousands of useless inserts per encrypted join), so it is
+// sent as plain, uncompressed literals.
+type loginPhase uint8
+
+const (
+	phaseLogin     loginPhase = iota // inspecting the first packets
+	phasePlay                        // normal splitting
+	phaseEncrypted                   // nothing more is cached
+)
+
+const (
+	inspectMax      = 2048    // payload bytes kept per inspected packet
+	loginMaxPackets = 32      // upstream login inspection ends after this
+	loginMaxBytes   = 1 << 20 // or after this many bytes
+)
 
 const (
 	maxMCPacket  = 1<<21 - 1 // Minecraft's own limit (3-byte VarInt)
@@ -131,8 +166,53 @@ func (m *mcSplitter) fallback(cuts []cut) []cut {
 		cuts = append(cuts, cut{m.pos, 0})
 		m.lastCut = m.pos
 	}
+	if m.phase == phaseLogin && m.upstream && m.pkts >= 1 {
+		// A Minecraft login whose framing broke: encryption started with
+		// a packet that was not recognized. Cache nothing more.
+		m.setPhase(phaseEncrypted, cuts)
+		return cuts
+	}
+	m.setPhase(phasePlay, cuts)
 	m.fb = newChunker(m.avg)
 	return cuts
+}
+
+// setPhase leaves the login phase; cuts made so far belong to the login.
+func (m *mcSplitter) setPhase(p loginPhase, cuts []cut) {
+	if m.phase == phaseLogin && p != phaseLogin {
+		m.maskEnd = len(cuts)
+		m.pkt = nil
+	}
+	m.phase = p
+}
+
+// inspect looks at a complete packet during the login phase.
+func (m *mcSplitter) inspect(cuts []cut) {
+	m.pkts++
+	b := m.pkt
+	next := phaseLogin
+	if m.upstream {
+		switch {
+		case m.pkts == 1:
+			if m.pktTrunc || !isLoginHandshake(b) {
+				next = phasePlay // not a Minecraft login (or a status ping)
+			}
+		case !m.pktTrunc && isLoginAck(b):
+			next = phasePlay
+		case !m.pktTrunc && isEncryptionResponse(b):
+			next = phaseEncrypted
+		case m.pkts >= loginMaxPackets || m.pos >= loginMaxBytes:
+			next = phasePlay
+		}
+	} else {
+		next = phasePlay
+		if !m.pktTrunc && isEncryptionRequest(b) {
+			next = phaseEncrypted
+		}
+	}
+	if next != phaseLogin {
+		m.setPhase(next, cuts)
+	}
 }
 
 // holdExpired: a well-framed sender writes whole packets, so an incomplete
@@ -149,6 +229,9 @@ func (m *mcSplitter) holdExpired() {
 }
 
 func (m *mcSplitter) tail(full bool) (bool, segKind) {
+	if m.phase == phaseEncrypted {
+		return false, segRaw
+	}
 	if m.fb != nil {
 		return false, segCache
 	}
@@ -164,7 +247,7 @@ func (m *mcSplitter) tail(full bool) (bool, segKind) {
 		}
 	}
 	kind := segKind(0)
-	if m.remain > 0 && m.big {
+	if m.remain > 0 && m.big && !(m.phase == phaseLogin && m.upstream) {
 		kind = segCache
 	}
 	if m.pos == m.lastCut || m.giveUp {
@@ -177,12 +260,45 @@ func (m *mcSplitter) tail(full bool) (bool, segKind) {
 }
 
 func (m *mcSplitter) scan(p []byte, off int64, cuts []cut) []cut {
+	first := len(cuts)
+	login := m.phase == phaseLogin && m.upstream
+	m.maskEnd = -1
+	cuts = m.scan0(p, off, cuts)
+	if login {
+		end := len(cuts)
+		if m.maskEnd >= 0 {
+			end = m.maskEnd
+		}
+		for k := first; k < end; k++ {
+			cuts[k].kind &^= segCache
+		}
+	}
+	return cuts
+}
+
+// encryptedRest ends the stream's bytes up to end as one plain, raw segment.
+func (m *mcSplitter) encryptedRest(end int64, cuts []cut) []cut {
+	m.pos = end
+	if m.pos > m.lastCut {
+		cuts = append(cuts, cut{m.pos, segRaw})
+		m.lastCut = m.pos
+	}
+	return cuts
+}
+
+func (m *mcSplitter) scan0(p []byte, off int64, cuts []cut) []cut {
 	m.pos = off
+	if m.phase == phaseEncrypted {
+		return m.encryptedRest(off+int64(len(p)), cuts)
+	}
 	if m.giveUp && m.fb == nil {
 		cuts = m.fallback(cuts)
 	}
 	i := 0
 	for i < len(p) {
+		if m.phase == phaseEncrypted {
+			return m.encryptedRest(off+int64(len(p)), cuts)
+		}
 		if m.fb != nil {
 			for {
 				k := m.fb.next(p[i:])
@@ -221,6 +337,9 @@ func (m *mcSplitter) scan(p []byte, off int64, cuts []cut) []cut {
 				continue
 			}
 			m.remain = l
+			if m.phase == phaseLogin {
+				m.pkt, m.pktTrunc = m.pkt[:0], false
+			}
 			m.big = hl+l >= m.minChunk
 			if m.big {
 				if m.pktStart > m.lastCut {
@@ -235,6 +354,13 @@ func (m *mcSplitter) scan(p []byte, off int64, cuts []cut) []cut {
 		}
 		n := min2(m.remain, len(p)-i)
 		seg := p[i : i+n]
+		if m.phase == phaseLogin {
+			room := inspectMax - len(m.pkt)
+			if len(seg) > room {
+				m.pktTrunc = true
+			}
+			m.pkt = append(m.pkt, seg[:min2(room, len(seg))]...)
+		}
 		if m.big {
 			cuts = m.payload(seg, off+int64(i), cuts)
 		}
@@ -251,6 +377,15 @@ func (m *mcSplitter) scan(p []byte, off int64, cuts []cut) []cut {
 				m.lastCut = m.pos
 			}
 			m.big = false
+			if m.phase == phaseLogin {
+				m.inspect(cuts)
+				if m.phase == phaseEncrypted && m.pos > m.lastCut {
+					// The packet that starts encryption ends a segment.
+					cuts = append(cuts, cut{m.pos, 0})
+					m.lastCut = m.pos
+					m.maskEnd = len(cuts)
+				}
+			}
 		}
 	}
 	// Complete small packets at the end of the read go out now; only the
@@ -328,4 +463,90 @@ func uvarint32(b []byte) (uint32, int) {
 		}
 	}
 	return 0, 0
+}
+
+// ---- Minecraft login packets (uncompressed: before Set Compression) ----
+
+// mcReader reads Minecraft fields from a packet payload.
+type mcReader struct {
+	b   []byte
+	bad bool
+}
+
+func (r *mcReader) varint() int {
+	if r.bad {
+		return 0
+	}
+	v, n := uvarint32(r.b)
+	if n == 0 || v > 1<<21 {
+		r.bad = true
+		return 0
+	}
+	r.b = r.b[n:]
+	return int(v)
+}
+
+func (r *mcReader) bytes(n int) []byte {
+	if r.bad || n < 0 || n > len(r.b) {
+		r.bad = true
+		return nil
+	}
+	p := r.b[:n]
+	r.b = r.b[n:]
+	return p
+}
+
+// isLoginHandshake: Handshake (id 0x00): protocol version, server address
+// (a string; BungeeCord-style forwarding makes it long), port, next state 2
+// (login) or 3 (transfer).
+func isLoginHandshake(b []byte) bool {
+	r := mcReader{b: b}
+	if r.varint() != 0x00 {
+		return false
+	}
+	r.varint()
+	if n := r.varint(); n > 32767*3 {
+		return false
+	} else {
+		r.bytes(n)
+	}
+	r.bytes(2)
+	next := r.varint()
+	return !r.bad && len(r.b) == 0 && (next == 2 || next == 3)
+}
+
+// isLoginAck: Login Acknowledged (id 0x03, no fields), without or with
+// protocol compression (data length 0 = not compressed).
+func isLoginAck(b []byte) bool {
+	return (len(b) == 1 && b[0] == 0x03) || (len(b) == 2 && b[0] == 0x00 && b[1] == 0x03)
+}
+
+// isEncryptionResponse: id 0x01, shared secret and verify token, both
+// RSA-encrypted byte arrays.
+func isEncryptionResponse(b []byte) bool {
+	r := mcReader{b: b}
+	if r.varint() != 0x01 {
+		return false
+	}
+	s := r.varint()
+	r.bytes(s)
+	tk := r.varint()
+	r.bytes(tk)
+	return !r.bad && len(r.b) == 0 && s >= 64 && s <= 1024 && tk >= 64 && tk <= 1024
+}
+
+// isEncryptionRequest: id 0x01, server id (at most 20 characters), public
+// key, verify token, and (1.20.5+) "should authenticate".
+func isEncryptionRequest(b []byte) bool {
+	r := mcReader{b: b}
+	if r.varint() != 0x01 {
+		return false
+	}
+	id := r.varint()
+	r.bytes(id)
+	k := r.varint()
+	r.bytes(k)
+	tk := r.varint()
+	r.bytes(tk)
+	return !r.bad && id <= 80 && k >= 64 && k <= 1024 && tk >= 1 && tk <= 64 && len(r.b) <= 1
 }
