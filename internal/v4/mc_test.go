@@ -5,9 +5,11 @@ import (
 	"bytes"
 	"compress/zlib"
 	"errors"
+	"io"
 	"math/rand"
 	"net"
 	"testing"
+	"time"
 )
 
 // mcPacket frames body as a Minecraft packet: VarInt(len) + body.
@@ -168,7 +170,7 @@ func TestMCRepeatedPacketsAsReferences(t *testing.T) {
 	data := mcStream(13, 300, bigs)
 	for i := 0; i < 2; i++ {
 		c := h.dial()
-		got := roundTrip(t, c, data, rand.New(rand.NewSource(int64(14+i))), true)
+		got := roundTripPackets(t, c, data, rand.New(rand.NewSource(int64(14+i))))
 		c.Close()
 		if !bytes.Equal(got, data) {
 			t.Fatalf("connection %d: stream changed in transit", i)
@@ -204,7 +206,7 @@ func TestNoCacheSendsNoReferences(t *testing.T) {
 	data := mcStream(42, 200, bigs)
 	for i := 0; i < 2; i++ {
 		c := h.dial()
-		got := roundTrip(t, c, data, rand.New(rand.NewSource(int64(43+i))), true)
+		got := roundTripPackets(t, c, data, rand.New(rand.NewSource(int64(43+i))))
 		c.Close()
 		if !bytes.Equal(got, data) {
 			t.Fatalf("connection %d: stream changed in transit", i)
@@ -252,4 +254,47 @@ func TestBadGroupFailsTunnel(t *testing.T) {
 		}
 		conn.Close()
 	}
+}
+
+// roundTripPackets sends a Minecraft-framed stream the way a server does:
+// each write carries one or more whole packets (a random number of them), so
+// reads on the sending end start on packet boundaries. roundTrip's arbitrary
+// write sizes can make the splitter's alignment probe (correctly) give up on
+// framing and fall back to CDC, which is what made the cache-efficiency
+// assertions below flaky; framing under arbitrary reads is covered by
+// TestMCSplitterIndependentOfReads and TestMCSplitterFallsBack.
+func roundTripPackets(t *testing.T, c net.Conn, data []byte, rng *rand.Rand) []byte {
+	t.Helper()
+	var ends []int
+	for o := 0; o < len(data); {
+		l, n := uvarint32(data[o:])
+		if n <= 0 {
+			t.Fatalf("not a packet stream at %d", o)
+		}
+		o += n + int(l)
+		ends = append(ends, o)
+	}
+	errc := make(chan error, 1)
+	go func() {
+		start := 0
+		for i := 0; i < len(ends); {
+			i += 1 + rng.Intn(8)
+			end := ends[min(i, len(ends))-1]
+			if _, err := c.Write(data[start:end]); err != nil {
+				errc <- err
+				return
+			}
+			start = end
+		}
+		errc <- c.(*net.TCPConn).CloseWrite()
+	}()
+	c.SetReadDeadline(time.Now().Add(30 * time.Second))
+	got, err := io.ReadAll(c)
+	if err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	if err := <-errc; err != nil {
+		t.Fatalf("write: %v", err)
+	}
+	return got
 }
