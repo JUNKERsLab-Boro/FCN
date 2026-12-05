@@ -1,3 +1,20 @@
+# Current verification limits (v4, 2026-12-05)
+
+See [README verification status](README.md#publication-and-verification-status-2026-12-05)
+and [B8X4](BENCHMARK_B8X4.md) for current evidence. Local real-Minecraft
+benchmarks, resource measurements, multi-client tests and Velocity forwarding
+checks now exist. They do not establish production safety or full encrypted,
+authenticated WAN performance. Player-specific cache isolation is unverified.
+FCN has optional handshake authentication but no transport encryption; use
+WireGuard and restrict listeners. Caches contain plaintext traffic in RAM.
+
+The following is a historical v0.1/v2 snapshot, not a description of v4.
+v4 uses shared mirrored caches, multiplexing and cache resume, so the old
+per-session cache, NACK and fixed-chunk limitations below must not be applied
+to v4. Process restarts still lose the RAM cache.
+
+---
+
 # Known limitations (FCN v0.1)
 
 ## Not measured / not verified

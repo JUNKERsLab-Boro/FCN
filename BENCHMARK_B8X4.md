@@ -9,6 +9,18 @@ RAW（FCNなし）、v3、v4、v4（圧縮無効）、v4（キャッシュ無効
 生データ（ステップ単位のJSON）と集計: `testbed/results/b8x4/`（main, rates, probe-*, charts）。
 ワールドデータとサーバーログはGitに入れていない。
 
+## 公開時点の補足（V6K2、2026-12-05）
+
+本報告の性能値は Velocity を通さないローカル隔離試験の結果である。
+後続の [auth.json](testbed/results/b8x4/velauth/auth.json) では Velocity 経由の
+Bot 参加（Paper 直結・FCN v4 経由）、直接接続拒否、secret 不一致拒否、
+未認証クライアント拒否を記録した。参加成功は offline-mode のテストプロキシであり、
+Microsoft アカウントでの認証成功や暗号化した実プレイの確認ではない。
+Velocity 4.3.1 #45 と Minecraft 1.21.11 の組み合わせで Bot 参加を確認した記録がある。
+Velocity を含む性能測定、VPS・WireGuard 実回線測定、Bedrock 統合、
+プレイヤー固有データのキャッシュ分離検証は未完了。後述の「設計のみ」「未実施」は
+当初の性能計測時点の記述として読み、現在の到達点はこの補足を参照すること。
+
 ## 1. 結論（最初に）
 
 **「FCN を使うと自宅から VPS に何 Mbps 必要か」**

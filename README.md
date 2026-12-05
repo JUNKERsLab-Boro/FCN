@@ -9,6 +9,51 @@ Minecraft traffic, and works for any TCP service.
 - `fcnctl`: loopback measurements: `bench`, `latency` (raw, v2, v3, v4) and
   `replay` (a recorded Minecraft stream through v3 and v4, no game needed).
 
+## Publication and verification status (2026-12-05)
+
+This is an experimental implementation, not a production validation. The
+v4 implementation and B8X4 results are published on `v4-protocol`; merging
+into `main` requires the repository owner's approval.
+
+Deployment design (not yet measured over a real WAN):
+
+```text
+Player <-> Minecraft encryption <-> Velocity (VPS, authentication)
+       <-> plaintext backend on loopback <-> FCN gateway
+       <-> FCN v4 inside WireGuard <-> FCN origin
+       <-> plaintext backend on loopback <-> Paper
+```
+
+FCN does not provide transport encryption. Keep its tunnel inside WireGuard,
+restrict backend listeners, use modern forwarding and configure FCN tunnel
+authentication. Never expose an offline-mode Paper backend directly.
+
+Current release blocker: a publication review of commit `b4fa058` ran
+`go test ./...` and failed `TestMCRepeatedPacketsAsReferences`
+(`34 cache inserts: small packets should not be cached`). A focused
+`-count=10` rerun failed twice. The cause is not diagnosed; treat the v4
+cache-efficiency behavior as unresolved. No production deployment or main
+merge is recommended until this is investigated and tests pass.
+
+Evidence and remaining work:
+
+- [B8X4 report](BENCHMARK_B8X4.md): 25 main and 63 rate-limited local
+  Minecraft runs; these used offline bots without Velocity. Large savings
+  concern repeated data and warm caches, not first visits or encrypted traffic.
+- [V6K2 recorded checks](testbed/results/b8x4/velauth/auth.json): bots joined
+  through Velocity with modern forwarding, directly and through FCN v4;
+  bypass connections, an incorrect forwarding secret and an unauthenticated
+  client were rejected. Successful joins used an offline-mode test proxy.
+- **Not verified:** successful Microsoft-account authentication, encrypted
+  authenticated gameplay through the full chain, Velocity throughput/CPU/
+  added latency, the Velocity performance campaign, real VPS/WireGuard WAN
+  operation, Bedrock integration and isolation of player-specific cache data.
+  Replay savings are not measurements of that full deployment.
+- Test prerequisites include Go as specified in `go.mod`; the recorded
+  Velocity 4.3.1 #45 test used Java 27 (the jar requires Java 25+), while
+  Paper used Java 21. The benchmark runner currently contains Homebrew
+  executable paths and needs adaptation on other systems.
+
 ## Protocol v4 (current)
 
 v4 keeps v3's multiplexed tunnel, mirrored cache and flow control, and changes
